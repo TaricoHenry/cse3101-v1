@@ -1,126 +1,250 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container narrow page-space">
+        {# Group these related elements for the simple page layout. #}
         <div class="confirmation-mark" aria-hidden="true">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             ✓
+        {# Finish this layout container. #}
         </div>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             YOUR RESERVATION
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
-            A place with your name on it.
+            {# Use this plain wording for the page or section heading. #}
+            RSVP confirmation
+        {# Finish this main heading. #}
         </h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="lead">
+            {# Show the event associated with this reservation. #}
             {{ rsvp.event.title }}
+        {# Finish this paragraph. #}
         </p>
         <!-- The private link is only visible to the guest who presents its secret. -->
+        {# Show save-link and lost-link instructions for a guest-owned RSVP. #}
         {% if is_guest %}
+            {# Group this related section of the page. #}
             <section class="notice">
+                {# Display the heading for this section. #}
                 <h2>
+                    {# Use this plain wording for the page or section heading. #}
                     Save your private link
+                {# Finish this section heading. #}
                 </h2>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p>
+                    {# Explain how the guest should keep their private management link safe. #}
                     Bookmark this page or copy the link below. Anyone with this link can manage your RSVP, so keep it private.
+                {# Finish this paragraph. #}
                 </p>
+                {# Connect this readable label to the matching input so clicking the label selects that control. #}
                 <label for="management-link">
+                    {# Explain how the guest should keep their private management link safe. #}
                     Your private management link
+                {# Finish this field label. #}
                 </label>
+                {# Display the authorized private URL as read-only so this guest can copy it. #}
                 <input id="management-link" readonly value="{{ management_url }}">
+                {# Let the guest copy their own private link using the local JavaScript helper. #}
                 <button class="button secondary button-small" type="button" id="copy-link">
+                    {# Explain how the guest should keep their private management link safe. #}
                     Copy private link
+                {# Finish this button. #}
                 </button>
+                {# Group this short label or dynamic value within the surrounding text. #}
                 <span id="copy-result" role="status">
+                {# Finish this inline text group. #}
                 </span>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p>
+                    {# Emphasize this label or important notice using ordinary bold text. #}
                     <strong>
+                        {# Explain the name-only guest recovery limit without promising an unsupported recovery method. #}
                         Lost-link limit:
+                    {# Finish this emphasized text. #}
                     </strong>
+                    {# Explain the name-only guest recovery limit without promising an unsupported recovery method. #}
                     We cannot recover a name-only guest booking using a name alone.
+                {# Finish this paragraph. #}
                 </p>
+            {# Finish this section. #}
             </section>
+        {# Finish this conditional section of the template. #}
         {% endif %}
+        {# Group this related section of the page. #}
         <section class="panel spaced">
+            {# Group this short label or dynamic value within the surrounding text. #}
             <span class="badge">
+                {# Show the event status so registrants can see if the event was cancelled. #}
                 {{ rsvp.event.get_status_display }}
+            {# Finish this inline text group. #}
             </span>
+            {# Show the actions or cancellation notice appropriate to the event's current workflow state. #}
             {% if rsvp.event.status == 'CANCELLED' %}
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p class="error-summary">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     The organizer has cancelled this event. Your RSVP is retained for your reference.
+                {# Finish this paragraph. #}
                 </p>
+            {# Finish this conditional section of the template. #}
             {% endif %}
+            {# Group the labels and values for this event or RSVP. #}
             <dl class="detail-list">
+                {# Name the event/RSVP detail whose value follows. #}
                 <dt>
+                    {# Use this label for the value shown next in the details list. #}
                     Name
+                {# Finish this detail label. #}
                 </dt>
+                {# Display the stored or calculated value for the preceding label. #}
                 <dd>
+                    {# Show the name stored for this particular reservation. #}
                     {{ rsvp.attendee_name }}
+                {# Finish this detail value. #}
                 </dd>
+                {# Name the event/RSVP detail whose value follows. #}
                 <dt>
+                    {# Use this label for the value shown next in the details list. #}
                     When
+                {# Finish this detail label. #}
                 </dt>
+                {# Display the stored or calculated value for the preceding label. #}
                 <dd>
+                    {# Format this stored timestamp for display in Guyana's local time. #}
                     {{ rsvp.event.starts_at|date:'j M Y, g:i a' }}
+                {# Finish this detail value. #}
                 </dd>
+                {# Name the event/RSVP detail whose value follows. #}
                 <dt>
+                    {# Use this label for the value shown next in the details list. #}
                     Where
+                {# Finish this detail label. #}
                 </dt>
+                {# Display the stored or calculated value for the preceding label. #}
                 <dd>
+                    {# Show the venue of this reservation's event. #}
                     {{ rsvp.event.venue }}
+                {# Finish this detail value. #}
                 </dd>
+                {# Name the event/RSVP detail whose value follows. #}
                 <dt>
+                    {# Use this label for the value shown next in the details list. #}
                     RSVP reference
+                {# Finish this detail label. #}
                 </dt>
+                {# Display the stored or calculated value for the preceding label. #}
                 <dd class="break-word">
+                    {# Show this reservation's UUID reference; it does not authorize private management. #}
                     {{ rsvp.pk }}
+                {# Finish this detail value. #}
                 </dd>
+                {# Only display an email detail when this RSVP actually collected one. #}
                 {% if rsvp.email_snapshot %}
+                    {# Name the event/RSVP detail whose value follows. #}
                     <dt>
+                        {# Use this label for the value shown next in the details list. #}
                         Collected email
+                    {# Finish this detail label. #}
                     </dt>
+                    {# Display the stored or calculated value for the preceding label. #}
                     <dd>
+                        {# Show the email actually collected on this RSVP, when one exists. #}
                         {{ rsvp.email_snapshot }}
+                    {# Finish this detail value. #}
                     </dd>
+                {# Finish this conditional section of the template. #}
                 {% endif %}
+                {# Only display phone/preference details when this RSVP actually collected a number. #}
                 {% if rsvp.whatsapp_e164 %}
+                    {# Name the event/RSVP detail whose value follows. #}
                     <dt>
+                        {# Use this label for the value shown next in the details list. #}
                         WhatsApp number
+                    {# Finish this detail label. #}
                     </dt>
+                    {# Display the stored or calculated value for the preceding label. #}
                     <dd>
+                        {# Show the number actually collected on this RSVP, when one exists. #}
                         {{ rsvp.whatsapp_e164 }}
+                    {# Finish this detail value. #}
                     </dd>
+                    {# Name the event/RSVP detail whose value follows. #}
                     <dt>
+                        {# Use this label for the value shown next in the details list. #}
                         Requested update preference
+                    {# Finish this detail label. #}
                     </dt>
+                    {# Display the stored or calculated value for the preceding label. #}
                     <dd>
+                        {# Turn this stored on/off value into the readable labels shown here. #}
                         {{ rsvp.whatsapp_checkbox_submitted|yesno:'Yes,No' }} · live messaging disabled
+                    {# Finish this detail value. #}
                     </dd>
+                {# Finish this conditional section of the template. #}
                 {% endif %}
+            {# Finish this detail list. #}
             </dl>
+            {# Show QR controls only when this event has QR confirmation enabled. #}
             {% if rsvp.event.qr_confirmation_enabled %}
                 <!-- This image contains the UUID only; its URL still requires ownership. -->
+                {# Load the authorized UUID-only QR preview; the private URL still requires RSVP ownership. #}
                 <img class="qr-preview" src="{{ qr_url }}?inline=1" alt="QR confirmation containing RSVP reference {{ rsvp.pk }}" width="220" height="220">
+            {# Finish this conditional section of the template. #}
             {% endif %}
+            {# Keep the existing related action buttons together. #}
             <div class="actions no-print">
+                {# Show QR controls only when this event has QR confirmation enabled. #}
                 {% if rsvp.event.qr_confirmation_enabled %}
+                    {# Download this RSVP's QR through its authorized account or guest route. #}
                     <a class="button" href="{{ qr_url }}">
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         Download QR
+                    {# Finish this link. #}
                     </a>
+                {# Finish this conditional section of the template. #}
                 {% endif %}
+                {# Open this RSVP's authorized details-editing form. #}
                 <a class="button secondary" href="{{ edit_url }}">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Update details
+                {# Finish this link. #}
                 </a>
+                {# Open the browser's print dialog without submitting a form. #}
                 <button class="button secondary" id="print-confirmation" type="button">
+                    {# Show the label of this existing action button. #}
                     Print confirmation
+                {# Finish this button. #}
                 </button>
+                {# Open the deletion confirmation without deleting anything on this GET request. #}
                 <a class="danger-link" href="{{ delete_url }}">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Delete RSVP
+                {# Finish this link. #}
                 </a>
+            {# Finish this layout container. #}
             </div>
+        {# Finish this section. #}
         </section>
+        {# Show QR controls only when this event has QR confirmation enabled. #}
         {% if rsvp.event.qr_confirmation_enabled %}
+            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
             <p class="help-text">
+                {# Explain how the guest should keep their private management link safe. #}
                 Your QR contains your RSVP reference only. It does not grant access to your private details or manage your booking.
+            {# Finish this paragraph. #}
             </p>
+        {# Finish this conditional section of the template. #}
         {% endif %}
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

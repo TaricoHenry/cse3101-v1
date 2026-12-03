@@ -1,42 +1,83 @@
 <!-- One shared form renderer gives every field a label and nearby errors. -->
+{# Show the form-wide validation summary when the form contains an error. #}
 {% if form.non_field_errors %}
+    {# Display the form-wide problem clearly before the fields. #}
     <div class="error-summary" role="alert">
+        {# Show validation errors that apply to the whole form. #}
         {{ form.non_field_errors }}
+    {# Finish this layout container. #}
     </div>
+{# Finish this conditional section of the template. #}
 {% endif %}
+{# Repeat the following HTML for each Django form field. #}
 {% for field in form %}
+    {# Render hidden Django fields without adding a visible label or input row. #}
     {% if field.is_hidden %}
+        {# Render this Django field using its configured widget and validation rules. #}
         {{ field }}
+    {# Display this alternative when the preceding display condition is false. #}
     {% else %}
+        {# Group one field's label, control, help text and validation messages. #}
         <div class="form-field {% if field.field.widget.input_type == 'checkbox' %}checkbox-field{% endif %}">
+            {# Use the checkbox layout for checkboxes and the ordinary label-above layout for other inputs. #}
             {% if field.field.widget.input_type == 'checkbox' %}
+                {# Connect this readable label to the matching input so clicking the label selects that control. #}
                 <label for="{{ field.id_for_label }}">
+                    {# Render this Django field using its configured widget and validation rules. #}
                     {{ field }}
+                    {# Group this short label or dynamic value within the surrounding text. #}
                     <span>
+                        {# Show the readable field label chosen by its Django form. #}
                         {{ field.label }}
+                    {# Finish this inline text group. #}
                     </span>
+                {# Finish this field label. #}
                 </label>
+            {# Display this alternative when the preceding display condition is false. #}
             {% else %}
+                {# Connect this readable label to the matching input so clicking the label selects that control. #}
                 <label for="{{ field.id_for_label }}">
+                    {# Show the readable field label chosen by its Django form. #}
                     {{ field.label }}
+                    {# Show a required marker only for fields the Django form makes mandatory. #}
                     {% if field.field.required %}
+                        {# Group this short label or dynamic value within the surrounding text. #}
                         <span class="required" aria-label="required">
+                            {# Mark the preceding field as required by its Django form. #}
                             *
+                        {# Finish this inline text group. #}
                         </span>
+                    {# Finish this conditional section of the template. #}
                     {% endif %}
+                {# Finish this field label. #}
                 </label>
+                {# Render this Django field using its configured widget and validation rules. #}
                 {{ field }}
+            {# Finish this conditional section of the template. #}
             {% endif %}
+            {# Show extra field guidance only when the form supplies it. #}
             {% if field.help_text %}
+                {# Group these related elements for the simple page layout. #}
                 <div class="help-text">
+                    {# Render trusted Django field help, including built-in password guidance with HTML lists. #}
                     {{ field.help_text|safe }}
+                {# Finish this layout container. #}
                 </div>
+            {# Finish this conditional section of the template. #}
             {% endif %}
+            {# Show field-specific errors only when this field failed validation. #}
             {% if field.errors %}
+                {# Group these related elements for the simple page layout. #}
                 <div class="field-error" role="alert">
+                    {# Show the errors attached specifically to this field. #}
                     {{ field.errors }}
+                {# Finish this layout container. #}
                 </div>
+            {# Finish this conditional section of the template. #}
             {% endif %}
+        {# Finish this layout container. #}
         </div>
+    {# Finish this conditional section of the template. #}
     {% endif %}
+{# Finish the repeated HTML for this list of records. #}
 {% endfor %}

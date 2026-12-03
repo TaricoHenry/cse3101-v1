@@ -1,110 +1,194 @@
+{# Make Django's static tag available for local CSS, JavaScript and image paths. #}
 {% load static %}
+{# Tell the browser to interpret the page as modern HTML. #}
 <!DOCTYPE html>
+{# Set the page language to English for browser and accessibility tools. #}
 <html lang="en">
+    {# Start the browser settings, page title and local asset links. #}
     <head>
         <!-- Basic browser settings keep every page readable on phones. -->
+        {# Use UTF-8 so the page can display names and punctuation correctly. #}
         <meta charset="utf-8">
+        {# Make the page use the phone's screen width instead of a wide desktop canvas. #}
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        {# Describe the portal to the browser without changing the visible page. #}
         <meta name="description" content="Discover University of Guyana events and reserve your place.">
+        {# Start the title displayed on the browser tab. #}
         <title>
+            {# Define the browser-title area that child pages can replace. #}
             {% block title %}
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 UG Events Portal
+            {# Finish this replacement area and return to the parent template layout. #}
             {% endblock %}
+        {# Finish this browser tab title. #}
         </title>
+        {# Load the local favicon. #}
         <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+        {# Load the shared, plain V1-style CSS file. #}
         <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        {# Load the small local preview/copy/print script after HTML parsing finishes. #}
         <script src="{% static 'js/portal.js' %}" defer>
+        {# Finish this script tag. #}
         </script>
+    {# Finish this browser settings area. #}
     </head>
+    {# Start the content displayed in the browser window. #}
     <body>
         <!-- Keyboard users can skip the navigation on every page. -->
+        {# Let keyboard users skip the repeated navigation and reach the main content. #}
         <a class="skip-link" href="#main">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             Skip to content
+        {# Finish this link. #}
         </a>
+        {# Start the plain dark green site header. #}
         <header class="site-header">
+            {# Group these related elements for the simple page layout. #}
             <div class="header-inner">
+                {# Link to the public event catalog. #}
                 <a class="brand" href="{% url 'catalog' %}" aria-label="UG Events Portal home">
-                    <span class="brand-mark" aria-hidden="true">
-                        UG
-                        <span>
-                            1963
-                        </span>
-                    </span>
-                    <span>
-                        UG Events
-                        <span class="brand-subtitle">
-                            UNIVERSITY OF GUYANA
-                        </span>
-                    </span>
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    UG Event Portal
+                {# Finish this link. #}
                 </a>
                 <!-- Navigation visibility helps usability; views still enforce permissions. -->
+                {# Group the page navigation or results-pagination links. #}
                 <nav aria-label="Main navigation">
+                    {# Link to the public event catalog. #}
                     <a href="{% url 'catalog' %}">
-                        Discover
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        Home
+                    {# Finish this link. #}
                     </a>
+                    {# Choose the signed-in or guest navigation/instructions from Django's current session. #}
                     {% if user.is_authenticated %}
+                        {# Link to this signed-in account's RSVP list. #}
                         <a href="{% url 'my_rsvps' %}">
+                            {# Show this plain-language explanation or label within the surrounding page element. #}
                             My RSVPs
+                        {# Finish this link. #}
                         </a>
+                        {# Show the organizer/request choices appropriate to this account's approved access. #}
                         {% if user.is_organizer %}
+                            {# Link to the organizer's permitted event list. #}
                             <a href="{% url 'organizer_events' %}">
+                                {# Show this plain-language explanation or label within the surrounding page element. #}
                                 Organizer
+                            {# Finish this link. #}
                             </a>
+                            {# Link to the current user's authorized registration reports. #}
                             <a href="{% url 'reports' %}">
+                                {# Show this plain-language explanation or label within the surrounding page element. #}
                                 Reports
+                            {# Finish this link. #}
                             </a>
+                        {# Finish this conditional section of the template. #}
                         {% endif %}
+                        {# Show administrator navigation or labels only for staff accounts; the view also checks access. #}
                         {% if user.is_staff %}
+                            {# Link to the administrator dashboard. #}
                             <a href="{% url 'admin_dashboard' %}">
+                                {# Show this plain-language explanation or label within the surrounding page element. #}
                                 Admin
+                            {# Finish this link. #}
                             </a>
+                        {# Finish this conditional section of the template. #}
                         {% endif %}
+                        {# Link to the current account's profile. #}
                         <a href="{% url 'profile' %}">
+                            {# Show the stored value or the stated fallback when no value was captured. #}
                             {{ user.first_name|default:'Profile' }}
+                        {# Finish this link. #}
                         </a>
+                        {# Keep logout as a CSRF-protected POST instead of a state-changing link. #}
                         <form action="{% url 'logout' %}" method="post" class="inline-form">
+                            {# Add Django's hidden security token so another website cannot silently submit this form. #}
                             {% csrf_token %}
+                            {# Submit the existing form action with the readable label below. #}
                             <button class="nav-button" type="submit">
+                                {# Show the label of this existing action button. #}
                                 Log out
+                            {# Finish this button. #}
                             </button>
+                        {# Finish this form. #}
                         </form>
+                    {# Display this alternative when the preceding display condition is false. #}
                     {% else %}
+                        {# Link to the login page. #}
                         <a href="{% url 'login' %}">
+                            {# Show this plain-language explanation or label within the surrounding page element. #}
                             Log in
+                        {# Finish this link. #}
                         </a>
+                        {# Link to the separate account signup page. #}
                         <a href="{% url 'signup' %}" class="button button-small">
+                            {# Show this plain-language explanation or label within the surrounding page element. #}
                             Create account
+                        {# Finish this link. #}
                         </a>
+                    {# Finish this conditional section of the template. #}
                     {% endif %}
+                {# Finish this navigation links. #}
                 </nav>
+            {# Finish this layout container. #}
             </div>
+        {# Finish this header. #}
         </header>
         <!-- Django messages report the result after a redirect. -->
+        {# Only create the message area when Django has a saved message to show. #}
         {% if messages %}
+            {# Provide a polite live region for Django's saved result messages. #}
             <div class="container messages" aria-live="polite">
+                {# Repeat the following HTML for each saved Django message. #}
                 {% for message in messages %}
+                    {# Group these related elements for the simple page layout. #}
                     <div class="message {{ message.tags }}">
+                        {# Display the success, error or information message saved by the view. #}
                         {{ message }}
+                    {# Finish this layout container. #}
                     </div>
+                {# Finish the repeated HTML for this list of records. #}
                 {% endfor %}
+            {# Finish this layout container. #}
             </div>
+        {# Finish this conditional section of the template. #}
         {% endif %}
+        {# Mark the unique page content and the target of the keyboard skip link. #}
         <main id="main">
+            {# Define the main-content area filled by each child page. #}
             {% block content %}
+            {# Finish this replacement area and return to the parent template layout. #}
             {% endblock %}
+        {# Finish this main page content. #}
         </main>
+        {# Show the short University/project note in the plain footer. #}
         <footer class="site-footer">
+            {# Group these related elements for the simple page layout. #}
             <div class="container footer-inner">
+                {# Group this short label or dynamic value within the surrounding text. #}
                 <span>
+                    {# Emphasize this label or important notice using ordinary bold text. #}
                     <strong>
-                        UG Events
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        UG Event Portal
+                    {# Finish this emphasized text. #}
                     </strong>
-                    · A campus, connected.
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    · University of Guyana
+                {# Finish this inline text group. #}
                 </span>
+                {# Group this short label or dynamic value within the surrounding text. #}
                 <span>
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     CSE3101 · Group 6 · Coursework demonstration
+                {# Finish this inline text group. #}
                 </span>
+            {# Finish this layout container. #}
             </div>
+        {# Finish this footer. #}
         </footer>
+    {# Finish this visible page. #}
     </body>
+{# Finish this HTML document. #}
 </html>

@@ -1,32 +1,63 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container narrow page-space">
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             MY ACCOUNT
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
+            {# Use this plain wording for the page or section heading. #}
             Your profile
+        {# Finish this main heading. #}
         </h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="lead">
+            {# Show the signed-in account's email address. #}
             {{ user.email }}
+        {# Finish this paragraph. #}
         </p>
         <!-- Profile changes do not rewrite contact snapshots on existing RSVPs. -->
+        {# Submit this form with POST; the Django view will validate and authorize the operation. #}
         <form method="post" class="panel form-panel">
+            {# Add Django's hidden security token so another website cannot silently submit this form. #}
             {% csrf_token %}
+            {# Render the shared field labels, inputs, hints and validation errors here. #}
             {% include 'includes/fields.html' %}
+            {# Submit the existing form action with the readable label below. #}
             <button class="button" type="submit">
+                {# Show the label of this existing action button. #}
                 Save profile
+            {# Finish this button. #}
             </button>
+        {# Finish this form. #}
         </form>
+        {# Keep the existing related action buttons together. #}
         <div class="actions">
+            {# Link to Django's password-change form. #}
             <a href="{% url 'password_change' %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Change password
+            {# Finish this link. #}
             </a>
+            {# Show the organizer/request choices appropriate to this account's approved access. #}
             {% if not user.is_organizer %}
+                {# Link to the organizer-access request page. #}
                 <a href="{% url 'organizer_request' %}">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Request organizer access
+                {# Finish this link. #}
                 </a>
+            {# Finish this conditional section of the template. #}
             {% endif %}
+        {# Finish this layout container. #}
         </div>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

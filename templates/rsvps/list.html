@@ -1,47 +1,93 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container page-space">
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             MY CAMPUS PLANS
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
+            {# Use this plain wording for the page or section heading. #}
             Your RSVPs
+        {# Finish this main heading. #}
         </h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="lead">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             Current and past reservations that are still stored.
+        {# Finish this paragraph. #}
         </p>
         <!-- Guest bookings are never attached to accounts by matching an email. -->
+        {# Arrange the published event cards in the responsive plain grid. #}
         <div class="event-grid">
+            {# Repeat the following HTML for each permitted stored RSVP. #}
             {% for rsvp in rsvps %}
+                {# Put this event or reservation into its own plain content box. #}
                 <article class="panel">
+                    {# Group this short label or dynamic value within the surrounding text. #}
                     <span class="badge">
+                        {# Show the event status so registrants can see if the event was cancelled. #}
                         {{ rsvp.event.get_status_display }}
+                    {# Finish this inline text group. #}
                     </span>
+                    {# Display the heading for this section. #}
                     <h2>
+                        {# Show the event associated with this reservation. #}
                         {{ rsvp.event.title }}
+                    {# Finish this section heading. #}
                     </h2>
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                     <p>
+                        {# Format this stored timestamp for display in Guyana's local time. #}
                         {{ rsvp.event.starts_at|date:'j M Y, g:i a' }}
+                        {# Start a new text line without creating a separate paragraph. #}
                         <br>
+                        {# Show the venue of this reservation's event. #}
                         {{ rsvp.event.venue }}
+                    {# Finish this paragraph. #}
                     </p>
+                    {# Link to this account-owned RSVP confirmation. #}
                     <a class="button secondary" href="{% url 'rsvp_detail' rsvp.pk %}">
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         Manage RSVP
+                    {# Finish this link. #}
                     </a>
+                {# Finish this record box. #}
                 </article>
+            {# Show this explanation when the list above contains no records. #}
             {% empty %}
+                {# Group these related elements for the simple page layout. #}
                 <div class="empty-state">
+                    {# Display the heading for this section. #}
                     <h2>
-                        Your next campus moment awaits.
+                        {# Use this plain wording for the page or section heading. #}
+                        You have no RSVPs yet.
+                    {# Finish this section heading. #}
                     </h2>
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                     <p>
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         Find an event and reserve a place.
+                    {# Finish this paragraph. #}
                     </p>
+                    {# Link to the public event catalog. #}
                     <a class="button" href="{% url 'catalog' %}">
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         Discover events
+                    {# Finish this link. #}
                     </a>
+                {# Finish this layout container. #}
                 </div>
+            {# Finish the repeated HTML for this list of records. #}
             {% endfor %}
+        {# Finish this layout container. #}
         </div>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

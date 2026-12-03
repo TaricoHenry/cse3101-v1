@@ -1,28 +1,55 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container narrow page-space">
         <!-- Destructive actions only happen after this page receives a POST. -->
+        {# Group these related elements for the simple page layout. #}
         <div class="panel">
+            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
             <p class="eyebrow">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 PLEASE CONFIRM
+            {# Finish this paragraph. #}
             </p>
+            {# Display the main heading for this page. #}
             <h1>
+                {# Display the page heading supplied by this Django view. #}
                 {{ title }}
+            {# Finish this main heading. #}
             </h1>
+            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
             <p class="lead">
+                {# Explain the action using the text supplied by this Django view. #}
                 {{ description }}
+            {# Finish this paragraph. #}
             </p>
+            {# Submit this form with POST; the Django view will validate and authorize the operation. #}
             <form method="post">
+                {# Add Django's hidden security token so another website cannot silently submit this form. #}
                 {% csrf_token %}
+                {# Keep the existing related action buttons together. #}
                 <div class="actions">
+                    {# Submit the existing form action with the readable label below. #}
                     <button class="button danger" type="submit">
+                        {# Show this action's button label, using Save as the default if no label was supplied. #}
                         {{ button }}
+                    {# Finish this button. #}
                     </button>
+                    {# Return to the permitted page without confirming the destructive action. #}
                     <a class="button secondary" href="{{ back_url }}">
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         Go back
+                    {# Finish this link. #}
                     </a>
+                {# Finish this layout container. #}
                 </div>
+            {# Finish this form. #}
             </form>
+        {# Finish this layout container. #}
         </div>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

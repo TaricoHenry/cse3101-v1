@@ -1,82 +1,163 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container page-space">
+        {# Group these related elements for the simple page layout. #}
         <div class="section-heading">
+            {# Group these related elements for the simple page layout. #}
             <div>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p class="eyebrow">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     ORGANIZER STUDIO
+                {# Finish this paragraph. #}
                 </p>
+                {# Display the main heading for this page. #}
                 <h1>
+                    {# Use this plain wording for the page or section heading. #}
                     Your events
+                {# Finish this main heading. #}
                 </h1>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p class="lead">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     From first idea to a full room.
+                {# Finish this paragraph. #}
                 </p>
+            {# Finish this layout container. #}
             </div>
+            {# Link to the new event draft form. #}
             <a class="button" href="{% url 'event_create' %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Create event
+            {# Finish this link. #}
             </a>
+        {# Finish this layout container. #}
         </div>
         <!-- Table columns stay usable on narrow screens through horizontal scrolling. -->
+        {# Allow this table to scroll sideways on a phone without widening the page. #}
         <div class="panel table-wrap">
+            {# Start a plain table for the authorized records supplied by the view. #}
             <table>
+                {# Group the table's column headings. #}
                 <thead>
+                    {# Start one row of column headings or authorized record values. #}
                     <tr>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Event
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Status
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Date
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             RSVPs
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Manage
+                        {# Finish this column heading. #}
                         </th>
+                    {# Finish this table row. #}
                     </tr>
+                {# Finish this table headings. #}
                 </thead>
+                {# Group the data rows shown below the column headings. #}
                 <tbody>
+                    {# Repeat the following HTML for each permitted event in this list or page. #}
                     {% for event in events %}
+                        {# Start one row of column headings or authorized record values. #}
                         <tr>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Emphasize this label or important notice using ordinary bold text. #}
                                 <strong>
+                                    {# Show the event title from the database. #}
                                     {{ event.title }}
+                                {# Finish this emphasized text. #}
                                 </strong>
+                                {# Start a new text line without creating a separate paragraph. #}
                                 <br>
+                                {# Display supporting metadata in a slightly smaller readable font. #}
                                 <small>
+                                    {# Show the category assigned to this event. #}
                                     {{ event.category.name }}
+                                {# Finish this supporting text. #}
                                 </small>
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Group this short label or dynamic value within the surrounding text. #}
                                 <span class="badge">
+                                    {# Show Django's readable label for the event's current status. #}
                                     {{ event.get_status_display }}
+                                {# Finish this inline text group. #}
                                 </span>
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Format this stored timestamp for display in Guyana's local time. #}
                                 {{ event.starts_at|date:'j M Y' }}
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Show the permitted event value supplied or calculated by the view. #}
                                 {{ event.rsvp_total }} / {{ event.capacity }}
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Link to this event's organizer management page. #}
                                 <a href="{% url 'organizer_event' event.pk %}">
+                                    {# Show this plain-language explanation or label within the surrounding page element. #}
                                     Open event
+                                {# Finish this link. #}
                                 </a>
+                            {# Finish this table cell. #}
                             </td>
+                        {# Finish this table row. #}
                         </tr>
+                    {# Show this explanation when the list above contains no records. #}
                     {% empty %}
+                        {# Start one row of column headings or authorized record values. #}
                         <tr>
+                            {# Show this record's value in the appropriate table column. #}
                             <td colspan="5">
+                                {# Show this plain-language explanation or label within the surrounding page element. #}
                                 No events yet. Create your first draft.
+                            {# Finish this table cell. #}
                             </td>
+                        {# Finish this table row. #}
                         </tr>
+                    {# Finish the repeated HTML for this list of records. #}
                     {% endfor %}
+                {# Finish this table records. #}
                 </tbody>
+            {# Finish this table. #}
             </table>
+        {# Finish this layout container. #}
         </div>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

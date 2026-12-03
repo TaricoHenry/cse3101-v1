@@ -2,7 +2,7 @@
 
 CSE3101 Internet Computing II · University of Guyana · Group 6.
 
-This is the Django/MariaDB redevelopment of the earlier CSE2201 events portal. It follows the supplied **v1.3 specification**. The code uses ordinary Django views, forms, templates, authentication, the ORM and migrations. Comments explain each section so the group can read and discuss it.
+This is the Django/MariaDB redevelopment of the earlier CSE2201 events portal. It follows the supplied **v1.3 specification**. The code uses ordinary Django views, forms, templates, authentication, the ORM and migrations. Comments explain almost every meaningful line so the group can follow the code and later rewrite the explanations in their own words. The styling follows V1's plain green/yellow layout.
 
 ## Run with Docker
 
@@ -85,6 +85,17 @@ Stop Django with Ctrl+C. Stop the native database cleanly with:
 
 Use **either** native MariaDB or Docker for port 3307, not both at the same time. They have separate data directories/volumes. In Docker, Django connects internally to `db:3306`; native Django connects to `127.0.0.1:3307`.
 
+## Reading and rewriting the comments
+
+The comments are learning notes for the group to review and rewrite in your own words after you understand the line:
+
+- Python and setup files use `#` comments to explain imports, fields, decisions, queries and saves.
+- Django templates use `{# ... #}` comments. Django removes them before sending the page to the browser.
+- CSS uses `/* ... */` comments beside each property to explain its visual effect.
+- JavaScript uses `//` comments to explain the existing preview, private-link copy and print actions.
+
+Comments can be rewritten without changing the program instructions below them. Keep the current permissions, field policies, capacity rules and private-link checks intact when explaining them.
+
 ## Where to read the code
 
 | Folder/file | What it does |
@@ -96,7 +107,7 @@ Use **either** native MariaDB or Docker for port 3307, not both at the same time
 | `rsvps/` | Conditional contact forms, private guest links, UUID QR, transactional capacity |
 | `reports/` | Ownership-filtered registrants, dashboards and safe CSV exports |
 | `templates/` | Shared page layout and Django HTML templates |
-| `static/` | Shared CSS, small preview/copy/print JavaScript and project wordmark |
+| `static/` | Plain V1-style CSS, small preview/copy/print JavaScript, favicon and reused V1 logo |
 | `scripts/` | Startup and optional native database helpers |
 | `docs/architecture.md` | Relationships, permissions, state changes and screen map |
 | `docs/demo-guide.md` | Manual walkthrough and limitations |
@@ -130,5 +141,5 @@ The ZIP is written to `.local/exports/ug-events-portal-v2-source.zip`.
 ## Sources and attribution
 
 - Requirements: user-supplied `UG_Events_Portal_V2_Specification_v1_3.md`, updated 3 December 2026; a reference copy is in `docs/specification-v1.3.md`.
-- V1 context/style: [TaricoHenry/CSE2201-Final-Project](https://github.com/TaricoHenry/CSE2201-Final-Project). The Django application and templates here were written for V2. The green/gold theme and explanatory comment style were informed by V1; no V1 application source or official logo image was copied into this build.
+- V1 reference: [TaricoHenry/CSE2201-Final-Project](https://github.com/TaricoHenry/CSE2201-Final-Project) and the supplied home-page screenshot. The plain green/yellow styling follows V1. The University of Guyana logo in `static/images/UoG_Logo.png` is reused unchanged from V1's `assets/images/UoG_Logo.png`. The Django application and V2 feature logic remain the V2 implementation.
 - Framework guidance: [Django 5.2 documentation](https://docs.djangoproject.com/en/5.2/), including its [MariaDB backend guidance](https://docs.djangoproject.com/en/5.2/ref/databases/#mariadb-notes).

@@ -1,38 +1,70 @@
-# Run the application and its database as two separate services.
+# Keep Django and MariaDB as two separate local services.
 services:
+  # This service stores the portal's database tables.
   db:
+    # Use the MariaDB version already selected for this project.
     image: mariadb:11.4
+    # Pass initialization values into the database container.
     environment:
+      # Create the project database when this volume is first initialized.
       MARIADB_DATABASE: ${DB_NAME:-ug_events}
+      # Create the application database account with this name.
       MARIADB_USER: ${DB_USER:-ug_events}
+      # Read its password from .env and stop if it is missing.
       MARIADB_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env first}
+      # Read a separate administrator password for the database container.
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    # Allow local tools on this computer to reach the database.
     ports:
+      # Map this computer's local port 3307 to the container's database port 3306.
       - "127.0.0.1:${DB_PORT:-3307}:3306"
+    # Save database files outside the disposable container filesystem.
     volumes:
+      # Mount the persistent named volume at MariaDB's data directory.
       - mariadb_data:/var/lib/mysql
+    # Wait for MariaDB to be ready before letting Django start.
     healthcheck:
+      # Confirm both a working connection and completed InnoDB initialization.
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      # Check readiness every five seconds during startup.
       interval: 5s
+      # Allow each readiness check up to five seconds to finish.
       timeout: 5s
+      # Allow enough checks for a fresh database to initialize.
       retries: 20
+    # Restart an unexpectedly stopped service, but respect a manual stop.
     restart: unless-stopped
 
+  # This service runs the ordinary Django application.
   web:
+    # Build its image from the Dockerfile in the project root.
     build: .
+    # Load local Django settings and passwords without putting them in this file.
     env_file: .env
+    # Override only the connection details that differ inside Docker.
     environment:
+      # Other containers can reach MariaDB using its service name, db.
       DB_HOST: db
+      # Use MariaDB's internal port rather than the computer's mapped port.
       DB_PORT: 3306
+    # Expose Django only on this computer's loopback address.
     ports:
+      # Open http://127.0.0.1:8000/ in the browser to use the portal.
       - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    # Let the development container use the current checkout's files.
     volumes:
+      # Make source changes available in /app without copying them manually.
       - .:/app
+    # Start Django only after the database readiness check succeeds.
     depends_on:
+      # Refer to the database service defined above.
       db:
+        # Require a healthy database, not just a created container.
         condition: service_healthy
+    # Keep the existing development restart behaviour.
     restart: unless-stopped
 
-# This volume keeps data when the containers are stopped/recreated.
+# Declare the persistent storage used by the database service above.
 volumes:
+  # Docker keeps this volume when containers are removed without the -v option.
   mariadb_data:

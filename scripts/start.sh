@@ -1,14 +1,16 @@
 #!/bin/sh
-# Stop startup immediately if a required command fails.
+# Stop startup if a required command fails or a variable is unexpectedly unset.
 set -eu
 
-# The database healthcheck has already completed before this runs.
+# Create any missing Django tables after MariaDB's healthcheck has succeeded.
 python manage.py migrate --noinput
 
-# Demo seeding can be turned off without changing the source code.
+# Seed synthetic accounts/events only when this local setting is explicitly True.
 if [ "${SEED_DEMO:-False}" = "True" ]; then
+    # Reuse existing demo records rather than resetting edits, passwords or deleted RSVPs.
     python manage.py seed_demo
+# Finish the optional seeding block before starting the server.
 fi
 
-# Development mode is deliberate for this local coursework demo.
+# Listen inside the container; the browser uses Compose's mapped 127.0.0.1:8000 address.
 exec python manage.py runserver 0.0.0.0:8000

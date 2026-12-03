@@ -1,206 +1,223 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Make Django's static tag available for local CSS, JavaScript and image paths. #}
+{% load static %}
+{# Fill the named title area supplied by the parent template. #}
 {% block title %}
-    Discover campus events · UG Events
+    {# Show this plain-language explanation or label within the surrounding page element. #}
+    UG Event Portal
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
-    <!-- The hero is built from HTML/CSS; no external UI framework is required. -->
+    <!-- This is the same simple yellow welcome area used by the V1 home page. -->
+    {# Start the yellow V1-style welcome banner. #}
     <section class="hero">
-        <div class="container hero-grid">
-            <div>
-                <p class="eyebrow light">
-                    UNIVERSITY OF GUYANA · CAMPUS LIFE
-                </p>
-                <h1>
-                    Good things happen
-                    <br>
-                    when we
-                    <em>
-                        show up.
-                    </em>
-                </h1>
-                <p>
-                    Find your next workshop, campus conversation or moment worth sharing. It all starts here.
-                </p>
-                <a class="button gold" href="#discover">
-                    Explore events
-                </a>
-                <div class="hero-note">
-                    <span class="small-rule">
-                    </span>
-                    {{ published_count }} published event{{ published_count|pluralize }} · One connected campus
-                </div>
-            </div>
-            <div class="hero-art" aria-hidden="true">
-                <div class="art-orbit">
-                </div>
-                <div class="art-disc">
-                    Meet.
-                    <br>
-                    Learn.
-                    <br>
-                    <i>
-                        Belong.
-                    </i>
-                </div>
-                <span class="art-label">
-                    YOUR NEXT
-                    <br>
-                    GREAT MEMORY
-                </span>
-            </div>
-        </div>
+        {# Show the University of Guyana logo reused from the V1 project assets. #}
+        <img src="{% static 'images/UoG_Logo.png' %}" alt="University of Guyana logo" class="hero-logo">
+        {# Display the main heading for this page. #}
+        <h1>Event Portal</h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <p>Find campus events, view the details, and RSVP from one simple page.</p>
+        {# Jump down to the event filters and published event cards on this page. #}
+        <a class="button" href="#discover">View Events</a>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <p>{{ published_count }} published event{{ published_count|pluralize }}</p>
+    {# Finish this section. #}
     </section>
+    {# Group this related section of the page. #}
     <section class="container page-space" id="discover">
-        <div class="section-heading">
-            <div>
-                <p class="eyebrow">
-                    FIND YOUR PEOPLE
-                </p>
-                <h2>
-                    What's happening at UG
-                </h2>
+        <!-- These plain white boxes explain the same portal features as V1. -->
+        {# Arrange the three short feature explanations in plain white boxes. #}
+        <div class="info-grid">
+            {# Group these related elements for the simple page layout. #}
+            <div class="panel">
+                {# Display the heading for this section. #}
+                <h2>Find Events</h2>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <p>Browse approved campus events in one place.</p>
+            {# Finish this layout container. #}
             </div>
-            <span class="muted">
-                Open to curiosity.
-            </span>
+            {# Group these related elements for the simple page layout. #}
+            <div class="panel">
+                {# Display the heading for this section. #}
+                <h2>RSVP</h2>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <p>Open an event to view its details and reserve your place.</p>
+            {# Finish this layout container. #}
+            </div>
+            {# Group these related elements for the simple page layout. #}
+            <div class="panel">
+                {# Display the heading for this section. #}
+                <h2>Organize Events</h2>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <p>Registered users can request organizer access and submit events for approval.</p>
+            {# Finish this layout container. #}
+            </div>
+        {# Finish this layout container. #}
         </div>
-        <!-- Filters are ordinary GET fields so results can be bookmarked. -->
+        {# Display the heading for this section. #}
+        <h2>Campus Events</h2>
+        <!-- Keep all the existing search, category and date filters. -->
+        {# Submit these search/filter values in the page URL without changing stored records. #}
         <form method="get" class="filters" aria-label="Filter events">
+            {# Group these related elements for the simple page layout. #}
             <div class="search-field">
-                <label for="search">
-                    Search events
-                </label>
+                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <label for="search">Search events</label>
+                {# Accept the search phrase and keep it visible after filtering. #}
                 <input id="search" type="search" name="q" placeholder="Title, topic or venue" value="{{ request.GET.q }}">
+            {# Finish this layout container. #}
             </div>
+            {# Group these related elements for the simple page layout. #}
             <div>
-                <label for="category">
-                    Category
-                </label>
+                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <label for="category">Category</label>
+                {# Show the existing filter choices in a plain browser dropdown. #}
                 <select id="category" name="category">
-                    <option value="">
-                        All categories
-                    </option>
+                    {# Add this dropdown choice and retain its selected state when the filter matches. #}
+                    <option value="">All categories</option>
+                    {# Repeat the following HTML for each available category. #}
                     {% for category in categories %}
+                        {# Add this dropdown choice and retain its selected state when the filter matches. #}
                         <option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:'s' %}selected{% endif %}>
+                            {# Show this category's stored name. #}
                             {{ category.name }}
+                        {# Finish this dropdown option. #}
                         </option>
+                    {# Finish the repeated HTML for this list of records. #}
                     {% endfor %}
+                {# Finish this dropdown. #}
                 </select>
+            {# Finish this layout container. #}
             </div>
+            {# Group these related elements for the simple page layout. #}
             <div>
-                <label for="from-date">
-                    From
-                </label>
+                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <label for="from-date">From</label>
+                {# Use a plain browser date picker while preserving the current date filter value. #}
                 <input id="from-date" type="date" name="from" value="{{ request.GET.from }}">
+            {# Finish this layout container. #}
             </div>
+            {# Group these related elements for the simple page layout. #}
             <div>
-                <label for="to-date">
-                    To
-                </label>
+                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <label for="to-date">To</label>
+                {# Use a plain browser date picker while preserving the current date filter value. #}
                 <input id="to-date" type="date" name="to" value="{{ request.GET.to }}">
+            {# Finish this layout container. #}
             </div>
-            <button class="button" type="submit">
-                Find events
-            </button>
-            <a class="filter-reset" href="{% url 'catalog' %}#discover">
-                Reset
-            </a>
+            {# Submit the existing form action with the readable label below. #}
+            <button class="button" type="submit">Find events</button>
+            {# Link to the public event catalog. #}
+            <a class="filter-reset" href="{% url 'catalog' %}#discover">Reset</a>
+        {# Finish this form. #}
         </form>
+        <!-- Each published event gets a plain white card like the original site. -->
+        {# Arrange the published event cards in the responsive plain grid. #}
         <div class="event-grid">
+            {# Repeat the following HTML for each permitted event in this list or page. #}
             {% for event in page_obj %}
+                {# Put this event or reservation into its own plain content box. #}
                 <article class="event-card">
-                    <a class="event-art tone-{{ forloop.counter0|divisibleby:2|yesno:'green,gold' }}" href="{% url 'event_detail' event.pk event.slug %}" tabindex="-1" aria-hidden="true">
-                        <div class="date-block">
-                            <strong>
-                                {{ event.starts_at|date:'d' }}
-                            </strong>
-                            <span>
-                                {{ event.starts_at|date:'M' }}
-                            </span>
-                        </div>
-                        <span class="art-word">
-                            {{ event.category.name }}
-                        </span>
-                        <span class="art-rings">
-                        </span>
-                    </a>
-                    <div class="event-card-body">
-                        <div class="card-meta">
-                            <span class="eyebrow">
-                                {{ event.category.name }}
-                            </span>
-                            <span class="badge">
-                                {% if event.registration_access == 'LOGIN_REQUIRED' %}
-                                    Login required
-                                {% else %}
-                                    Guests welcome
-                                {% endif %}
-                            </span>
-                        </div>
-                        <h3>
-                            <a href="{% url 'event_detail' event.pk event.slug %}">
-                                {{ event.title }}
-                            </a>
-                        </h3>
-                        <p class="muted">
-                            {{ event.description|truncatewords:18 }}
-                        </p>
-                        <p class="event-location">
-                            {{ event.venue }}
-                            <br>
-                            <span>
-                                {{ event.starts_at|date:'D, j M · g:i a' }}
-                            </span>
-                        </p>
-                        <div class="card-footer">
-                            <span>
-                                {% if event.registration_is_open %}
-                                    {% if event.rsvp_total >= event.capacity %}
-                                        Fully booked
-                                    {% else %}
-                                        Registration open
-                                    {% endif %}
-                                {% else %}
-                                    Registration closed
-                                {% endif %}
-                            </span>
-                            <a href="{% url 'event_detail' event.pk event.slug %}">
-                                View event
-                            </a>
-                        </div>
-                    </div>
-                </article>
-            {% empty %}
-                <div class="empty-state">
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <p class="card-meta">{{ event.category.name }}</p>
+                    {# Display the title of this record or smaller section. #}
                     <h3>
-                        No events found
+                        {# Link to this event's detail page. #}
+                        <a href="{% url 'event_detail' event.pk event.slug %}">{{ event.title }}</a>
+                    {# Finish this card heading. #}
                     </h3>
-                    <p>
-                        Try a different search or check back for new campus events.
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <p>{{ event.description|truncatewords:18 }}</p>
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <p>Date: {{ event.starts_at|date:'j M Y, g:i a' }}</p>
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <p>Venue: {{ event.venue }}</p>
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <p class="badge">
+                        {# Explain the event's guest-allowed or login-required registration setting. #}
+                        {% if event.registration_access == 'LOGIN_REQUIRED' %}
+                            {# Show this plain-language explanation or label within the surrounding page element. #}
+                            Login required
+                        {# Display this alternative when the preceding display condition is false. #}
+                        {% else %}
+                            {# Show this plain-language explanation or label within the surrounding page element. #}
+                            Guests welcome
+                        {# Finish this conditional section of the template. #}
+                        {% endif %}
+                    {# Finish this paragraph. #}
                     </p>
-                    <a href="{% url 'catalog' %}">
-                        Clear filters
-                    </a>
+                    {# Group these related elements for the simple page layout. #}
+                    <div class="card-footer">
+                        {# Group these related elements for the simple page layout. #}
+                        <div>
+                            {# Show registration availability using the server's event status and time-window check. #}
+                            {% if event.registration_is_open %}
+                                {# Show the full/open booking message appropriate to the remaining seat count. #}
+                                {% if event.rsvp_total >= event.capacity %}
+                                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                                    Fully booked
+                                {# Display this alternative when the preceding display condition is false. #}
+                                {% else %}
+                                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                                    Registration open
+                                {# Finish this conditional section of the template. #}
+                                {% endif %}
+                            {# Display this alternative when the preceding display condition is false. #}
+                            {% else %}
+                                {# Show this plain-language explanation or label within the surrounding page element. #}
+                                Registration closed
+                            {# Finish this conditional section of the template. #}
+                            {% endif %}
+                        {# Finish this layout container. #}
+                        </div>
+                        {# Link to this event's detail page. #}
+                        <a class="button" href="{% url 'event_detail' event.pk event.slug %}">View Details</a>
+                    {# Finish this layout container. #}
+                    </div>
+                {# Finish this record box. #}
+                </article>
+            {# Show this explanation when the list above contains no records. #}
+            {% empty %}
+                {# Group these related elements for the simple page layout. #}
+                <div class="empty-state">
+                    {# Display the title of this record or smaller section. #}
+                    <h3>No events found</h3>
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <p>Try a different search or check back for new campus events.</p>
+                    {# Link to the public event catalog. #}
+                    <a href="{% url 'catalog' %}">Clear filters</a>
+                {# Finish this layout container. #}
                 </div>
+            {# Finish the repeated HTML for this list of records. #}
             {% endfor %}
+        {# Finish this layout container. #}
         </div>
-        <!-- Pagination preserves the search/filter values. -->
+        <!-- Keep pagination and carry the existing filters to the next page. -->
+        {# Only show pagination when the catalog occupies more than one results page. #}
         {% if page_obj.has_other_pages %}
+            {# Group the page navigation or results-pagination links. #}
             <nav class="pagination" aria-label="Event result pages">
+                {# Only show Previous when an earlier results page exists. #}
                 {% if page_obj.has_previous %}
-                    <a href="?q={{ request.GET.q|urlencode }}&category={{ request.GET.category }}&from={{ request.GET.from }}&to={{ request.GET.to }}&page={{ page_obj.previous_page_number }}">
-                        Previous
-                    </a>
+                    {# Open the previous/next catalog page while preserving the existing filter values. #}
+                    <a href="?q={{ request.GET.q|urlencode }}&category={{ request.GET.category }}&from={{ request.GET.from }}&to={{ request.GET.to }}&page={{ page_obj.previous_page_number }}">Previous</a>
+                {# Finish this conditional section of the template. #}
                 {% endif %}
-                <span>
-                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
-                </span>
+                {# Group this short label or dynamic value within the surrounding text. #}
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {# Only show Next when another results page exists. #}
                 {% if page_obj.has_next %}
-                    <a href="?q={{ request.GET.q|urlencode }}&category={{ request.GET.category }}&from={{ request.GET.from }}&to={{ request.GET.to }}&page={{ page_obj.next_page_number }}">
-                        Next
-                    </a>
+                    {# Open the previous/next catalog page while preserving the existing filter values. #}
+                    <a href="?q={{ request.GET.q|urlencode }}&category={{ request.GET.category }}&from={{ request.GET.from }}&to={{ request.GET.to }}&page={{ page_obj.next_page_number }}">Next</a>
+                {# Finish this conditional section of the template. #}
                 {% endif %}
+            {# Finish this navigation links. #}
             </nav>
+        {# Finish this conditional section of the template. #}
         {% endif %}
+    {# Finish this section. #}
     </section>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

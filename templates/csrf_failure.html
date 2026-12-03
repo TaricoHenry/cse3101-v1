@@ -1,10 +1,19 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
     <!-- A rejected POST has not changed any account or RSVP record. -->
+    {# Group these related elements for the simple page layout. #}
     <div class="container narrow page-space">
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">FORM COULD NOT BE VERIFIED</p>
+        {# Display the main heading for this page. #}
         <h1>Please open a fresh form.</h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="lead">Your session may have changed or the form may have expired. Return to the page, reload it and try again. No changes were saved from this request.</p>
+        {# Link to the public event catalog. #}
         <a class="button" href="{% url 'catalog' %}">Back to events</a>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

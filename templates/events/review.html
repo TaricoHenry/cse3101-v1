@@ -1,34 +1,67 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container narrow page-space">
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             INITIAL PUBLICATION REVIEW
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
+            {# Show the event title from the database. #}
             {{ event.title }}
+        {# Finish this main heading. #}
         </h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="lead">
+            {# Format this stored timestamp for display in Guyana's local time. #}
             {{ event.organizer.get_full_name }} · {{ event.venue }} · {{ event.starts_at|date:'j M Y, g:i a' }}
+        {# Finish this paragraph. #}
         </p>
+        {# Group these related elements for the simple page layout. #}
         <div class="panel">
+            {# Display the event description while preserving its paragraph breaks. #}
             {{ event.description|linebreaks }}
+            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
             <p>
+                {# Show the permitted event value supplied or calculated by the view. #}
                 {{ event.capacity }} seats · {{ event.get_registration_access_display }}
+            {# Finish this paragraph. #}
             </p>
+            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
             <p>
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Collect email: {{ event.collect_email|yesno:'Yes,No' }} · Collect WhatsApp: {{ event.collect_whatsapp_number|yesno:'Yes,No' }}
+            {# Finish this paragraph. #}
             </p>
+            {# Link to this event's detail page. #}
             <a href="{% url 'event_detail' event.pk event.slug %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Preview event page
+            {# Finish this link. #}
             </a>
+        {# Finish this layout container. #}
         </div>
         <!-- Only administrators can reach this review form. -->
+        {# Submit this form with POST; the Django view will validate and authorize the operation. #}
         <form method="post" class="panel form-panel spaced">
+            {# Add Django's hidden security token so another website cannot silently submit this form. #}
             {% csrf_token %}
+            {# Render the shared field labels, inputs, hints and validation errors here. #}
             {% include 'includes/fields.html' %}
+            {# Submit the existing form action with the readable label below. #}
             <button class="button" type="submit">
+                {# Show the label of this existing action button. #}
                 Save review
+            {# Finish this button. #}
             </button>
+        {# Finish this form. #}
         </form>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

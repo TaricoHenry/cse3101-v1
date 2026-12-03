@@ -1,149 +1,297 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container page-space">
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             PLATFORM ADMINISTRATION
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
-            Keep campus moving.
+            {# Use this plain wording for the page or section heading. #}
+            Administration
+        {# Finish this main heading. #}
         </h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="lead">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             Review new organizers and first publications, then manage the shared catalog.
+        {# Finish this paragraph. #}
         </p>
+        {# Keep the existing related action buttons together. #}
         <div class="actions">
+            {# Link to the current user's authorized registration reports. #}
             <a class="button" href="{% url 'reports' %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Platform reports & CSV
+            {# Finish this link. #}
             </a>
+            {# Link to the administrator's category list. #}
             <a class="button secondary" href="{% url 'manage_categories' %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Categories
+            {# Finish this link. #}
             </a>
+            {# Link to the administrator's account list. #}
             <a class="button secondary" href="{% url 'manage_users' %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Accounts
+            {# Finish this link. #}
             </a>
+            {# Link to the organizer's permitted event list. #}
             <a class="button secondary" href="{% url 'organizer_events' %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 All events
+            {# Finish this link. #}
             </a>
+        {# Finish this layout container. #}
         </div>
         <!-- Counts describe current records, not historic cancellations or attendance. -->
+        {# Group the current report totals in simple summary boxes. #}
         <div class="stat-grid">
+            {# Group these related elements for the simple page layout. #}
             <div class="stat">
+                {# Group this short label or dynamic value within the surrounding text. #}
                 <span>
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Events
+                {# Finish this inline text group. #}
                 </span>
+                {# Emphasize this label or important notice using ordinary bold text. #}
                 <strong>
+                    {# Show the current number of stored events. #}
                     {{ event_total }}
+                {# Finish this emphasized text. #}
                 </strong>
+            {# Finish this layout container. #}
             </div>
+            {# Group these related elements for the simple page layout. #}
             <div class="stat">
+                {# Group this short label or dynamic value within the surrounding text. #}
                 <span>
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Stored RSVPs
+                {# Finish this inline text group. #}
                 </span>
+                {# Emphasize this label or important notice using ordinary bold text. #}
                 <strong>
+                    {# Show the current number of stored registrations, not physical attendance. #}
                     {{ rsvp_total }}
+                {# Finish this emphasized text. #}
                 </strong>
+            {# Finish this layout container. #}
             </div>
+            {# Group these related elements for the simple page layout. #}
             <div class="stat">
+                {# Group this short label or dynamic value within the surrounding text. #}
                 <span>
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Organizer requests
+                {# Finish this inline text group. #}
                 </span>
+                {# Emphasize this label or important notice using ordinary bold text. #}
                 <strong>
+                    {# Show the number of records still waiting in this administrator review queue. #}
                     {{ pending_requests|length }}
+                {# Finish this emphasized text. #}
                 </strong>
+            {# Finish this layout container. #}
             </div>
+            {# Group these related elements for the simple page layout. #}
             <div class="stat">
+                {# Group this short label or dynamic value within the surrounding text. #}
                 <span>
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Events to review
+                {# Finish this inline text group. #}
                 </span>
+                {# Emphasize this label or important notice using ordinary bold text. #}
                 <strong>
+                    {# Show the number of records still waiting in this administrator review queue. #}
                     {{ pending_events|length }}
+                {# Finish this emphasized text. #}
                 </strong>
+            {# Finish this layout container. #}
             </div>
+        {# Finish this layout container. #}
         </div>
+        {# Group these related elements for the simple page layout. #}
         <div class="two-columns">
+            {# Group this related section of the page. #}
             <section class="panel">
+                {# Display the heading for this section. #}
                 <h2>
+                    {# Use this plain wording for the page or section heading. #}
                     Organizer requests
+                {# Finish this section heading. #}
                 </h2>
+                {# Repeat the following HTML for each permitted organizer-access request. #}
                 {% for application in pending_requests %}
+                    {# Group these related elements for the simple page layout. #}
                     <div class="list-row">
+                        {# Group these related elements for the simple page layout. #}
                         <div>
+                            {# Emphasize this label or important notice using ordinary bold text. #}
                             <strong>
+                                {# Display this value supplied by the authorized Django view. #}
                                 {{ application.requester.get_full_name }}
+                            {# Finish this emphasized text. #}
                             </strong>
+                            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                             <p>
+                                {# Display this value supplied by the authorized Django view. #}
                                 {{ application.reason|truncatewords:20 }}
+                            {# Finish this paragraph. #}
                             </p>
+                        {# Finish this layout container. #}
                         </div>
+                        {# Link to the selected organizer-access review form. #}
                         <a href="{% url 'review_organizer' application.pk %}">
+                            {# Show this plain-language explanation or label within the surrounding page element. #}
                             Review
+                        {# Finish this link. #}
                         </a>
+                    {# Finish this layout container. #}
                     </div>
+                {# Show this explanation when the list above contains no records. #}
                 {% empty %}
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                     <p class="muted">
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         All caught up.
+                    {# Finish this paragraph. #}
                     </p>
+                {# Finish the repeated HTML for this list of records. #}
                 {% endfor %}
+            {# Finish this section. #}
             </section>
+            {# Group this related section of the page. #}
             <section class="panel">
+                {# Display the heading for this section. #}
                 <h2>
+                    {# Use this plain wording for the page or section heading. #}
                     Initial event approvals
+                {# Finish this section heading. #}
                 </h2>
+                {# Repeat the following HTML for each permitted event in this list or page. #}
                 {% for event in pending_events %}
+                    {# Group these related elements for the simple page layout. #}
                     <div class="list-row">
+                        {# Group these related elements for the simple page layout. #}
                         <div>
+                            {# Emphasize this label or important notice using ordinary bold text. #}
                             <strong>
+                                {# Show the event title from the database. #}
                                 {{ event.title }}
+                            {# Finish this emphasized text. #}
                             </strong>
+                            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                             <p>
+                                {# Format this stored timestamp for display in Guyana's local time. #}
                                 {{ event.organizer.get_full_name }} · {{ event.starts_at|date:'j M' }}
+                            {# Finish this paragraph. #}
                             </p>
+                        {# Finish this layout container. #}
                         </div>
+                        {# Link to the event's initial publication review form. #}
                         <a href="{% url 'event_review' event.pk %}">
+                            {# Show this plain-language explanation or label within the surrounding page element. #}
                             Review
+                        {# Finish this link. #}
                         </a>
+                    {# Finish this layout container. #}
                     </div>
+                {# Show this explanation when the list above contains no records. #}
                 {% empty %}
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                     <p class="muted">
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         No events awaiting publication.
+                    {# Finish this paragraph. #}
                     </p>
+                {# Finish the repeated HTML for this list of records. #}
                 {% endfor %}
+            {# Finish this section. #}
             </section>
+        {# Finish this layout container. #}
         </div>
+        {# Group these related elements for the simple page layout. #}
         <div class="two-columns spaced">
+            {# Group this related section of the page. #}
             <section class="panel">
+                {# Display the heading for this section. #}
                 <h2>
+                    {# Use this plain wording for the page or section heading. #}
                     Category summary
+                {# Finish this section heading. #}
                 </h2>
+                {# Repeat the following HTML for each available category. #}
                 {% for category in category_counts %}
+                    {# Group these related elements for the simple page layout. #}
                     <div class="list-row">
+                        {# Emphasize this label or important notice using ordinary bold text. #}
                         <strong>
+                            {# Show this category's stored name. #}
                             {{ category.name }}
+                        {# Finish this emphasized text. #}
                         </strong>
+                        {# Group this short label or dynamic value within the surrounding text. #}
                         <span>
+                            {# Display this value supplied by the authorized Django view. #}
                             {{ category.event_total }} events · {{ category.rsvp_total }} RSVPs
+                        {# Finish this inline text group. #}
                         </span>
+                    {# Finish this layout container. #}
                     </div>
+                {# Show this explanation when the list above contains no records. #}
                 {% empty %}
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                     <p>
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         No categories yet.
+                    {# Finish this paragraph. #}
                     </p>
+                {# Finish the repeated HTML for this list of records. #}
                 {% endfor %}
+            {# Finish this section. #}
             </section>
+            {# Group this related section of the page. #}
             <section class="panel">
+                {# Display the heading for this section. #}
                 <h2>
+                    {# Use this plain wording for the page or section heading. #}
                     Event status summary
+                {# Finish this section heading. #}
                 </h2>
+                {# Repeat the following HTML for each event-status summary row. #}
                 {% for row in status_counts %}
+                    {# Group these related elements for the simple page layout. #}
                     <div class="list-row">
+                        {# Group this short label or dynamic value within the surrounding text. #}
                         <span>
+                            {# Display this value supplied by the authorized Django view. #}
                             {{ row.status|title }}
+                        {# Finish this inline text group. #}
                         </span>
+                        {# Emphasize this label or important notice using ordinary bold text. #}
                         <strong>
+                            {# Display this value supplied by the authorized Django view. #}
                             {{ row.total }}
+                        {# Finish this emphasized text. #}
                         </strong>
+                    {# Finish this layout container. #}
                     </div>
+                {# Finish the repeated HTML for this list of records. #}
                 {% endfor %}
+            {# Finish this section. #}
             </section>
+        {# Finish this layout container. #}
         </div>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

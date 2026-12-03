@@ -1,17 +1,34 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container narrow page-space">
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             403 · ACCESS RESTRICTED
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
+            {# Use this plain wording for the page or section heading. #}
             This page is private.
+        {# Finish this main heading. #}
         </h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="lead">
+            {# Explain how the guest should keep their private management link safe. #}
             Use your own account or the complete private RSVP management link.
+        {# Finish this paragraph. #}
         </p>
+        {# Link to the public event catalog. #}
         <a class="button" href="{% url 'catalog' %}">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             Back to events
+        {# Finish this link. #}
         </a>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

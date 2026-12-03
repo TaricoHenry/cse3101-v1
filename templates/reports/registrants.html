@@ -1,96 +1,191 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container page-space">
+        {# Group these related elements for the simple page layout. #}
         <div class="section-heading">
+            {# Group these related elements for the simple page layout. #}
             <div>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p class="eyebrow">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     AUTHORIZED REGISTRANT LIST
+                {# Finish this paragraph. #}
                 </p>
+                {# Display the main heading for this page. #}
                 <h1>
+                    {# Show the event title from the database. #}
                     {{ event.title }}
+                {# Finish this main heading. #}
                 </h1>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p class="lead">
+                    {# Display this value supplied by the authorized Django view. #}
                     {{ event.rsvps.count }} stored RSVPs · {{ event.remaining_seats }} seats remaining
+                {# Finish this paragraph. #}
                 </p>
+            {# Finish this layout container. #}
             </div>
+            {# Link to the filtered registration CSV download. #}
             <a class="button" href="{% url 'export_csv' %}?event={{ event.pk }}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Download event CSV
+            {# Finish this link. #}
             </a>
+        {# Finish this layout container. #}
         </div>
         <!-- Access is checked against the event owner before querying this list. -->
+        {# Submit these search/filter values in the page URL without changing stored records. #}
         <form method="get" class="filters">
+            {# Group these related elements for the simple page layout. #}
             <div class="search-field">
+                {# Connect this readable label to the matching input so clicking the label selects that control. #}
                 <label for="registrant-search">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Find a registration
+                {# Finish this field label. #}
                 </label>
+                {# Accept the search phrase and keep it visible after filtering. #}
                 <input id="registrant-search" name="q" value="{{ request.GET.q }}" placeholder="Name or collected email">
+            {# Finish this layout container. #}
             </div>
+            {# Submit the existing form action with the readable label below. #}
             <button class="button" type="submit">
+                {# Show the label of this existing action button. #}
                 Search
+            {# Finish this button. #}
             </button>
+        {# Finish this form. #}
         </form>
+        {# Allow this table to scroll sideways on a phone without widening the page. #}
         <div class="panel table-wrap">
+            {# Start a plain table for the authorized records supplied by the view. #}
             <table>
+                {# Group the table's column headings. #}
                 <thead>
+                    {# Start one row of column headings or authorized record values. #}
                     <tr>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Name
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Source
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Collected email
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Collected WhatsApp
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Update preference
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Registered
+                        {# Finish this column heading. #}
                         </th>
+                    {# Finish this table row. #}
                     </tr>
+                {# Finish this table headings. #}
                 </thead>
+                {# Group the data rows shown below the column headings. #}
                 <tbody>
+                    {# Repeat the following HTML for each permitted stored RSVP. #}
                     {% for rsvp in rsvps %}
+                        {# Start one row of column headings or authorized record values. #}
                         <tr>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Show the name stored for this particular reservation. #}
                                 {{ rsvp.attendee_name }}
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Show only this permitted RSVP's stored details. #}
                                 {{ rsvp.get_registration_source_display }}
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Show the stored value or the stated fallback when no value was captured. #}
                                 {{ rsvp.email_snapshot|default:'Not collected' }}
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Show the stored value or the stated fallback when no value was captured. #}
                                 {{ rsvp.whatsapp_e164|default:'Not collected' }}
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Only display phone/preference details when this RSVP actually collected a number. #}
                                 {% if rsvp.whatsapp_e164 %}
+                                    {# Turn this stored on/off value into the readable labels shown here. #}
                                     {{ rsvp.whatsapp_checkbox_submitted|yesno:'Requested,Declined' }}
+                                {# Display this alternative when the preceding display condition is false. #}
                                 {% else %}
+                                    {# Show this plain-language explanation or label within the surrounding page element. #}
                                     Not applicable
+                                {# Finish this conditional section of the template. #}
                                 {% endif %}
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Format this stored timestamp for display in Guyana's local time. #}
                                 {{ rsvp.registered_at|date:'j M Y, g:i a' }}
+                            {# Finish this table cell. #}
                             </td>
+                        {# Finish this table row. #}
                         </tr>
+                    {# Show this explanation when the list above contains no records. #}
                     {% empty %}
+                        {# Start one row of column headings or authorized record values. #}
                         <tr>
+                            {# Show this record's value in the appropriate table column. #}
                             <td colspan="6">
+                                {# Show this plain-language explanation or label within the surrounding page element. #}
                                 No registrations found.
+                            {# Finish this table cell. #}
                             </td>
+                        {# Finish this table row. #}
                         </tr>
+                    {# Finish the repeated HTML for this list of records. #}
                     {% endfor %}
+                {# Finish this table records. #}
                 </tbody>
+            {# Finish this table. #}
             </table>
+        {# Finish this layout container. #}
         </div>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="help-text">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             Contact details are for authorized event administration. A requested preference does not authorize live WhatsApp messaging.
+        {# Finish this paragraph. #}
         </p>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

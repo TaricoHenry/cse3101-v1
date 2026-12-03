@@ -1,126 +1,251 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container page-space">
+        {# Link to the organizer's permitted event list. #}
         <a href="{% url 'organizer_events' %}">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             Back to organizer events
+        {# Finish this link. #}
         </a>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow spaced">
+            {# Show Django's readable label for the event's current status. #}
             {{ event.get_status_display }}
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
+            {# Show the event title from the database. #}
             {{ event.title }}
+        {# Finish this main heading. #}
         </h1>
+        {# Display the review explanation only when the administrator supplied one. #}
         {% if event.review_notes %}
+            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
             <p class="notice">
+                {# Emphasize this label or important notice using ordinary bold text. #}
                 <strong>
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Admin review:
+                {# Finish this emphasized text. #}
                 </strong>
+                {# Show the administrator's review explanation for this event. #}
                 {{ event.review_notes }}
+            {# Finish this paragraph. #}
             </p>
+        {# Finish this conditional section of the template. #}
         {% endif %}
         <!-- Each action leads to a separate confirmation page before changing state. -->
+        {# Keep the existing related action buttons together. #}
         <div class="actions">
+            {# Show the actions or cancellation notice appropriate to the event's current workflow state. #}
             {% if event.status != 'PENDING' and event.status != 'CANCELLED' %}
+                {# Link to this event's permitted edit form. #}
                 <a class="button" href="{% url 'event_edit' event.pk %}">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Edit event
+                {# Finish this link. #}
                 </a>
+            {# Finish this conditional section of the template. #}
             {% endif %}
+            {# Link to this event's detail page. #}
             <a class="button secondary" href="{% url 'event_detail' event.pk event.slug %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Preview event
+            {# Finish this link. #}
             </a>
+            {# Link to the event's authorized registrant list. #}
             <a class="button secondary" href="{% url 'registrants' event.pk %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Registrants
+            {# Finish this link. #}
             </a>
+            {# Show the actions or cancellation notice appropriate to the event's current workflow state. #}
             {% if event.status == 'DRAFT' or event.status == 'REJECTED' %}
+                {# Link to the initial approval confirmation. #}
                 <a class="button secondary" href="{% url 'event_submit' event.pk %}">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Submit for approval
+                {# Finish this link. #}
                 </a>
+            {# Finish this conditional section of the template. #}
             {% endif %}
+            {# Show the actions or cancellation notice appropriate to the event's current workflow state. #}
             {% if event.status == 'PUBLISHED' %}
+                {# Link to the event cancellation confirmation. #}
                 <a class="button danger-outline" href="{% url 'event_cancel' event.pk %}">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Cancel event
+                {# Finish this link. #}
                 </a>
+            {# Finish this conditional section of the template. #}
             {% endif %}
+            {# Show the actions or cancellation notice appropriate to the event's current workflow state. #}
             {% if event.status == 'DRAFT' %}
+                {# Link to the unused-draft deletion confirmation. #}
                 <a class="button danger-outline" href="{% url 'event_delete' event.pk %}">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Delete draft
+                {# Finish this link. #}
                 </a>
+            {# Finish this conditional section of the template. #}
             {% endif %}
+        {# Finish this layout container. #}
         </div>
+        {# Arrange the event details beside their booking or preview panel. #}
         <div class="detail-grid spaced">
+            {# Group this related section of the page. #}
             <section class="panel">
+                {# Display the heading for this section. #}
                 <h2>
+                    {# Use this plain wording for the page or section heading. #}
                     Event overview
+                {# Finish this section heading. #}
                 </h2>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p>
+                    {# Display the event description with line breaks. #}
                     {{ event.description|linebreaksbr }}
+                {# Finish this paragraph. #}
                 </p>
+                {# Group the labels and values for this event or RSVP. #}
                 <dl class="detail-list">
+                    {# Name the event/RSVP detail whose value follows. #}
                     <dt>
+                        {# Use this label for the value shown next in the details list. #}
                         Venue
+                    {# Finish this detail label. #}
                     </dt>
+                    {# Display the stored or calculated value for the preceding label. #}
                     <dd>
+                        {# Show the event's stored location. #}
                         {{ event.venue }}
+                    {# Finish this detail value. #}
                     </dd>
+                    {# Name the event/RSVP detail whose value follows. #}
                     <dt>
+                        {# Use this label for the value shown next in the details list. #}
                         Starts
+                    {# Finish this detail label. #}
                     </dt>
+                    {# Display the stored or calculated value for the preceding label. #}
                     <dd>
+                        {# Format this stored timestamp for display in Guyana's local time. #}
                         {{ event.starts_at|date:'j M Y, g:i a' }}
+                    {# Finish this detail value. #}
                     </dd>
+                    {# Name the event/RSVP detail whose value follows. #}
                     <dt>
+                        {# Use this label for the value shown next in the details list. #}
                         RSVPs
+                    {# Finish this detail label. #}
                     </dt>
+                    {# Display the stored or calculated value for the preceding label. #}
                     <dd>
+                        {# Show the permitted event value supplied or calculated by the view. #}
                         {{ event.rsvps.count }} / {{ event.capacity }}
+                    {# Finish this detail value. #}
                     </dd>
+                    {# Name the event/RSVP detail whose value follows. #}
                     <dt>
+                        {# Use this label for the value shown next in the details list. #}
                         Registration
+                    {# Finish this detail label. #}
                     </dt>
+                    {# Display the stored or calculated value for the preceding label. #}
                     <dd>
+                        {# Explain whether this event allows guest registration or requires login. #}
                         {{ event.get_registration_access_display }}
+                    {# Finish this detail value. #}
                     </dd>
+                {# Finish this detail list. #}
                 </dl>
+            {# Finish this section. #}
             </section>
+            {# Group this related section of the page. #}
             <section class="panel">
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p class="eyebrow">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     SAVED RSVP PREVIEW
+                {# Finish this paragraph. #}
                 </p>
+                {# Display the heading for this section. #}
                 <h2>
+                    {# Use this plain wording for the page or section heading. #}
                     Reserve your place
+                {# Finish this section heading. #}
                 </h2>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p>
+                    {# Explain the event's guest-allowed or login-required registration setting. #}
                     {% if event.registration_access == 'LOGIN_REQUIRED' %}
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         Sign-in is required.
+                    {# Display this alternative when the preceding display condition is false. #}
                     {% else %}
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         No account needed.
+                    {# Finish this conditional section of the template. #}
                     {% endif %}
+                {# Finish this paragraph. #}
                 </p>
+                {# Connect this readable label to the matching input so clicking the label selects that control. #}
                 <label>
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Full name *
+                {# Finish this field label. #}
                 </label>
+                {# Show a disabled example input in the RSVP preview; it does not collect attendee data. #}
                 <input disabled placeholder="Your name">
+                {# Show this preview/detail note only when new RSVPs collect an email. #}
                 {% if event.collect_email %}
+                    {# Connect this readable label to the matching input so clicking the label selects that control. #}
                     <label>
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         Email *
+                    {# Finish this field label. #}
                     </label>
+                    {# Show a disabled example input in the RSVP preview; it does not collect attendee data. #}
                     <input disabled placeholder="you@example.com">
+                {# Finish this conditional section of the template. #}
                 {% endif %}
+                {# Show the WhatsApp field preview/note only when that collection setting is enabled. #}
                 {% if event.collect_whatsapp_number %}
+                    {# Connect this readable label to the matching input so clicking the label selects that control. #}
                     <label>
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         WhatsApp number *
+                    {# Finish this field label. #}
                     </label>
+                    {# Show a disabled example input in the RSVP preview; it does not collect attendee data. #}
                     <input disabled placeholder="+5926001234">
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                     <p class="help-text">
+                        {# Make the disabled live-messaging state clear to the visitor. #}
                         ☑ Event update preference (optional; live messaging disabled)
+                    {# Finish this paragraph. #}
                     </p>
+                {# Finish this conditional section of the template. #}
                 {% endif %}
+                {# Show QR controls only when this event has QR confirmation enabled. #}
                 {% if event.qr_confirmation_enabled %}
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                     <p class="notice">
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         Downloadable QR confirmation included.
+                    {# Finish this paragraph. #}
                     </p>
+                {# Finish this conditional section of the template. #}
                 {% endif %}
+            {# Finish this section. #}
             </section>
+        {# Finish this layout container. #}
         </div>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

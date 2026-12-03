@@ -1,14 +1,28 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container narrow page-space">
+        {# Display the main heading for this page. #}
         <h1>
+            {# Use this plain wording for the page or section heading. #}
             Something went wrong.
+        {# Finish this main heading. #}
         </h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p>
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             Please try again shortly. If you submitted an RSVP, check your saved confirmation or My RSVPs before submitting again.
+        {# Finish this paragraph. #}
         </p>
+        {# Link to the public event catalog. #}
         <a href="{% url 'catalog' %}">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             Back to events
+        {# Finish this link. #}
         </a>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

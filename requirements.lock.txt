@@ -1,8 +1,14 @@
-# Exact versions used by this local build; no testing or frontend framework.
+# Django uses this package for its standard asynchronous server interface support.
 asgiref==3.13.0
+# Use the exact Django release verified for the coursework application.
 Django==5.2.20
+# Let Django connect to the separate MariaDB database service.
 mysqlclient==2.3.2
+# Write the PNG images produced by the QR library.
 pillow==13.0.0
+# Read local .env configuration while respecting environment values set by Docker.
 python-dotenv==1.2.4
+# Generate the existing UUID-only QR confirmation image.
 qrcode==8.2
+# Provide the SQL parsing support installed as a Django dependency.
 sqlparse==0.6.1

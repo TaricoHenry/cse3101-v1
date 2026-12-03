@@ -1,64 +1,127 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container page-space">
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             ORGANIZER STUDIO
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
+            {# Choose the existing-event edit heading or the new-event heading for this form. #}
             {% if event %}
+                {# Use this plain wording for the page or section heading. #}
                 Edit your event
+            {# Display this alternative when the preceding display condition is false. #}
             {% else %}
-                Create something worth attending
+                {# Use this plain wording for the page or section heading. #}
+                Create an event
+            {# Finish this conditional section of the template. #}
             {% endif %}
+        {# Finish this main heading. #}
         </h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="lead">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             Save a draft, preview the RSVP form, then submit for initial approval. Published edits go live immediately.
+        {# Finish this paragraph. #}
         </p>
+        {# Arrange the event details beside their booking or preview panel. #}
         <div class="detail-grid">
+            {# Submit this form with POST; the Django view will validate and authorize the operation. #}
             <form method="post" class="panel form-panel" id="event-form">
+                {# Add Django's hidden security token so another website cannot silently submit this form. #}
                 {% csrf_token %}
+                {# Render the shared field labels, inputs, hints and validation errors here. #}
                 {% include 'includes/fields.html' %}
+                {# Submit the existing form action with the readable label below. #}
                 <button class="button" type="submit">
+                    {# Show the label of this existing action button. #}
                     Save event
+                {# Finish this button. #}
                 </button>
+            {# Finish this form. #}
             </form>
             <!-- Small JavaScript updates this preview; Django enforces the real rules. -->
+            {# Group the related booking or saved/live RSVP preview panel. #}
             <aside class="panel preview-panel">
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p class="eyebrow">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     LIVE RSVP PREVIEW
+                {# Finish this paragraph. #}
                 </p>
+                {# Display the heading for this section. #}
                 <h2>
+                    {# Use this plain wording for the page or section heading. #}
                     Reserve your place
+                {# Finish this section heading. #}
                 </h2>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p id="preview-access">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Guests can register without an account.
+                {# Finish this paragraph. #}
                 </p>
+                {# Connect this readable label to the matching input so clicking the label selects that control. #}
                 <label for="preview-name">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Full name *
+                {# Finish this field label. #}
                 </label>
+                {# Show a disabled example input in the RSVP preview; it does not collect attendee data. #}
                 <input id="preview-name" placeholder="Attendee name" disabled>
+                {# Group the example email field so JavaScript can hide it when collection is off. #}
                 <div id="preview-email">
+                    {# Connect this readable label to the matching input so clicking the label selects that control. #}
                     <label for="example-email">
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         Email *
+                    {# Finish this field label. #}
                     </label>
+                    {# Show a disabled example input in the RSVP preview; it does not collect attendee data. #}
                     <input id="example-email" placeholder="you@example.com" disabled>
+                {# Finish this layout container. #}
                 </div>
+                {# Group the example phone field and preference so the preview can hide them together. #}
                 <div id="preview-phone">
+                    {# Connect this readable label to the matching input so clicking the label selects that control. #}
                     <label for="example-phone">
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         WhatsApp number *
+                    {# Finish this field label. #}
                     </label>
+                    {# Show a disabled example input in the RSVP preview; it does not collect attendee data. #}
                     <input id="example-phone" placeholder="+5926001234" disabled>
+                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                     <p class="help-text">
+                        {# Show this plain-language explanation or label within the surrounding page element. #}
                         ☑ Event update preference (optional)
+                    {# Finish this paragraph. #}
                     </p>
+                {# Finish this layout container. #}
                 </div>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p id="preview-qr" class="notice">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Downloadable QR confirmation enabled.
+                {# Finish this paragraph. #}
                 </p>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p class="help-text">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     Preview only. Turning both contact fields off allows name-only registration.
+                {# Finish this paragraph. #}
                 </p>
+            {# Finish this supporting panel. #}
             </aside>
+        {# Finish this layout container. #}
         </div>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

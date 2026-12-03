@@ -1,30 +1,59 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container narrow page-space">
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             SAVE YOUR SEAT
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
-            You're one step away.
+            {# Use this plain wording for the page or section heading. #}
+            RSVP for this event
+        {# Finish this main heading. #}
         </h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="lead">
+            {# Format this stored timestamp for display in Guyana's local time. #}
             {{ event.title }} · {{ event.starts_at|date:'j M, g:i a' }}
+        {# Finish this paragraph. #}
         </p>
         <!-- The form only renders contact fields enabled by this event. -->
+        {# Choose the signed-in or guest navigation/instructions from Django's current session. #}
         {% if not user.is_authenticated %}
+            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
             <p class="notice">
+                {# Explain the name-only guest recovery limit without promising an unsupported recovery method. #}
                 No account needed. After registering, save your private link to view, update or delete your RSVP. Without it, we cannot recover a name-only guest booking.
+            {# Finish this paragraph. #}
             </p>
+        {# Finish this conditional section of the template. #}
         {% endif %}
+        {# Submit this form with POST; the Django view will validate and authorize the operation. #}
         <form method="post" class="panel form-panel">
+            {# Add Django's hidden security token so another website cannot silently submit this form. #}
             {% csrf_token %}
+            {# Render the shared field labels, inputs, hints and validation errors here. #}
             {% include 'includes/fields.html' %}
+            {# Submit the existing form action with the readable label below. #}
             <button class="button" type="submit">
+                {# Show the label of this existing action button. #}
                 Confirm my RSVP
+            {# Finish this button. #}
             </button>
+        {# Finish this form. #}
         </form>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="help-text">
+            {# Make the disabled live-messaging state clear to the visitor. #}
             Only the contact fields shown here are collected. A WhatsApp preference is optional. Live messaging is disabled.
+        {# Finish this paragraph. #}
         </p>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

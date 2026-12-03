@@ -3,14 +3,23 @@
 
 
 # These folders are made on each person's computer.
+# Ignore the Python environment installed on this computer.
 .venv/
+# Ignore the local database files, logs and generated source ZIPs.
 .local/
+# Ignore folders containing generated Python bytecode.
 __pycache__/
+# Ignore compiled Python files created while running the application.
 *.py[cod]
+# Ignore generated collectstatic output; keep the original assets in static/.
 staticfiles/
+# Ignore macOS folder-view metadata.
 .DS_Store
+# Ignore runtime logs.
 *.log
 
 # Keep editor settings out of the shared coursework source.
+# Ignore local JetBrains editor settings.
 .idea/
+# Ignore local VS Code editor settings.
 .vscode/

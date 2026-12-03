@@ -1,27 +1,53 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named title area supplied by the parent template. #}
 {% block title %}
+    {# Display this value supplied by the authorized Django view. #}
     {{ title }} · UG Events
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container narrow page-space">
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             UG EVENTS PORTAL
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
+            {# Display the page heading supplied by this Django view. #}
             {{ title }}
+        {# Finish this main heading. #}
         </h1>
+        {# Show the optional page/action explanation only when the view supplied one. #}
         {% if description %}
+            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
             <p class="lead">
+                {# Display this value supplied by the authorized Django view. #}
                 {{ description|linebreaksbr }}
+            {# Finish this paragraph. #}
             </p>
+        {# Finish this conditional section of the template. #}
         {% endif %}
         <!-- Every state-changing form includes Django's CSRF token. -->
+        {# Submit this form with POST; the Django view will validate and authorize the operation. #}
         <form method="post" class="panel form-panel">
+            {# Add Django's hidden security token so another website cannot silently submit this form. #}
             {% csrf_token %}
+            {# Render the shared field labels, inputs, hints and validation errors here. #}
             {% include 'includes/fields.html' %}
+            {# Submit the existing form action with the readable label below. #}
             <button class="button" type="submit">
+                {# Show the stored value or the stated fallback when no value was captured. #}
                 {{ button|default:'Save' }}
+            {# Finish this button. #}
             </button>
+        {# Finish this form. #}
         </form>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

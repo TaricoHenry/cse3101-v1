@@ -2,6 +2,23 @@
 
 Build date: 3 December 2026 (Guyana time).
 
+## Comments and V1 styling update — 3 December 2026
+
+The user requested comments above or beside almost every meaningful line and plain styling based on the V1 home-page screenshot, while preserving the existing flows. The update adds detailed comments throughout Python, migrations, Django templates, CSS, JavaScript and configuration. The yellow welcome box, green navigation, pale green background, square buttons, white boxes and existing University logo follow V1. No application framework or dependency was added.
+
+Checks completed for this update:
+
+- Compared the parsed Python instructions in all **40** source/migration files with their before-edit versions: identical.
+- Compared JavaScript tokens with the prior version: only comments changed.
+- Compared startup commands, Compose entries, dependency versions, ignore patterns and example environment values: unchanged apart from comments/spacing.
+- All Django templates compiled; Django's system/database checks passed; no new migrations were detected. JavaScript and shell syntax checks passed.
+- Viewed the new desktop layout and the **390 × 844** phone layout. The logo loaded, navigation/filters wrapped, and the page had no horizontal overflow.
+- Checked catalog search, event details and the name-only RSVP entry form in the browser.
+- Ran a real HTTP walkthrough with newly created temporary accounts, a category and an event: draft/preview/submission/approval, name-only RSVP, same-form replay, private confirmation, QR, guest editing and hard deletion, contact fields/opt-out, account RSVP, published editing, organizer/admin screens, registrants, CSV and event cancellation all worked.
+- Removed only those temporary walkthrough records afterward. Existing user records were left intact.
+
+No unit tests were added or run for this update.
+
 **No unit-test suite was added or run.** The user explicitly deferred it. The checks below are configuration checks and real local workflow walkthroughs, including scripted HTTP requests to the running Django server. They do not replace later unit/integration tests or lecturer acceptance.
 
 ## Setup checks completed

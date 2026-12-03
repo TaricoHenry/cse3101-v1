@@ -1,69 +1,137 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container page-space">
+        {# Group these related elements for the simple page layout. #}
         <div class="section-heading">
+            {# Group these related elements for the simple page layout. #}
             <div>
+                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
                 <p class="eyebrow">
+                    {# Show this plain-language explanation or label within the surrounding page element. #}
                     ADMINISTRATION
+                {# Finish this paragraph. #}
                 </p>
+                {# Display the main heading for this page. #}
                 <h1>
+                    {# Use this plain wording for the page or section heading. #}
                     Event categories
+                {# Finish this main heading. #}
                 </h1>
+            {# Finish this layout container. #}
             </div>
+            {# Link to the new category form. #}
             <a class="button" href="{% url 'category_create' %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Create category
+            {# Finish this link. #}
             </a>
+        {# Finish this layout container. #}
         </div>
         <!-- Referenced categories can be deactivated instead of deleted. -->
+        {# Allow this table to scroll sideways on a phone without widening the page. #}
         <div class="panel table-wrap">
+            {# Start a plain table for the authorized records supplied by the view. #}
             <table>
+                {# Group the table's column headings. #}
                 <thead>
+                    {# Start one row of column headings or authorized record values. #}
                     <tr>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Category
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Description
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Active
+                        {# Finish this column heading. #}
                         </th>
+                        {# Name this table column so its values are clear. #}
                         <th>
+                            {# Use this label for the table column. #}
                             Actions
+                        {# Finish this column heading. #}
                         </th>
+                    {# Finish this table row. #}
                     </tr>
+                {# Finish this table headings. #}
                 </thead>
+                {# Group the data rows shown below the column headings. #}
                 <tbody>
+                    {# Repeat the following HTML for each available category. #}
                     {% for category in categories %}
+                        {# Start one row of column headings or authorized record values. #}
                         <tr>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Show this category's stored name. #}
                                 {{ category.name }}
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Show the category's explanation. #}
                                 {{ category.description }}
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Turn this stored on/off value into the readable labels shown here. #}
                                 {{ category.is_active|yesno:'Yes,No' }}
+                            {# Finish this table cell. #}
                             </td>
+                            {# Show this record's value in the appropriate table column. #}
                             <td>
+                                {# Link to the selected category's edit form. #}
                                 <a href="{% url 'category_edit' category.pk %}">
+                                    {# Show this plain-language explanation or label within the surrounding page element. #}
                                     Edit
+                                {# Finish this link. #}
                                 </a>
+                                {# Show this plain-language explanation or label within the surrounding page element. #}
                                 ·
+                                {# Link to the unused-category deletion confirmation. #}
                                 <a href="{% url 'category_delete' category.pk %}">
+                                    {# Show this plain-language explanation or label within the surrounding page element. #}
                                     Delete
+                                {# Finish this link. #}
                                 </a>
+                            {# Finish this table cell. #}
                             </td>
+                        {# Finish this table row. #}
                         </tr>
+                    {# Show this explanation when the list above contains no records. #}
                     {% empty %}
+                        {# Start one row of column headings or authorized record values. #}
                         <tr>
+                            {# Show this record's value in the appropriate table column. #}
                             <td colspan="4">
+                                {# Show this plain-language explanation or label within the surrounding page element. #}
                                 No categories yet.
+                            {# Finish this table cell. #}
                             </td>
+                        {# Finish this table row. #}
                         </tr>
+                    {# Finish the repeated HTML for this list of records. #}
                     {% endfor %}
+                {# Finish this table records. #}
                 </tbody>
+            {# Finish this table. #}
             </table>
+        {# Finish this layout container. #}
         </div>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}

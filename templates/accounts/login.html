@@ -1,35 +1,69 @@
+{# Reuse the shared page header, navigation and footer from this base template. #}
 {% extends 'base.html' %}
+{# Fill the named title area supplied by the parent template. #}
 {% block title %}
+    {# Show this plain-language explanation or label within the surrounding page element. #}
     Log in · UG Events
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}
+{# Fill the named content area supplied by the parent template. #}
 {% block content %}
+    {# Group these related elements for the simple page layout. #}
     <div class="container narrow page-space">
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="eyebrow">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             WELCOME BACK
+        {# Finish this paragraph. #}
         </p>
+        {# Display the main heading for this page. #}
         <h1>
-            Your campus, your plans.
+            {# Use this plain wording for the page or section heading. #}
+            Log in
+        {# Finish this main heading. #}
         </h1>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p class="lead">
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             Log in to manage your RSVPs and organizer tools.
+        {# Finish this paragraph. #}
         </p>
         <!-- Django's AuthenticationForm uses the custom user's email identity. -->
+        {# Submit this form with POST; the Django view will validate and authorize the operation. #}
         <form method="post" class="panel form-panel">
+            {# Add Django's hidden security token so another website cannot silently submit this form. #}
             {% csrf_token %}
+            {# Render the shared field labels, inputs, hints and validation errors here. #}
             {% include 'includes/fields.html' %}
+            {# Preserve Django's requested return page when redirecting through login. #}
             {% if next %}
+                {# Carry this required hidden value through the form without showing an editable control. #}
                 <input type="hidden" name="next" value="{{ next }}">
+            {# Finish this conditional section of the template. #}
             {% endif %}
+            {# Submit the existing form action with the readable label below. #}
             <button class="button" type="submit">
+                {# Show the label of this existing action button. #}
                 Log in
+            {# Finish this button. #}
             </button>
+        {# Finish this form. #}
         </form>
+        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
         <p>
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             New here?
+            {# Link to the separate account signup page. #}
             <a href="{% url 'signup' %}">
+                {# Show this plain-language explanation or label within the surrounding page element. #}
                 Create an account
+            {# Finish this link. #}
             </a>
+            {# Show this plain-language explanation or label within the surrounding page element. #}
             . Public guest events do not require one.
+        {# Finish this paragraph. #}
         </p>
+    {# Finish this layout container. #}
     </div>
+{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}
