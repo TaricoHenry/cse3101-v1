@@ -1,127 +1,130 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Organizer studio form for creating drafts or editing events alongside a live RSVP form preview panel.
+    Note: portal.js updates the preview dynamically, while Django enforces validation on submit; published owner edits take effect immediately.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--main page container-->
     <div class="container page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small uppercase label above the heading-->
         <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--eyebrow text-->
             ORGANIZER STUDIO
-        {# Finish this paragraph. #}
+        <!--end eyebrow-->
         </p>
-        {# Display the main heading for this page. #}
+        <!--page heading changes depending on whether we're editing an existing event or making a new one-->
         <h1>
-            {# Choose the existing-event edit heading or the new-event heading for this form. #}
+            <!--if event exists in context, we're editing-->
             {% if event %}
-                {# Use this plain wording for the page or section heading. #}
+                <!--edit heading-->
                 Edit your event
-            {# Display this alternative when the preceding display condition is false. #}
+            <!--otherwise we're creating a brand new event-->
             {% else %}
-                {# Use this plain wording for the page or section heading. #}
+                <!--create heading-->
                 Create an event
-            {# Finish this conditional section of the template. #}
+            <!--end event check-->
             {% endif %}
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--explaining the approval workflow: first publication needs admin review, later edits to published events go live right away-->
         <p class="lead">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--workflow note-->
             Save a draft, preview the RSVP form, then submit for initial approval. Published edits go live immediately.
-        {# Finish this paragraph. #}
+        <!--end lead-->
         </p>
-        {# Arrange the event details beside their booking or preview panel. #}
+        <!--two-column grid: real event form on the left, live RSVP preview on the right-->
         <div class="detail-grid">
-            {# Submit this form with POST; the Django view will validate and authorize the operation. #}
+            <!--id="event-form" lets portal.js listen to checkbox/radio changes for the live preview-->
             <form method="post" class="panel form-panel" id="event-form">
-                {# Add Django's hidden security token so another website cannot silently submit this form. #}
+                <!--hidden CSRF security token Django needs on POST forms-->
                 {% csrf_token %}
-                {# Render the shared field labels, inputs, hints and validation errors here. #}
+                <!--pulling in the shared field layout for all the event inputs and validation errors-->
                 {% include 'includes/fields.html' %}
-                {# Submit the existing form action with the readable label below. #}
+                <!--save event button-->
                 <button class="button" type="submit">
-                    {# Show the label of this existing action button. #}
+                    <!--button label-->
                     Save event
-                {# Finish this button. #}
+                <!--end save button-->
                 </button>
-            {# Finish this form. #}
+            <!--end event form-->
             </form>
-            <!-- Small JavaScript updates this preview; Django enforces the real rules. -->
-            {# Group the related booking or saved/live RSVP preview panel. #}
+            <!--this right-hand panel is just a visual preview updated by portal.js; Django still enforces the real rules on submit-->
+            <!--preview panel showing what attendees will see on the RSVP page-->
             <aside class="panel preview-panel">
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--small label marking this box as a live preview-->
                 <p class="eyebrow">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--eyebrow text-->
                     LIVE RSVP PREVIEW
-                {# Finish this paragraph. #}
+                <!--end eyebrow-->
                 </p>
-                {# Display the heading for this section. #}
+                <!--mock RSVP form heading-->
                 <h2>
-                    {# Use this plain wording for the page or section heading. #}
+                    <!--heading text-->
                     Reserve your place
-                {# Finish this section heading. #}
+                <!--end preview heading-->
                 </h2>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--portal.js updates this line when registration_access changes between guest and login-required-->
                 <p id="preview-access">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--default access text-->
                     Guests can register without an account.
-                {# Finish this paragraph. #}
+                <!--end preview access-->
                 </p>
-                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <!--mock name field label (always shown)-->
                 <label for="preview-name">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     Full name *
-                {# Finish this field label. #}
+                <!--end preview name label-->
                 </label>
-                {# Show a disabled example input in the RSVP preview; it does not collect attendee data. #}
+                <!--disabled mock input so organizers don't accidentally type real data into the preview-->
                 <input id="preview-name" placeholder="Attendee name" disabled>
-                {# Group the example email field so JavaScript can hide it when collection is off. #}
+                <!--portal.js hides or shows this whole block based on the collect_email checkbox-->
                 <div id="preview-email">
-                    {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                    <!--mock email label-->
                     <label for="example-email">
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--label text-->
                         Email *
-                    {# Finish this field label. #}
+                    <!--end preview email label-->
                     </label>
-                    {# Show a disabled example input in the RSVP preview; it does not collect attendee data. #}
+                    <!--disabled mock email input-->
                     <input id="example-email" placeholder="you@example.com" disabled>
-                {# Finish this layout container. #}
+                <!--end preview email block-->
                 </div>
-                {# Group the example phone field and preference so the preview can hide them together. #}
+                <!--portal.js hides or shows this WhatsApp block based on the collect_whatsapp_number checkbox-->
                 <div id="preview-phone">
-                    {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                    <!--mock WhatsApp label-->
                     <label for="example-phone">
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--label text-->
                         WhatsApp number *
-                    {# Finish this field label. #}
+                    <!--end preview phone label-->
                     </label>
-                    {# Show a disabled example input in the RSVP preview; it does not collect attendee data. #}
+                    <!--disabled mock phone input-->
                     <input id="example-phone" placeholder="+5926001234" disabled>
-                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <!--shows that the optional update preference checkbox comes with WhatsApp collection-->
                     <p class="help-text">
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--mock checkbox text-->
                         ☑ Event update preference (optional)
-                    {# Finish this paragraph. #}
+                    <!--end help text-->
                     </p>
-                {# Finish this layout container. #}
+                <!--end preview phone block-->
                 </div>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--portal.js toggles this notice based on qr_confirmation_enabled-->
                 <p id="preview-qr" class="notice">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--mock QR notice-->
                     Downloadable QR confirmation enabled.
-                {# Finish this paragraph. #}
+                <!--end preview qr-->
                 </p>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--note reminding organizers that turning off both contact toggles allows name-only RSVPs-->
                 <p class="help-text">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--preview footnote-->
                     Preview only. Turning both contact fields off allows name-only registration.
-                {# Finish this paragraph. #}
+                <!--end footnote-->
                 </p>
-            {# Finish this supporting panel. #}
+            <!--end preview panel-->
             </aside>
-        {# Finish this layout container. #}
+        <!--end detail grid-->
         </div>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

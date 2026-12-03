@@ -1,163 +1,165 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Organizer studio table listing the signed-in organizer's events (or all events for admins) with status, date, and RSVP totals.
+    Note: Wrapped in table-wrap so wide columns scroll horizontally on small mobile screens.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--wider page container for the events table-->
     <div class="container page-space">
-        {# Group these related elements for the simple page layout. #}
+        <!--top row with page title on the left and Create event button on the right-->
         <div class="section-heading">
-            {# Group these related elements for the simple page layout. #}
+            <!--title group-->
             <div>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--small uppercase label-->
                 <p class="eyebrow">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--eyebrow text-->
                     ORGANIZER STUDIO
-                {# Finish this paragraph. #}
+                <!--end eyebrow-->
                 </p>
-                {# Display the main heading for this page. #}
+                <!--main page heading-->
                 <h1>
-                    {# Use this plain wording for the page or section heading. #}
+                    <!--heading text-->
                     Your events
-                {# Finish this main heading. #}
+                <!--end heading-->
                 </h1>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--short subtitle-->
                 <p class="lead">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--subtitle text-->
                     From first idea to a full room.
-                {# Finish this paragraph. #}
+                <!--end lead-->
                 </p>
-            {# Finish this layout container. #}
+            <!--end title group-->
             </div>
-            {# Link to the new event draft form. #}
+            <!--button to start a new draft event-->
             <a class="button" href="{% url 'event_create' %}">
-                {# Show this plain-language explanation or label within the surrounding page element. #}
+                <!--button label-->
                 Create event
-            {# Finish this link. #}
+            <!--end create link-->
             </a>
-        {# Finish this layout container. #}
+        <!--end section heading-->
         </div>
-        <!-- Table columns stay usable on narrow screens through horizontal scrolling. -->
-        {# Allow this table to scroll sideways on a phone without widening the page. #}
+        <!--table-wrap lets wide tables scroll sideways on narrow phone screens-->
         <div class="panel table-wrap">
-            {# Start a plain table for the authorized records supplied by the view. #}
+            <!--organizer's events table-->
             <table>
-                {# Group the table's column headings. #}
+                <!--column headers-->
                 <thead>
-                    {# Start one row of column headings or authorized record values. #}
+                    <!--header row-->
                     <tr>
-                        {# Name this table column so its values are clear. #}
+                        <!--event title and category column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Event
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--workflow status column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Status
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--event start date column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Date
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--booked vs total capacity column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             RSVPs
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--link to manage page column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Manage
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                    {# Finish this table row. #}
+                    <!--end header row-->
                     </tr>
-                {# Finish this table headings. #}
+                <!--end thead-->
                 </thead>
-                {# Group the data rows shown below the column headings. #}
+                <!--table body with one row per event owned by this user-->
                 <tbody>
-                    {# Repeat the following HTML for each permitted event in this list or page. #}
+                    <!--loop through the organizer's events-->
                     {% for event in events %}
-                        {# Start one row of column headings or authorized record values. #}
+                        <!--one event row-->
                         <tr>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--title and category cell-->
                             <td>
-                                {# Emphasize this label or important notice using ordinary bold text. #}
+                                <!--bold event title-->
                                 <strong>
-                                    {# Show the event title from the database. #}
+                                    <!--event title-->
                                     {{ event.title }}
-                                {# Finish this emphasized text. #}
+                                <!--end strong-->
                                 </strong>
-                                {# Start a new text line without creating a separate paragraph. #}
+                                <!--line break before category-->
                                 <br>
-                                {# Display supporting metadata in a slightly smaller readable font. #}
+                                <!--category name in smaller text-->
                                 <small>
-                                    {# Show the category assigned to this event. #}
+                                    <!--category name-->
                                     {{ event.category.name }}
-                                {# Finish this supporting text. #}
+                                <!--end small-->
                                 </small>
-                            {# Finish this table cell. #}
+                            <!--end event cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--status badge cell-->
                             <td>
-                                {# Group this short label or dynamic value within the surrounding text. #}
+                                <!--status badge-->
                                 <span class="badge">
-                                    {# Show Django's readable label for the event's current status. #}
+                                    <!--readable status (Draft, Pending, Published, etc.)-->
                                     {{ event.get_status_display }}
-                                {# Finish this inline text group. #}
+                                <!--end badge-->
                                 </span>
-                            {# Finish this table cell. #}
+                            <!--end status cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--start date cell-->
                             <td>
-                                {# Format this stored timestamp for display in Guyana's local time. #}
+                                <!--formatted start date-->
                                 {{ event.starts_at|date:'j M Y' }}
-                            {# Finish this table cell. #}
+                            <!--end date cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--seat count cell-->
                             <td>
-                                {# Show the permitted event value supplied or calculated by the view. #}
+                                <!--total RSVPs out of max capacity-->
                                 {{ event.rsvp_total }} / {{ event.capacity }}
-                            {# Finish this table cell. #}
+                            <!--end rsvps cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--manage link cell-->
                             <td>
-                                {# Link to this event's organizer management page. #}
+                                <!--open the organizer manage page for this event-->
                                 <a href="{% url 'organizer_event' event.pk %}">
-                                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                                    <!--link label-->
                                     Open event
-                                {# Finish this link. #}
+                                <!--end open link-->
                                 </a>
-                            {# Finish this table cell. #}
+                            <!--end manage cell-->
                             </td>
-                        {# Finish this table row. #}
+                        <!--end event row-->
                         </tr>
-                    {# Show this explanation when the list above contains no records. #}
+                    <!--shown if this organizer hasn't created any events yet-->
                     {% empty %}
-                        {# Start one row of column headings or authorized record values. #}
+                        <!--empty state row spanning all 5 columns-->
                         <tr>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--full-width message cell-->
                             <td colspan="5">
-                                {# Show this plain-language explanation or label within the surrounding page element. #}
+                                <!--empty message-->
                                 No events yet. Create your first draft.
-                            {# Finish this table cell. #}
+                            <!--end td-->
                             </td>
-                        {# Finish this table row. #}
+                        <!--end empty row-->
                         </tr>
-                    {# Finish the repeated HTML for this list of records. #}
+                    <!--end events loop-->
                     {% endfor %}
-                {# Finish this table records. #}
+                <!--end tbody-->
                 </tbody>
-            {# Finish this table. #}
+            <!--end table-->
             </table>
-        {# Finish this layout container. #}
+        <!--end table wrapper-->
         </div>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

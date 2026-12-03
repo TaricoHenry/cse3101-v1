@@ -1,63 +1,66 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Profile page where signed-in users update their name or contact details and reach password or organizer-request links.
+    Note: Profile edits only apply to future bookings and do not rewrite contact snapshots on existing RSVPs.-->
+<!--pulling in base.html for the main header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--centered narrow container for the profile form-->
     <div class="container narrow page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small label above the heading-->
         <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--eyebrow text-->
             MY ACCOUNT
-        {# Finish this paragraph. #}
+        <!--end eyebrow-->
         </p>
-        {# Display the main heading for this page. #}
+        <!--main page heading-->
         <h1>
-            {# Use this plain wording for the page or section heading. #}
+            <!--heading text-->
             Your profile
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--showing the user's email address as plain text (email is the login ID)-->
         <p class="lead">
-            {# Show the signed-in account's email address. #}
+            <!--signed-in user's email-->
             {{ user.email }}
-        {# Finish this paragraph. #}
+        <!--end email lead-->
         </p>
-        <!-- Profile changes do not rewrite contact snapshots on existing RSVPs. -->
-        {# Submit this form with POST; the Django view will validate and authorize the operation. #}
+        <!--updating your profile only affects future RSVPs; existing RSVPs keep the contact info captured when booked-->
+        <!--sending profile updates via POST-->
         <form method="post" class="panel form-panel">
-            {# Add Django's hidden security token so another website cannot silently submit this form. #}
+            <!--hidden CSRF security token Django requires on POST forms-->
             {% csrf_token %}
-            {# Render the shared field labels, inputs, hints and validation errors here. #}
+            <!--pulling in the shared field layout for the profile inputs and validation errors-->
             {% include 'includes/fields.html' %}
-            {# Submit the existing form action with the readable label below. #}
+            <!--submit button to save profile changes-->
             <button class="button" type="submit">
-                {# Show the label of this existing action button. #}
+                <!--button label-->
                 Save profile
-            {# Finish this button. #}
+            <!--end button-->
             </button>
-        {# Finish this form. #}
+        <!--end profile form-->
         </form>
-        {# Keep the existing related action buttons together. #}
+        <!--related account links underneath the form-->
         <div class="actions">
-            {# Link to Django's password-change form. #}
+            <!--link to Django's password change screen-->
             <a href="{% url 'password_change' %}">
-                {# Show this plain-language explanation or label within the surrounding page element. #}
+                <!--link label-->
                 Change password
-            {# Finish this link. #}
+            <!--end password link-->
             </a>
-            {# Show the organizer/request choices appropriate to this account's approved access. #}
+            <!--only show the organizer request link if this user isn't an organizer yet-->
             {% if not user.is_organizer %}
-                {# Link to the organizer-access request page. #}
+                <!--link to apply for organizer access-->
                 <a href="{% url 'organizer_request' %}">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--link label-->
                     Request organizer access
-                {# Finish this link. #}
+                <!--end organizer request link-->
                 </a>
-            {# Finish this conditional section of the template. #}
+            <!--end organizer check-->
             {% endif %}
-        {# Finish this layout container. #}
+        <!--end actions-->
         </div>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

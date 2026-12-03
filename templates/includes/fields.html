@@ -1,83 +1,85 @@
-<!-- One shared form renderer gives every field a label and nearby errors. -->
-{# Show the form-wide validation summary when the form contains an error. #}
+<!--Zakariya Bacchus
+    Summary: Reusable partial that renders form-wide errors, labels, inputs, help text, and field errors for any Django form.
+    Note: Renders hidden fields (like anti-replay tokens) without visible rows and allows trusted HTML in help_text for password rules.-->
+<!--show form-wide errors at the top (like wrong login details or capacity errors not tied to one field)-->
 {% if form.non_field_errors %}
-    {# Display the form-wide problem clearly before the fields. #}
+    <!--red alert box for form-level errors-->
     <div class="error-summary" role="alert">
-        {# Show validation errors that apply to the whole form. #}
+        <!--render the non-field error list-->
         {{ form.non_field_errors }}
-    {# Finish this layout container. #}
+    <!--end error summary-->
     </div>
-{# Finish this conditional section of the template. #}
+<!--end non-field errors check-->
 {% endif %}
-{# Repeat the following HTML for each Django form field. #}
+<!--loop through every field defined on Django's form object-->
 {% for field in form %}
-    {# Render hidden Django fields without adding a visible label or input row. #}
+    <!--hidden fields (like the RSVP anti-double-submit attempt token) shouldn't show a visible row or label-->
     {% if field.is_hidden %}
-        {# Render this Django field using its configured widget and validation rules. #}
+        <!--just output the hidden input directly-->
         {{ field }}
-    {# Display this alternative when the preceding display condition is false. #}
+    <!--normal visible fields get wrapped in a styled form-field row-->
     {% else %}
-        {# Group one field's label, control, help text and validation messages. #}
+        <!--add checkbox-field class for checkboxes so the box sits inline next to its label-->
         <div class="form-field {% if field.field.widget.input_type == 'checkbox' %}checkbox-field{% endif %}">
-            {# Use the checkbox layout for checkboxes and the ordinary label-above layout for other inputs. #}
+            <!--checkboxes put the input inside the label, while text/select inputs put the label above the input-->
             {% if field.field.widget.input_type == 'checkbox' %}
-                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <!--clicking the label toggles the checkbox too-->
                 <label for="{{ field.id_for_label }}">
-                    {# Render this Django field using its configured widget and validation rules. #}
+                    <!--render the checkbox widget-->
                     {{ field }}
-                    {# Group this short label or dynamic value within the surrounding text. #}
+                    <!--wrap the label text in a span for styling/alignment-->
                     <span>
-                        {# Show the readable field label chosen by its Django form. #}
+                        <!--field label text from the Django form-->
                         {{ field.label }}
-                    {# Finish this inline text group. #}
+                    <!--end label span-->
                     </span>
-                {# Finish this field label. #}
+                <!--end checkbox label-->
                 </label>
-            {# Display this alternative when the preceding display condition is false. #}
+            <!--all other input types (text, email, select, textarea, date/time, etc.)-->
             {% else %}
-                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <!--for= links the label to the input's id for accessibility and click-to-focus-->
                 <label for="{{ field.id_for_label }}">
-                    {# Show the readable field label chosen by its Django form. #}
+                    <!--field label text from the Django form-->
                     {{ field.label }}
-                    {# Show a required marker only for fields the Django form makes mandatory. #}
+                    <!--only show the red * star if the Django form marks this field as required-->
                     {% if field.field.required %}
-                        {# Group this short label or dynamic value within the surrounding text. #}
+                        <!--required asterisk-->
                         <span class="required" aria-label="required">
-                            {# Mark the preceding field as required by its Django form. #}
+                            <!--star symbol-->
                             *
-                        {# Finish this inline text group. #}
+                        <!--end required span-->
                         </span>
-                    {# Finish this conditional section of the template. #}
+                    <!--end required check-->
                     {% endif %}
-                {# Finish this field label. #}
+                <!--end field label-->
                 </label>
-                {# Render this Django field using its configured widget and validation rules. #}
+                <!--render the actual HTML input/select/textarea widget-->
                 {{ field }}
-            {# Finish this conditional section of the template. #}
+            <!--end input type check-->
             {% endif %}
-            {# Show extra field guidance only when the form supplies it. #}
+            <!--show extra helper instructions underneath the input if the form defined help_text-->
             {% if field.help_text %}
-                {# Group these related elements for the simple page layout. #}
+                <!--help text box-->
                 <div class="help-text">
-                    {# Render trusted Django field help, including built-in password guidance with HTML lists. #}
+                    <!--safe lets Django's built-in password rules render as a readable bullet list-->
                     {{ field.help_text|safe }}
-                {# Finish this layout container. #}
+                <!--end help text-->
                 </div>
-            {# Finish this conditional section of the template. #}
+            <!--end help text check-->
             {% endif %}
-            {# Show field-specific errors only when this field failed validation. #}
+            <!--show validation errors right under the specific field that failed-->
             {% if field.errors %}
-                {# Group these related elements for the simple page layout. #}
+                <!--field error alert-->
                 <div class="field-error" role="alert">
-                    {# Show the errors attached specifically to this field. #}
+                    <!--render the field's error messages-->
                     {{ field.errors }}
-                {# Finish this layout container. #}
+                <!--end field error-->
                 </div>
-            {# Finish this conditional section of the template. #}
+            <!--end field errors check-->
             {% endif %}
-        {# Finish this layout container. #}
+        <!--end form-field row-->
         </div>
-    {# Finish this conditional section of the template. #}
+    <!--end visible field block-->
     {% endif %}
-{# Finish the repeated HTML for this list of records. #}
+<!--end form fields loop-->
 {% endfor %}

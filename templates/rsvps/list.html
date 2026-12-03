@@ -1,93 +1,96 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: My RSVPs page listing reservations created while signed into the current user account.
+    Note: Guest RSVPs are never auto-linked to accounts by matching email addresses, and deleted RSVPs are permanently removed.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--main page container-->
     <div class="container page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small uppercase label above the heading-->
         <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--eyebrow text-->
             MY CAMPUS PLANS
-        {# Finish this paragraph. #}
+        <!--end eyebrow-->
         </p>
-        {# Display the main heading for this page. #}
+        <!--main page heading-->
         <h1>
-            {# Use this plain wording for the page or section heading. #}
+            <!--heading text-->
             Your RSVPs
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--short subtitle reminding users that deleted RSVPs are permanently removed-->
         <p class="lead">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--lead text-->
             Current and past reservations that are still stored.
-        {# Finish this paragraph. #}
+        <!--end lead-->
         </p>
-        <!-- Guest bookings are never attached to accounts by matching an email. -->
-        {# Arrange the published event cards in the responsive plain grid. #}
+        <!--only RSVPs booked while signed in show up here; guest RSVPs stay separate even if they used the same email-->
+        <!--responsive grid of RSVP cards-->
         <div class="event-grid">
-            {# Repeat the following HTML for each permitted stored RSVP. #}
+            <!--loop through this account's saved RSVPs-->
             {% for rsvp in rsvps %}
-                {# Put this event or reservation into its own plain content box. #}
+                <!--white card for one RSVP-->
                 <article class="panel">
-                    {# Group this short label or dynamic value within the surrounding text. #}
+                    <!--shows if the event is still Published or got Cancelled-->
                     <span class="badge">
-                        {# Show the event status so registrants can see if the event was cancelled. #}
+                        <!--readable event status-->
                         {{ rsvp.event.get_status_display }}
-                    {# Finish this inline text group. #}
+                    <!--end badge-->
                     </span>
-                    {# Display the heading for this section. #}
+                    <!--event title-->
                     <h2>
-                        {# Show the event associated with this reservation. #}
+                        <!--title text-->
                         {{ rsvp.event.title }}
-                    {# Finish this section heading. #}
+                    <!--end card heading-->
                     </h2>
-                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <!--event date/time and venue-->
                     <p>
-                        {# Format this stored timestamp for display in Guyana's local time. #}
+                        <!--formatted start datetime-->
                         {{ rsvp.event.starts_at|date:'j M Y, g:i a' }}
-                        {# Start a new text line without creating a separate paragraph. #}
+                        <!--line break before venue-->
                         <br>
-                        {# Show the venue of this reservation's event. #}
+                        <!--event venue-->
                         {{ rsvp.event.venue }}
-                    {# Finish this paragraph. #}
+                    <!--end event info-->
                     </p>
-                    {# Link to this account-owned RSVP confirmation. #}
+                    <!--opens the full RSVP confirmation page (with QR, edit, print and delete)-->
                     <a class="button secondary" href="{% url 'rsvp_detail' rsvp.pk %}">
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--button label-->
                         Manage RSVP
-                    {# Finish this link. #}
+                    <!--end manage link-->
                     </a>
-                {# Finish this record box. #}
+                <!--end rsvp card-->
                 </article>
-            {# Show this explanation when the list above contains no records. #}
+            <!--shown when this user hasn't booked any events while signed in-->
             {% empty %}
-                {# Group these related elements for the simple page layout. #}
+                <!--empty state box-->
                 <div class="empty-state">
-                    {# Display the heading for this section. #}
+                    <!--empty heading-->
                     <h2>
-                        {# Use this plain wording for the page or section heading. #}
+                        <!--heading text-->
                         You have no RSVPs yet.
-                    {# Finish this section heading. #}
+                    <!--end heading-->
                     </h2>
-                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <!--prompt to browse events-->
                     <p>
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--message text-->
                         Find an event and reserve a place.
-                    {# Finish this paragraph. #}
+                    <!--end message-->
                     </p>
-                    {# Link to the public event catalog. #}
+                    <!--button back to the public event catalog-->
                     <a class="button" href="{% url 'catalog' %}">
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--button label-->
                         Discover events
-                    {# Finish this link. #}
+                    <!--end catalog link-->
                     </a>
-                {# Finish this layout container. #}
+                <!--end empty state-->
                 </div>
-            {# Finish the repeated HTML for this list of records. #}
+            <!--end rsvps loop-->
             {% endfor %}
-        {# Finish this layout container. #}
+        <!--end event grid-->
         </div>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

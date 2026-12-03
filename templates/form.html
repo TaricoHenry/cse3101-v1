@@ -1,53 +1,55 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Shared single-form page template used for signup, account/category edits, password changes, organizer reviews, and RSVP updates.
+    Note: Extends base.html, uses POST with a CSRF token, and delegates field rendering to includes/fields.html.-->
+<!--we pull in base.html so this page gets the main green header, nav bar and footer without copying them everywhere-->
 {% extends 'base.html' %}
-{# Fill the named title area supplied by the parent template. #}
+<!--this fills the browser tab title block defined inside base.html (grabbing the page title from whatever view opened this form)-->
 {% block title %}
-    {# Display this value supplied by the authorized Django view. #}
-    {{ title }} · UG Events
-{# Finish this replacement area and return to the parent template layout. #}
+{{ title }} · UG Events
 {% endblock %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block that gets dropped into the body area of base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
-    <div class="container narrow page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
-        <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
-            UG EVENTS PORTAL
-        {# Finish this paragraph. #}
-        </p>
-        {# Display the main heading for this page. #}
-        <h1>
-            {# Display the page heading supplied by this Django view. #}
-            {{ title }}
-        {# Finish this main heading. #}
-        </h1>
-        {# Show the optional page/action explanation only when the view supplied one. #}
-        {% if description %}
-            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
-            <p class="lead">
-                {# Display this value supplied by the authorized Django view. #}
-                {{ description|linebreaksbr }}
-            {# Finish this paragraph. #}
-            </p>
-        {# Finish this conditional section of the template. #}
-        {% endif %}
-        <!-- Every state-changing form includes Django's CSRF token. -->
-        {# Submit this form with POST; the Django view will validate and authorize the operation. #}
-        <form method="post" class="panel form-panel">
-            {# Add Django's hidden security token so another website cannot silently submit this form. #}
-            {% csrf_token %}
-            {# Render the shared field labels, inputs, hints and validation errors here. #}
-            {% include 'includes/fields.html' %}
-            {# Submit the existing form action with the readable label below. #}
-            <button class="button" type="submit">
-                {# Show the stored value or the stated fallback when no value was captured. #}
-                {{ button|default:'Save' }}
-            {# Finish this button. #}
-            </button>
-        {# Finish this form. #}
-        </form>
-    {# Finish this layout container. #}
-    </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--keeping the form inside a narrower centered box so inputs don't stretch across the whole desktop screen-->
+<div class="container narrow page-space">
+    <!--small uppercase label above the heading to keep all form pages looking consistent-->
+    <p class="eyebrow">
+        <!--static portal label-->
+        UG EVENTS PORTAL
+        <!--end eyebrow-->
+    </p>
+    <!--main visible heading for this specific form page-->
+    <h1>
+        <!--reusing the title string passed from the Django view so the heading matches the tab title-->
+        {{ title }}
+        <!--end heading-->
+    </h1>
+    <!--only show the intro text if the view actually passed a description (some forms like signup don't need one)-->
+    {% if description %}
+    <!--short paragraph explaining what the form is for or showing context like an applicant's reason-->
+    <p class="lead">
+        <!--linebreaksbr turns plain newlines in the description into <br> tags so multi-line text doesn't mash into one line-->
+        {{ description|linebreaksbr }}
+        <!--end intro text-->
+    </p>
+    <!--end description check-->
+    {% endif %}
+    <!--my html form: using POST so submitted values go in the request body instead of sitting in the URL,
+            and the panel class puts the white bordered card around the inputs-->
+    <form method="post" class="panel form-panel">
+        <!--hidden security token Django checks on every POST so outside websites can't trick a user's browser into faking a submit-->
+        {% csrf_token %}
+        <!--pulling in includes/fields.html so we don't repeat the same loop everywhere;
+                it loops through Django's form object and renders each field's label, input box, help text and validation errors-->
+        {% include 'includes/fields.html' %}
+        <!--main submit button that sends the POST request back to the view for validation and saving-->
+        <button class="button" type="submit">
+            <!--show the custom button label from the view, or fall back to Save if the view didn't pass one-->
+            {{ button|default:'Save' }}
+            <!--end button-->
+        </button>
+        <!--end form-->
+    </form>
+    <!--end container-->
+</div>
+<!--end content block-->
 {% endblock %}

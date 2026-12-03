@@ -1,67 +1,70 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Admin-only review page for approving or rejecting an event's initial publication request.
+    Note: Only the first publication requires admin approval; displays capacity, access rules, and contact-collection settings before deciding.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--narrow centered container for the event summary and decision form-->
     <div class="container narrow page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small uppercase label explaining this is the first-time approval step-->
         <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--eyebrow text-->
             INITIAL PUBLICATION REVIEW
-        {# Finish this paragraph. #}
+        <!--end eyebrow-->
         </p>
-        {# Display the main heading for this page. #}
+        <!--title of the event being reviewed-->
         <h1>
-            {# Show the event title from the database. #}
+            <!--event title-->
             {{ event.title }}
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--who submitted it, where it's held, and when it starts-->
         <p class="lead">
-            {# Format this stored timestamp for display in Guyana's local time. #}
+            <!--organizer name, venue and formatted start time-->
             {{ event.organizer.get_full_name }} · {{ event.venue }} · {{ event.starts_at|date:'j M Y, g:i a' }}
-        {# Finish this paragraph. #}
+        <!--end lead-->
         </p>
-        {# Group these related elements for the simple page layout. #}
+        <!--white summary card showing the full description and RSVP settings before the admin decides-->
         <div class="panel">
-            {# Display the event description while preserving its paragraph breaks. #}
+            <!--event description formatted with paragraphs-->
             {{ event.description|linebreaks }}
-            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+            <!--capacity and whether guests are allowed or login is required-->
             <p>
-                {# Show the permitted event value supplied or calculated by the view. #}
+                <!--seat limit and access setting-->
                 {{ event.capacity }} seats · {{ event.get_registration_access_display }}
-            {# Finish this paragraph. #}
+            <!--end capacity paragraph-->
             </p>
-            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+            <!--shows which contact fields the organizer wants to collect-->
             <p>
-                {# Show this plain-language explanation or label within the surrounding page element. #}
+                <!--email and WhatsApp toggles formatted as Yes/No-->
                 Collect email: {{ event.collect_email|yesno:'Yes,No' }} · Collect WhatsApp: {{ event.collect_whatsapp_number|yesno:'Yes,No' }}
-            {# Finish this paragraph. #}
+            <!--end contact settings paragraph-->
             </p>
-            {# Link to this event's detail page. #}
+            <!--link to preview the full event layout before approving-->
             <a href="{% url 'event_detail' event.pk event.slug %}">
-                {# Show this plain-language explanation or label within the surrounding page element. #}
+                <!--link label-->
                 Preview event page
-            {# Finish this link. #}
+            <!--end preview link-->
             </a>
-        {# Finish this layout container. #}
+        <!--end summary panel-->
         </div>
-        <!-- Only administrators can reach this review form. -->
-        {# Submit this form with POST; the Django view will validate and authorize the operation. #}
+        <!--only administrators can access this review form; regular organizers get blocked by the view-->
+        <!--POST form for saving the approve/reject decision and optional review notes-->
         <form method="post" class="panel form-panel spaced">
-            {# Add Django's hidden security token so another website cannot silently submit this form. #}
+            <!--hidden CSRF security token Django requires on POST forms-->
             {% csrf_token %}
-            {# Render the shared field labels, inputs, hints and validation errors here. #}
+            <!--pulling in the shared field layout for the decision radio/select and review notes-->
             {% include 'includes/fields.html' %}
-            {# Submit the existing form action with the readable label below. #}
+            <!--submit review button-->
             <button class="button" type="submit">
-                {# Show the label of this existing action button. #}
+                <!--button label-->
                 Save review
-            {# Finish this button. #}
+            <!--end button-->
             </button>
-        {# Finish this form. #}
+        <!--end review form-->
         </form>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}
