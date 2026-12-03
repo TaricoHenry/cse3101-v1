@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container page-space">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">
+                    ADMINISTRATION
+                </p>
+                <h1>
+                    Event categories
+                </h1>
+            </div>
+            <a class="button" href="{% url 'category_create' %}">
+                Create category
+            </a>
+        </div>
+        <!-- Referenced categories can be deactivated instead of deleted. -->
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>
+                            Category
+                        </th>
+                        <th>
+                            Description
+                        </th>
+                        <th>
+                            Active
+                        </th>
+                        <th>
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                        <tr>
+                            <td>
+                                {{ category.name }}
+                            </td>
+                            <td>
+                                {{ category.description }}
+                            </td>
+                            <td>
+                                {{ category.is_active|yesno:'Yes,No' }}
+                            </td>
+                            <td>
+                                <a href="{% url 'category_edit' category.pk %}">
+                                    Edit
+                                </a>
+                                ·
+                                <a href="{% url 'category_delete' category.pk %}">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                No categories yet.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

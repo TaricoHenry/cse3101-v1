@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container page-space">
+        <p class="eyebrow">
+            MY CAMPUS PLANS
+        </p>
+        <h1>
+            Your RSVPs
+        </h1>
+        <p class="lead">
+            Current and past reservations that are still stored.
+        </p>
+        <!-- Guest bookings are never attached to accounts by matching an email. -->
+        <div class="event-grid">
+            {% for rsvp in rsvps %}
+                <article class="panel">
+                    <span class="badge">
+                        {{ rsvp.event.get_status_display }}
+                    </span>
+                    <h2>
+                        {{ rsvp.event.title }}
+                    </h2>
+                    <p>
+                        {{ rsvp.event.starts_at|date:'j M Y, g:i a' }}
+                        <br>
+                        {{ rsvp.event.venue }}
+                    </p>
+                    <a class="button secondary" href="{% url 'rsvp_detail' rsvp.pk %}">
+                        Manage RSVP
+                    </a>
+                </article>
+            {% empty %}
+                <div class="empty-state">
+                    <h2>
+                        Your next campus moment awaits.
+                    </h2>
+                    <p>
+                        Find an event and reserve a place.
+                    </p>
+                    <a class="button" href="{% url 'catalog' %}">
+                        Discover events
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

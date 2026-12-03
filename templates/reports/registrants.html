@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container page-space">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">
+                    AUTHORIZED REGISTRANT LIST
+                </p>
+                <h1>
+                    {{ event.title }}
+                </h1>
+                <p class="lead">
+                    {{ event.rsvps.count }} stored RSVPs · {{ event.remaining_seats }} seats remaining
+                </p>
+            </div>
+            <a class="button" href="{% url 'export_csv' %}?event={{ event.pk }}">
+                Download event CSV
+            </a>
+        </div>
+        <!-- Access is checked against the event owner before querying this list. -->
+        <form method="get" class="filters">
+            <div class="search-field">
+                <label for="registrant-search">
+                    Find a registration
+                </label>
+                <input id="registrant-search" name="q" value="{{ request.GET.q }}" placeholder="Name or collected email">
+            </div>
+            <button class="button" type="submit">
+                Search
+            </button>
+        </form>
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>
+                            Name
+                        </th>
+                        <th>
+                            Source
+                        </th>
+                        <th>
+                            Collected email
+                        </th>
+                        <th>
+                            Collected WhatsApp
+                        </th>
+                        <th>
+                            Update preference
+                        </th>
+                        <th>
+                            Registered
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rsvp in rsvps %}
+                        <tr>
+                            <td>
+                                {{ rsvp.attendee_name }}
+                            </td>
+                            <td>
+                                {{ rsvp.get_registration_source_display }}
+                            </td>
+                            <td>
+                                {{ rsvp.email_snapshot|default:'Not collected' }}
+                            </td>
+                            <td>
+                                {{ rsvp.whatsapp_e164|default:'Not collected' }}
+                            </td>
+                            <td>
+                                {% if rsvp.whatsapp_e164 %}
+                                    {{ rsvp.whatsapp_checkbox_submitted|yesno:'Requested,Declined' }}
+                                {% else %}
+                                    Not applicable
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ rsvp.registered_at|date:'j M Y, g:i a' }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                No registrations found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="help-text">
+            Contact details are for authorized event administration. A requested preference does not authorize live WhatsApp messaging.
+        </p>
+    </div>
+{% endblock %}

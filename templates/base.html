@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <!-- Basic browser settings keep every page readable on phones. -->
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Discover University of Guyana events and reserve your place.">
+        <title>
+            {% block title %}
+                UG Events Portal
+            {% endblock %}
+        </title>
+        <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        <script src="{% static 'js/portal.js' %}" defer>
+        </script>
+    </head>
+    <body>
+        <!-- Keyboard users can skip the navigation on every page. -->
+        <a class="skip-link" href="#main">
+            Skip to content
+        </a>
+        <header class="site-header">
+            <div class="header-inner">
+                <a class="brand" href="{% url 'catalog' %}" aria-label="UG Events Portal home">
+                    <span class="brand-mark" aria-hidden="true">
+                        UG
+                        <span>
+                            1963
+                        </span>
+                    </span>
+                    <span>
+                        UG Events
+                        <span class="brand-subtitle">
+                            UNIVERSITY OF GUYANA
+                        </span>
+                    </span>
+                </a>
+                <!-- Navigation visibility helps usability; views still enforce permissions. -->
+                <nav aria-label="Main navigation">
+                    <a href="{% url 'catalog' %}">
+                        Discover
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'my_rsvps' %}">
+                            My RSVPs
+                        </a>
+                        {% if user.is_organizer %}
+                            <a href="{% url 'organizer_events' %}">
+                                Organizer
+                            </a>
+                            <a href="{% url 'reports' %}">
+                                Reports
+                            </a>
+                        {% endif %}
+                        {% if user.is_staff %}
+                            <a href="{% url 'admin_dashboard' %}">
+                                Admin
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'profile' %}">
+                            {{ user.first_name|default:'Profile' }}
+                        </a>
+                        <form action="{% url 'logout' %}" method="post" class="inline-form">
+                            {% csrf_token %}
+                            <button class="nav-button" type="submit">
+                                Log out
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}">
+                            Log in
+                        </a>
+                        <a href="{% url 'signup' %}" class="button button-small">
+                            Create account
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+        </header>
+        <!-- Django messages report the result after a redirect. -->
+        {% if messages %}
+            <div class="container messages" aria-live="polite">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <main id="main">
+            {% block content %}
+            {% endblock %}
+        </main>
+        <footer class="site-footer">
+            <div class="container footer-inner">
+                <span>
+                    <strong>
+                        UG Events
+                    </strong>
+                    · A campus, connected.
+                </span>
+                <span>
+                    CSE3101 · Group 6 · Coursework demonstration
+                </span>
+            </div>
+        </footer>
+    </body>
+</html>

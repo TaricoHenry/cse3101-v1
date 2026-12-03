@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container page-space">
+        <p class="eyebrow">
+            PLATFORM ADMINISTRATION
+        </p>
+        <h1>
+            Keep campus moving.
+        </h1>
+        <p class="lead">
+            Review new organizers and first publications, then manage the shared catalog.
+        </p>
+        <div class="actions">
+            <a class="button" href="{% url 'reports' %}">
+                Platform reports & CSV
+            </a>
+            <a class="button secondary" href="{% url 'manage_categories' %}">
+                Categories
+            </a>
+            <a class="button secondary" href="{% url 'manage_users' %}">
+                Accounts
+            </a>
+            <a class="button secondary" href="{% url 'organizer_events' %}">
+                All events
+            </a>
+        </div>
+        <!-- Counts describe current records, not historic cancellations or attendance. -->
+        <div class="stat-grid">
+            <div class="stat">
+                <span>
+                    Events
+                </span>
+                <strong>
+                    {{ event_total }}
+                </strong>
+            </div>
+            <div class="stat">
+                <span>
+                    Stored RSVPs
+                </span>
+                <strong>
+                    {{ rsvp_total }}
+                </strong>
+            </div>
+            <div class="stat">
+                <span>
+                    Organizer requests
+                </span>
+                <strong>
+                    {{ pending_requests|length }}
+                </strong>
+            </div>
+            <div class="stat">
+                <span>
+                    Events to review
+                </span>
+                <strong>
+                    {{ pending_events|length }}
+                </strong>
+            </div>
+        </div>
+        <div class="two-columns">
+            <section class="panel">
+                <h2>
+                    Organizer requests
+                </h2>
+                {% for application in pending_requests %}
+                    <div class="list-row">
+                        <div>
+                            <strong>
+                                {{ application.requester.get_full_name }}
+                            </strong>
+                            <p>
+                                {{ application.reason|truncatewords:20 }}
+                            </p>
+                        </div>
+                        <a href="{% url 'review_organizer' application.pk %}">
+                            Review
+                        </a>
+                    </div>
+                {% empty %}
+                    <p class="muted">
+                        All caught up.
+                    </p>
+                {% endfor %}
+            </section>
+            <section class="panel">
+                <h2>
+                    Initial event approvals
+                </h2>
+                {% for event in pending_events %}
+                    <div class="list-row">
+                        <div>
+                            <strong>
+                                {{ event.title }}
+                            </strong>
+                            <p>
+                                {{ event.organizer.get_full_name }} · {{ event.starts_at|date:'j M' }}
+                            </p>
+                        </div>
+                        <a href="{% url 'event_review' event.pk %}">
+                            Review
+                        </a>
+                    </div>
+                {% empty %}
+                    <p class="muted">
+                        No events awaiting publication.
+                    </p>
+                {% endfor %}
+            </section>
+        </div>
+        <div class="two-columns spaced">
+            <section class="panel">
+                <h2>
+                    Category summary
+                </h2>
+                {% for category in category_counts %}
+                    <div class="list-row">
+                        <strong>
+                            {{ category.name }}
+                        </strong>
+                        <span>
+                            {{ category.event_total }} events · {{ category.rsvp_total }} RSVPs
+                        </span>
+                    </div>
+                {% empty %}
+                    <p>
+                        No categories yet.
+                    </p>
+                {% endfor %}
+            </section>
+            <section class="panel">
+                <h2>
+                    Event status summary
+                </h2>
+                {% for row in status_counts %}
+                    <div class="list-row">
+                        <span>
+                            {{ row.status|title }}
+                        </span>
+                        <strong>
+                            {{ row.total }}
+                        </strong>
+                    </div>
+                {% endfor %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

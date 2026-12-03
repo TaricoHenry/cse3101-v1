@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container page-space">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">
+                    ORGANIZER STUDIO
+                </p>
+                <h1>
+                    Your events
+                </h1>
+                <p class="lead">
+                    From first idea to a full room.
+                </p>
+            </div>
+            <a class="button" href="{% url 'event_create' %}">
+                Create event
+            </a>
+        </div>
+        <!-- Table columns stay usable on narrow screens through horizontal scrolling. -->
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>
+                            Event
+                        </th>
+                        <th>
+                            Status
+                        </th>
+                        <th>
+                            Date
+                        </th>
+                        <th>
+                            RSVPs
+                        </th>
+                        <th>
+                            Manage
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ event.title }}
+                                </strong>
+                                <br>
+                                <small>
+                                    {{ event.category.name }}
+                                </small>
+                            </td>
+                            <td>
+                                <span class="badge">
+                                    {{ event.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ event.starts_at|date:'j M Y' }}
+                            </td>
+                            <td>
+                                {{ event.rsvp_total }} / {{ event.capacity }}
+                            </td>
+                            <td>
+                                <a href="{% url 'organizer_event' event.pk %}">
+                                    Open event
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                No events yet. Create your first draft.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container narrow page-space">
+        <p class="eyebrow">
+            BRING CAMPUS TOGETHER
+        </p>
+        <h1>
+            Become an organizer
+        </h1>
+        <p class="lead">
+            Tell us what you plan to organize. An administrator will review your request.
+        </p>
+        <!-- Request submission does not grant organizer access by itself. -->
+        {% if not user.is_organizer %}
+            <form method="post" class="panel form-panel">
+                {% csrf_token %}
+                {% include 'includes/fields.html' %}
+                <button class="button" type="submit">
+                    Submit request
+                </button>
+            </form>
+        {% endif %}
+        <h2>
+            Your requests
+        </h2>
+        {% for application in applications %}
+            <article class="panel compact">
+                <span class="badge">
+                    {{ application.get_status_display }}
+                </span>
+                <p>
+                    {{ application.reason }}
+                </p>
+                {% if application.review_notes %}
+                    <p>
+                        <strong>
+                            Review:
+                        </strong>
+                        {{ application.review_notes }}
+                    </p>
+                {% endif %}
+                <small>
+                    {{ application.created_at|date:'j M Y, g:i a' }}
+                </small>
+            </article>
+        {% empty %}
+            <p>
+                No requests yet.
+            </p>
+        {% endfor %}
+    </div>
+{% endblock %}

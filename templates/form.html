@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}
+    {{ title }} · UG Events
+{% endblock %}
+{% block content %}
+    <div class="container narrow page-space">
+        <p class="eyebrow">
+            UG EVENTS PORTAL
+        </p>
+        <h1>
+            {{ title }}
+        </h1>
+        {% if description %}
+            <p class="lead">
+                {{ description|linebreaksbr }}
+            </p>
+        {% endif %}
+        <!-- Every state-changing form includes Django's CSRF token. -->
+        <form method="post" class="panel form-panel">
+            {% csrf_token %}
+            {% include 'includes/fields.html' %}
+            <button class="button" type="submit">
+                {{ button|default:'Save' }}
+            </button>
+        </form>
+    </div>
+{% endblock %}

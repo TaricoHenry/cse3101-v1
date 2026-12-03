@@ -1,0 +1,212 @@
+/* Shared UG colours and spacing keep every page visually consistent. */
+:root {
+    --green: #123f30;
+    --green-dark: #092b20;
+    --green-light: #eaf2ed;
+    --gold: #ebc663;
+    --gold-dark: #7b5a13;
+    --text: #192d24;
+    --muted: #59695f;
+    --border: #d9e2db;
+    --background: #f6f8f5;
+    --error: #a12626;
+}
+
+/* Include padding in element widths so forms do not overflow. */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.65 Arial, Helvetica, sans-serif; }
+a { color: var(--green); text-underline-offset: 4px; }
+a:hover { color: var(--gold-dark); }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #b27800; outline-offset: 4px; }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -0.035em; }
+h1 { font-size: clamp(2rem, 4.5vw, 3.5rem); margin-bottom: 1.25rem; }
+h2 { font-size: 1.8rem; }
+h3 { font-size: 1.45rem; }
+.container { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+.narrow { max-width: 720px; }
+.page-space { padding-top: 56px; padding-bottom: 76px; min-height: 65vh; }
+.lead { color: var(--muted); font-size: 1.125rem; max-width: 760px; }
+.muted, small { color: var(--muted); }
+small, .help-text { font-size: 0.875rem; }
+.eyebrow { font-size: 0.875rem; letter-spacing: 0.14em; font-weight: 700; color: var(--green); margin-bottom: 14px; }
+.eyebrow.light { color: #d1dfd4; }
+.spaced { margin-top: 28px; }
+.break-word { overflow-wrap: anywhere; }
+
+/* The header wraps naturally instead of requiring a menu library. */
+.site-header { background: #fff; border-bottom: 1px solid var(--border); }
+.header-inner { width: min(1280px, calc(100% - 48px)); margin: auto; min-height: 100px; display: flex; gap: 30px; align-items: center; justify-content: space-between; padding: 16px 0; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 1.35rem; font-weight: bold; text-decoration: none; line-height: 1.3; white-space: nowrap; }
+.brand-mark { width: 48px; height: 56px; background: var(--green); color: white; border-bottom: 4px solid var(--gold); display: grid; place-content: center; text-align: center; font: bold 1.4rem Georgia, serif; border-radius: 4px 4px 15px 15px; }
+.brand-mark span { font: 10px Arial, sans-serif; letter-spacing: 2px; margin-top: 4px; }
+.brand-subtitle { display: block; font-size: 10px; letter-spacing: 0.15em; margin-top: 4px; }
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
+nav a, .nav-button { text-decoration: none; font-size: 0.94rem; font-weight: 600; }
+.nav-button { background: none; border: 0; color: var(--green); padding: 0; }
+.inline-form { margin: 0; display: inline; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { position: fixed; left: 12px; top: 12px; padding: 12px; background: white; z-index: 10; }
+
+/* Buttons share one base style, with small variants for secondary actions. */
+.button { display: inline-flex; justify-content: center; align-items: center; padding: 12px 22px; border: 1px solid var(--green); border-radius: 6px; background: var(--green); color: white; text-decoration: none; font-weight: 700; line-height: 1.5; }
+.button:hover { background: var(--green-dark); color: white; }
+.button.secondary { background: white; color: var(--green); border-color: var(--border); }
+.button.secondary:hover { background: var(--green-light); }
+.button.gold { background: var(--gold); border-color: var(--gold); color: var(--green-dark); }
+.button-small { padding: 8px 14px; font-size: 0.875rem; }
+.button.danger { background: var(--error); border-color: var(--error); }
+.button.danger-outline { color: var(--error); background: white; border-color: #e4baba; }
+.danger-link { color: var(--error); }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 24px; margin-bottom: 24px; }
+.full-width { width: 100%; }
+
+/* The catalog hero uses simple geometric CSS rather than downloaded art. */
+.hero { background: var(--green); color: white; overflow: hidden; }
+.hero-grid { min-height: 460px; display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: center; gap: 40px; padding-top: 65px; padding-bottom: 65px; }
+.hero h1 { font: normal clamp(2.8rem, 5vw, 4.6rem)/1.07 Georgia, 'Times New Roman', serif; letter-spacing: -0.04em; }
+.hero h1 em { font-weight: normal; color: var(--gold); }
+.hero p:not(.eyebrow) { max-width: 560px; color: #e0e8e1; margin-bottom: 28px; font-size: 1.05rem; }
+.hero-note { margin-top: 26px; display: flex; gap: 12px; align-items: center; color: #d0ded4; font-size: 0.875rem; }
+.small-rule { width: 28px; height: 2px; background: var(--gold); }
+.hero-art { position: relative; min-height: 320px; display: grid; place-items: center; }
+.art-disc { background: var(--gold); color: var(--green-dark); width: 280px; height: 280px; border-radius: 50%; padding: 48px 65px; font: 3.4rem/0.95 Georgia, serif; transform: rotate(-9deg); z-index: 1; }
+.art-disc i { color: #805b10; }
+.art-orbit { position: absolute; width: 375px; height: 375px; border: 1px solid #63806d; border-radius: 50%; }
+.art-orbit::after { content: ''; position: absolute; inset: 25px -30px; border: 1px solid #63806d; border-radius: 50%; transform: rotate(30deg); }
+.art-label { position: absolute; right: 0; bottom: 4px; font-size: 0.875rem; letter-spacing: 0.12em; z-index: 2; }
+
+/* Search controls share the same labels and sizing as the other forms. */
+.section-heading { display: flex; justify-content: space-between; gap: 24px; align-items: center; margin-bottom: 28px; }
+.section-heading h2 { margin-bottom: 0; font-size: 2.15rem; }
+.filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; padding: 20px; border: 1px solid var(--border); background: white; border-radius: 8px; margin: 26px 0 36px; }
+.filters > div { min-width: 135px; flex: 1; }
+.filters .search-field { flex: 2; min-width: 200px; }
+.filter-reset { padding: 12px 0; }
+label { display: block; font-size: 0.875rem; font-weight: bold; margin-bottom: 7px; }
+input, select, textarea { display: block; width: 100%; background: white; color: var(--text); border: 1px solid #aebfb1; border-radius: 5px; padding: 11px 12px; min-height: 48px; }
+input:disabled { background: #f1f4f0; color: #5a695e; }
+textarea { resize: vertical; }
+select { appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23123f30' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.form-field { margin-bottom: 24px; }
+.checkbox-field label { display: flex; gap: 12px; align-items: start; font-size: 1rem; }
+input[type='checkbox'] { width: 20px; height: 20px; min-height: 20px; margin: 3px 0; flex-shrink: 0; accent-color: var(--green); }
+.help-text { color: var(--muted); margin-top: 7px; line-height: 1.5; }
+.help-text ul { padding-left: 18px; }
+.required { color: var(--error); }
+.field-error, .errorlist { color: var(--error); }
+.errorlist { padding-left: 18px; margin-top: 8px; }
+
+/* Event cards make dates, registration access and links easy to scan. */
+.event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.event-card { background: white; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+.event-art { height: 184px; position: relative; display: block; overflow: hidden; text-decoration: none; padding: 22px; background: #d9e8dd; }
+.event-art.tone-gold { background: #f2e4b8; }
+.date-block { position: relative; z-index: 2; background: white; border-radius: 5px; width: 58px; text-align: center; padding: 8px 0; line-height: 1.2; }
+.date-block strong { display: block; font-size: 1.7rem; }
+.date-block span { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
+.art-word { position: absolute; z-index: 1; bottom: 22px; left: 22px; font: italic 2rem Georgia, serif; max-width: 90%; }
+.art-rings { position: absolute; width: 230px; height: 230px; right: -35px; top: -50px; border: 32px solid #a9c4b2; border-radius: 50%; opacity: 0.5; }
+.tone-gold .art-rings { border-color: #d8b85b; }
+.event-card-body { padding: 24px; }
+.card-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+.card-meta .eyebrow { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; }
+.badge { display: inline-block; border: 1px solid #cfddd1; background: #f0f5ef; border-radius: 4px; font-size: 0.8rem; padding: 3px 8px; font-weight: 600; }
+.event-card h3 a { text-decoration: none; color: var(--text); }
+.event-card-body > p { font-size: 0.94rem; }
+.event-location { font-weight: 600; margin-top: 22px; }
+.event-location span { font-size: 0.875rem; font-weight: normal; color: var(--muted); }
+.card-footer { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 22px; display: flex; justify-content: space-between; gap: 10px; font-size: 0.8rem; }
+.card-footer a { font-weight: 700; }
+.empty-state { grid-column: 1 / -1; text-align: center; border: 1px dashed #adc0b0; padding: 56px 24px; border-radius: 8px; }
+.pagination { justify-content: center; margin-top: 40px; }
+
+/* Panels and two-column layouts are reused on management and detail pages. */
+.panel { background: white; border: 1px solid var(--border); border-radius: 9px; padding: 30px; }
+.compact { padding: 20px; margin-bottom: 14px; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 42px; align-items: start; margin-top: 35px; }
+.booking-panel, .preview-panel { position: sticky; top: 24px; }
+.preview-panel label { margin-top: 18px; }
+.detail-list { margin: 24px 0; }
+.detail-list dt { font-size: 0.8rem; font-weight: bold; color: var(--muted); margin-top: 16px; text-transform: uppercase; letter-spacing: 0.04em; }
+.detail-list dd { margin: 3px 0 0; }
+.detail-banner { display: flex; align-items: center; gap: 20px; background: var(--green-light); border-left: 4px solid var(--gold); padding: 24px; margin: 30px 0; }
+.detail-banner > span { font: 3.8rem/1 Georgia, serif; }
+.detail-banner strong { margin-left: auto; max-width: 170px; }
+.prose { font-size: 1.05rem; }
+.two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.list-row { display: flex; gap: 20px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding: 18px 0; }
+.list-row:last-child { border-bottom: 0; }
+.list-row p { margin: 5px 0 0; color: var(--muted); }
+
+/* Tables scroll within their panel rather than overflowing the whole page. */
+.table-wrap { overflow-x: auto; padding: 0; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.94rem; }
+th { background: #edf3ed; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+td, th { padding: 18px 22px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: 0; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin: 32px 0; }
+.stat { padding: 24px; background: white; border: 1px solid var(--border); border-radius: 8px; }
+.stat span { color: var(--muted); font-size: 0.875rem; }
+.stat strong { display: block; font: 2.6rem/1.3 Georgia, serif; margin-top: 10px; }
+.capacity-bar { width: 100px; height: 6px; background: var(--green-light); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+.capacity-bar span { display: block; height: 100%; background: var(--green); }
+
+/* Notices and validation errors remain visible beside the related action. */
+.messages { padding-top: 18px; }
+.message, .notice, .error-summary { padding: 18px 22px; border-radius: 6px; border: 1px solid #c7d8c6; background: #edf4eb; margin-bottom: 20px; }
+.error-summary, .message.error { background: #fff0ed; border-color: #e8bfb8; color: #8b2626; }
+.notice h2 { font-size: 1.4rem; }
+.notice input { margin-bottom: 12px; }
+.confirmation-mark { display: grid; place-items: center; background: var(--green); color: var(--gold); border-radius: 50%; width: 60px; height: 60px; font-size: 2rem; margin-bottom: 24px; }
+.qr-preview { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+.site-footer { border-top: 1px solid var(--border); padding: 28px 0; font-size: 0.8rem; color: var(--muted); background: white; }
+.footer-inner { display: flex; justify-content: space-between; gap: 20px; }
+
+/* Medium screens use fewer columns and a smaller decorative hero graphic. */
+@media (max-width: 1050px) {
+    .header-inner { flex-wrap: wrap; }
+    .event-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-grid { grid-template-columns: 1.4fr 0.8fr; }
+    .art-disc { width: 220px; height: 220px; font-size: 2.7rem; padding: 35px 45px; }
+    .art-orbit { width: 270px; height: 270px; }
+    .art-label { right: -10px; }
+}
+
+/* Phone screens become one column and keep comfortable touch targets. */
+@media (max-width: 700px) {
+    .container, .header-inner { width: calc(100% - 32px); }
+    .header-inner { gap: 20px; }
+    nav { gap: 14px; }
+    .hero-grid, .detail-grid, .two-columns, .event-grid { grid-template-columns: 1fr; }
+    .hero-grid { padding-top: 45px; padding-bottom: 45px; min-height: auto; }
+    .hero-art { display: none; }
+    .hero h1 { font-size: 3rem; }
+    .page-space { padding-top: 36px; padding-bottom: 48px; }
+    .section-heading { align-items: start; flex-direction: column; }
+    .filters { padding: 16px; }
+    .filters > div, .filters .search-field { flex-basis: 100%; min-width: 0; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .stat { padding: 18px; }
+    .panel { padding: 22px; }
+    .table-wrap { padding: 0; }
+    .booking-panel, .preview-panel { position: static; }
+    .detail-banner { flex-wrap: wrap; }
+    .detail-banner strong { margin-left: 0; max-width: none; width: 100%; }
+    .footer-inner { flex-direction: column; gap: 6px; }
+}
+
+/* Printed confirmations omit private management links and navigation. */
+@media print {
+    .site-header, .site-footer, .messages, .no-print, .notice { display: none !important; }
+    body { background: white; color: black; }
+    .page-space { padding: 0; }
+    .panel { border: 1px solid #888; }
+}
+
+/* Respect visitors who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% block title %}
+    Discover campus events · UG Events
+{% endblock %}
+{% block content %}
+    <!-- The hero is built from HTML/CSS; no external UI framework is required. -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <p class="eyebrow light">
+                    UNIVERSITY OF GUYANA · CAMPUS LIFE
+                </p>
+                <h1>
+                    Good things happen
+                    <br>
+                    when we
+                    <em>
+                        show up.
+                    </em>
+                </h1>
+                <p>
+                    Find your next workshop, campus conversation or moment worth sharing. It all starts here.
+                </p>
+                <a class="button gold" href="#discover">
+                    Explore events
+                </a>
+                <div class="hero-note">
+                    <span class="small-rule">
+                    </span>
+                    {{ published_count }} published event{{ published_count|pluralize }} · One connected campus
+                </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="art-orbit">
+                </div>
+                <div class="art-disc">
+                    Meet.
+                    <br>
+                    Learn.
+                    <br>
+                    <i>
+                        Belong.
+                    </i>
+                </div>
+                <span class="art-label">
+                    YOUR NEXT
+                    <br>
+                    GREAT MEMORY
+                </span>
+            </div>
+        </div>
+    </section>
+    <section class="container page-space" id="discover">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">
+                    FIND YOUR PEOPLE
+                </p>
+                <h2>
+                    What's happening at UG
+                </h2>
+            </div>
+            <span class="muted">
+                Open to curiosity.
+            </span>
+        </div>
+        <!-- Filters are ordinary GET fields so results can be bookmarked. -->
+        <form method="get" class="filters" aria-label="Filter events">
+            <div class="search-field">
+                <label for="search">
+                    Search events
+                </label>
+                <input id="search" type="search" name="q" placeholder="Title, topic or venue" value="{{ request.GET.q }}">
+            </div>
+            <div>
+                <label for="category">
+                    Category
+                </label>
+                <select id="category" name="category">
+                    <option value="">
+                        All categories
+                    </option>
+                    {% for category in categories %}
+                        <option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:'s' %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="from-date">
+                    From
+                </label>
+                <input id="from-date" type="date" name="from" value="{{ request.GET.from }}">
+            </div>
+            <div>
+                <label for="to-date">
+                    To
+                </label>
+                <input id="to-date" type="date" name="to" value="{{ request.GET.to }}">
+            </div>
+            <button class="button" type="submit">
+                Find events
+            </button>
+            <a class="filter-reset" href="{% url 'catalog' %}#discover">
+                Reset
+            </a>
+        </form>
+        <div class="event-grid">
+            {% for event in page_obj %}
+                <article class="event-card">
+                    <a class="event-art tone-{{ forloop.counter0|divisibleby:2|yesno:'green,gold' }}" href="{% url 'event_detail' event.pk event.slug %}" tabindex="-1" aria-hidden="true">
+                        <div class="date-block">
+                            <strong>
+                                {{ event.starts_at|date:'d' }}
+                            </strong>
+                            <span>
+                                {{ event.starts_at|date:'M' }}
+                            </span>
+                        </div>
+                        <span class="art-word">
+                            {{ event.category.name }}
+                        </span>
+                        <span class="art-rings">
+                        </span>
+                    </a>
+                    <div class="event-card-body">
+                        <div class="card-meta">
+                            <span class="eyebrow">
+                                {{ event.category.name }}
+                            </span>
+                            <span class="badge">
+                                {% if event.registration_access == 'LOGIN_REQUIRED' %}
+                                    Login required
+                                {% else %}
+                                    Guests welcome
+                                {% endif %}
+                            </span>
+                        </div>
+                        <h3>
+                            <a href="{% url 'event_detail' event.pk event.slug %}">
+                                {{ event.title }}
+                            </a>
+                        </h3>
+                        <p class="muted">
+                            {{ event.description|truncatewords:18 }}
+                        </p>
+                        <p class="event-location">
+                            {{ event.venue }}
+                            <br>
+                            <span>
+                                {{ event.starts_at|date:'D, j M · g:i a' }}
+                            </span>
+                        </p>
+                        <div class="card-footer">
+                            <span>
+                                {% if event.registration_is_open %}
+                                    {% if event.rsvp_total >= event.capacity %}
+                                        Fully booked
+                                    {% else %}
+                                        Registration open
+                                    {% endif %}
+                                {% else %}
+                                    Registration closed
+                                {% endif %}
+                            </span>
+                            <a href="{% url 'event_detail' event.pk event.slug %}">
+                                View event
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state">
+                    <h3>
+                        No events found
+                    </h3>
+                    <p>
+                        Try a different search or check back for new campus events.
+                    </p>
+                    <a href="{% url 'catalog' %}">
+                        Clear filters
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+        <!-- Pagination preserves the search/filter values. -->
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination" aria-label="Event result pages">
+                {% if page_obj.has_previous %}
+                    <a href="?q={{ request.GET.q|urlencode }}&category={{ request.GET.category }}&from={{ request.GET.from }}&to={{ request.GET.to }}&page={{ page_obj.previous_page_number }}">
+                        Previous
+                    </a>
+                {% endif %}
+                <span>
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+                {% if page_obj.has_next %}
+                    <a href="?q={{ request.GET.q|urlencode }}&category={{ request.GET.category }}&from={{ request.GET.from }}&to={{ request.GET.to }}&page={{ page_obj.next_page_number }}">
+                        Next
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+{% endblock %}

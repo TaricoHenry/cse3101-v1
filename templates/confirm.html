@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container narrow page-space">
+        <!-- Destructive actions only happen after this page receives a POST. -->
+        <div class="panel">
+            <p class="eyebrow">
+                PLEASE CONFIRM
+            </p>
+            <h1>
+                {{ title }}
+            </h1>
+            <p class="lead">
+                {{ description }}
+            </p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="actions">
+                    <button class="button danger" type="submit">
+                        {{ button }}
+                    </button>
+                    <a class="button secondary" href="{{ back_url }}">
+                        Go back
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

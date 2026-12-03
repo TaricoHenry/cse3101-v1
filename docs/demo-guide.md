@@ -1,0 +1,55 @@
+# Manual demonstration guide
+
+Use synthetic information only. The demo account emails and initial password are listed in the README. No real message is sent by the default setup.
+
+## Public and guest journey
+
+1. Open the catalog without logging in. Search for an event and try a category/date filter. Draft and pending events must not appear.
+2. Open **Campus connections afternoon**. Its RSVP form requires only a name. Complete a fresh registration and save the private link.
+3. Show the QR preview and download. The QR contains the RSVP UUID, not the private management secret.
+4. Use the private link to edit the name. Open the deletion confirmation; explain that confirming permanently removes the RSVP and releases its seat.
+5. Demonstrate two independent guest registrations with the same name. Those are allowed. Repeating the exact same form attempt must not allocate another seat.
+6. Open **Creative voices: Guyana in focus** for email-only registration, **Student technology showcase** for WhatsApp-only registration, and **Build your first Django website** for both contact fields.
+7. Show that the WhatsApp preference starts checked and can be unticked. It does not authorize live messaging.
+8. Open **Your next chapter: careers conversation** without logging in. Registration redirects to login; its public event page is still visible.
+
+Explain the name-only limit clearly: if a guest loses the private management link and has no verified recovery channel, the system cannot recover the booking from a name alone.
+
+## Account journey
+
+1. Sign up using a fresh synthetic email and an international phone number.
+2. Update the profile and show My RSVPs. Signup and event registration are separate.
+3. Register for a login-required event. Its RSVP is attached to the logged-in account and stores the name/contact snapshot used for that event.
+4. Open its confirmation and QR when enabled. Guest RSVPs are not pulled into the account by matching an email address.
+5. Request organizer access, then show the pending status. A pending request must not expose organizer tools.
+
+## Organizer and administrator journey
+
+1. Log in as administrator and review the organizer request. Rejecting requires an explanation; approving grants the Organizers group.
+2. Log in as organizer. Create an event draft and change the guest/login, email, WhatsApp and QR settings. Show the live and saved RSVP previews.
+3. Submit the draft for initial review. It is not public until an administrator approves it.
+4. Approve it as administrator. Return as its organizer, change its title/settings and save. The edit is immediately published without a second approval.
+5. Register people, then try reducing capacity below the number of stored RSVPs. The form must reject the change.
+6. Open the event's registrants and report. Show stored RSVP counts, remaining seats, utilization, and guest/account composition.
+7. Export a filtered CSV. Contact columns reflect captured snapshots; WhatsApp numbers and private links are omitted.
+8. Cancel a published event with RSVPs. The event and its remaining registrants stay stored; new registration is blocked.
+9. Delete a separate unused draft/category after confirmation. A category referenced by an event must be protected.
+10. Log in as the other organizer. Direct requests for another organizer's event, registrants or CSV must be denied.
+
+## Code sections to explain in Q&A
+
+- `portal/urls.py`: an address selects a view.
+- `accounts/models.py`: email login and Django group-based organizer access.
+- `events/forms.py`: an explicit list of editable fields prevents ownership/status input.
+- `events/services.py`: first publication, immediate later edits and capacity checks.
+- `rsvps/forms.py`: the event determines the fields; old RSVPs keep their captured field set.
+- `rsvps/services.py`: event-row locking, duplicates, seat allocation and authorized hard deletion.
+- `rsvps/views.py`: signed form keys, separate private guest links, UUID-only QR images.
+- `rsvps/notifications.py`: one optional HTTP POST after commit; failures cannot undo registration.
+- `reports/views.py`: ownership filtering and CSV formula escaping.
+
+## Remaining submission tasks
+
+Unit tests are deferred by the user. Later, add a small focused set for the important rules and the notification hook, then record fresh results. Do not label this deferred work as completed.
+
+Prepare the final report (maximum 2,000 words/12 A4 pages), code screenshots, references, signed three-person mark distribution, source ZIP and demo rehearsal. Confirm the revised submission/demo dates with the group. Each member should understand the critical rules above.

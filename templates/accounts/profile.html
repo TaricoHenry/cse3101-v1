@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container narrow page-space">
+        <p class="eyebrow">
+            MY ACCOUNT
+        </p>
+        <h1>
+            Your profile
+        </h1>
+        <p class="lead">
+            {{ user.email }}
+        </p>
+        <!-- Profile changes do not rewrite contact snapshots on existing RSVPs. -->
+        <form method="post" class="panel form-panel">
+            {% csrf_token %}
+            {% include 'includes/fields.html' %}
+            <button class="button" type="submit">
+                Save profile
+            </button>
+        </form>
+        <div class="actions">
+            <a href="{% url 'password_change' %}">
+                Change password
+            </a>
+            {% if not user.is_organizer %}
+                <a href="{% url 'organizer_request' %}">
+                    Request organizer access
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

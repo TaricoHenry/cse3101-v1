@@ -1,0 +1,134 @@
+# UG Events Portal V2
+
+CSE3101 Internet Computing II · University of Guyana · Group 6.
+
+This is the Django/MariaDB redevelopment of the earlier CSE2201 events portal. It follows the supplied **v1.3 specification**. The code uses ordinary Django views, forms, templates, authentication, the ORM and migrations. Comments explain each section so the group can read and discuss it.
+
+## Run with Docker
+
+Install/start Docker Desktop first. From this folder:
+
+```sh
+cp .env.example .env
+```
+
+Replace `DJANGO_SECRET_KEY`, `DB_PASSWORD` and `DB_ROOT_PASSWORD` in `.env` with your own random values. This prints a suitable secret if you need one:
+
+```sh
+python3 -c 'import secrets; print(secrets.token_urlsafe(50))'
+```
+
+Start the two services:
+
+```sh
+docker compose up --build
+```
+
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Startup waits for MariaDB, applies migrations and optionally seeds demo records. The named `mariadb_data` volume preserves the database. `docker compose down` stops the services without removing that volume.
+
+This is a **local development setup**. Keep `SEED_DEMO=True` for the synthetic demo accounts. Turn it off when using your own accounts. Do not publish the demo accounts or the development server on the internet.
+
+## Demo accounts
+
+The initial password is the `DEMO_PASSWORD` value in `.env` (the sample is `CampusDemo!2026`). These are synthetic addresses using the reserved `.example` domain.
+
+| Account | Email | Purpose |
+| --- | --- | --- |
+| Administrator | `admin@ug-demo.example` | Review organizers/events, manage accounts/categories, platform reports |
+| Organizer | `organizer@ug-demo.example` | Own event CRUD, form preview, registrants and CSV |
+| Attendee | `attendee@ug-demo.example` | Profile and My RSVPs |
+| Applicant | `applicant@ug-demo.example` | Pending organizer request example |
+| Other organizer | `other-organizer@ug-demo.example` | Ownership-boundary demonstration |
+
+The seed command preserves existing edits and passwords. Restarting does not restore deleted seeded RSVPs. Public demo events cover name-only, email-only, WhatsApp-only, both-contact and login-required registration. There are also draft and pending events. Seeded guest bookings deliberately have no published management secrets; create a fresh guest RSVP to demonstrate guest management.
+
+## Run directly on this Mac
+
+The application was verified with Docker and also with Python 3.12 and a **separate native MariaDB service**. Native data is in ignored `.local/mariadb`, with loopback port `3307`. It does not use an existing system database.
+
+Create a Python environment and install dependencies:
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.lock.txt
+```
+
+`mysqlclient` needs MariaDB development headers. On this Mac, if compilation needs explicit paths:
+
+```sh
+MYSQLCLIENT_CFLAGS='-I/opt/homebrew/opt/mariadb/include/mysql' \
+MYSQLCLIENT_LDFLAGS='-L/opt/homebrew/opt/mariadb/lib -lmariadb' \
+pip install -r requirements.lock.txt
+```
+
+With a private `.env` prepared as above, start the database in one terminal:
+
+```sh
+sh scripts/local-db.sh
+```
+
+In another terminal, configure this isolated database and start the portal:
+
+```sh
+.venv/bin/python scripts/configure_local_db.py
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_demo
+sh scripts/dev.sh
+```
+
+Stop Django with Ctrl+C. Stop the native database cleanly with:
+
+```sh
+.venv/bin/python scripts/stop_local_db.py
+```
+
+Use **either** native MariaDB or Docker for port 3307, not both at the same time. They have separate data directories/volumes. In Docker, Django connects internally to `db:3306`; native Django connects to `127.0.0.1:3307`.
+
+## Where to read the code
+
+| Folder/file | What it does |
+| --- | --- |
+| `portal/settings.py` | Environment variables, installed apps, MariaDB and browser settings |
+| `portal/urls.py` | All page addresses in one readable list |
+| `accounts/` | Email-login user, signup/profile, organizer requests, account administration |
+| `events/` | Categories, event forms, initial publication review and owner management |
+| `rsvps/` | Conditional contact forms, private guest links, UUID QR, transactional capacity |
+| `reports/` | Ownership-filtered registrants, dashboards and safe CSV exports |
+| `templates/` | Shared page layout and Django HTML templates |
+| `static/` | Shared CSS, small preview/copy/print JavaScript and project wordmark |
+| `scripts/` | Startup and optional native database helpers |
+| `docs/architecture.md` | Relationships, permissions, state changes and screen map |
+| `docs/demo-guide.md` | Manual walkthrough and limitations |
+| `docs/verification.md` | Checks actually completed and checks deferred |
+
+## Rules to preserve when rewriting
+
+- Guests never become accounts automatically. Name-only public RSVPs are valid; matching names are not duplicate identities.
+- Enabled contact fields are required; disabled fields are not collected. Older RSVP field snapshots stay valid after event settings change.
+- The RSVP UUID goes into the QR. A separate hashed capability protects guest management. Keep private links out of exports, logs and notifications.
+- An RSVP is permanently deleted only after confirmation. Event cancellation preserves its remaining RSVPs and blocks new registrations.
+- Every capacity-changing workflow locks the same event row inside a MariaDB transaction.
+- Only the first publication needs administrator approval. Published owner edits take effect immediately.
+- CSV/report totals describe currently stored registrations, not physical attendance or historic RSVP cancellations.
+- Live email, WhatsApp and SMS delivery remain outside scope. The optional HTTP hook is disabled unless configured. The prechecked WhatsApp preference never becomes verified sending consent.
+
+## Checks and future work
+
+No unit tests have been added or run, as requested. Django configuration checks, migrations, real MariaDB/HTTP workflow checks and a desktop browser walkthrough are used for this implementation. See the verification record for exact coverage and limits.
+
+The final coursework report, signed group mark distribution and presentation rehearsal remain submission tasks. Report requirements from the specification are at most **2,000 words and 12 A4 pages**. Do not claim deferred unit tests or any unimplemented attendance/messaging feature in that report.
+
+To package the current source, excluding `.env`, the database and the virtual environment:
+
+```sh
+.venv/bin/python scripts/package_source.py
+```
+
+The ZIP is written to `.local/exports/ug-events-portal-v2-source.zip`.
+
+## Sources and attribution
+
+- Requirements: user-supplied `UG_Events_Portal_V2_Specification_v1_3.md`, updated 3 December 2026; a reference copy is in `docs/specification-v1.3.md`.
+- V1 context/style: [TaricoHenry/CSE2201-Final-Project](https://github.com/TaricoHenry/CSE2201-Final-Project). The Django application and templates here were written for V2. The green/gold theme and explanatory comment style were informed by V1; no V1 application source or official logo image was copied into this build.
+- Framework guidance: [Django 5.2 documentation](https://docs.djangoproject.com/en/5.2/), including its [MariaDB backend guidance](https://docs.djangoproject.com/en/5.2/ref/databases/#mariadb-notes).

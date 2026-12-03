@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container narrow page-space">
+        <p class="eyebrow">
+            404 · PAGE NOT FOUND
+        </p>
+        <h1>
+            We couldn't find that page.
+        </h1>
+        <p class="lead">
+            The link may be incorrect, the RSVP may have been deleted, or the event may not be publicly available.
+        </p>
+        <a class="button" href="{% url 'catalog' %}">
+            Discover events
+        </a>
+    </div>
+{% endblock %}

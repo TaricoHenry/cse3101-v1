@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container page-space">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">
+                    {% if user.is_staff %}
+                        PLATFORM
+                    {% else %}
+                        ORGANIZER
+                    {% endif %}
+                    REPORTS
+                </p>
+                <h1>
+                    Know your registrations.
+                </h1>
+                <p class="lead">
+                    Current RSVP records and capacity. These figures do not measure attendance.
+                </p>
+            </div>
+            <a class="button" href="{% url 'export_csv' %}?{{ export_query }}">
+                Download filtered CSV
+            </a>
+        </div>
+        <!-- The same GET filters are carried into the CSV link. -->
+        <form method="get" class="filters">
+            <div class="search-field">
+                <label for="report-search">
+                    Event search
+                </label>
+                <input id="report-search" name="q" value="{{ request.GET.q }}">
+            </div>
+            <div>
+                <label for="report-category">
+                    Category
+                </label>
+                <select id="report-category" name="category">
+                    <option value="">
+                        All categories
+                    </option>
+                    {% for category in categories %}
+                        <option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:'s' %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="report-status">
+                    Status
+                </label>
+                <select id="report-status" name="status">
+                    <option value="">
+                        All statuses
+                    </option>
+                    {% for value,label in statuses %}
+                        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="report-from">
+                    From
+                </label>
+                <input id="report-from" type="date" name="from" value="{{ request.GET.from }}">
+            </div>
+            <div>
+                <label for="report-to">
+                    To
+                </label>
+                <input id="report-to" type="date" name="to" value="{{ request.GET.to }}">
+            </div>
+            <button class="button" type="submit">
+                Apply
+            </button>
+        </form>
+        <div class="stat-grid">
+            <div class="stat">
+                <span>
+                    Events in view
+                </span>
+                <strong>
+                    {{ events|length }}
+                </strong>
+            </div>
+            <div class="stat">
+                <span>
+                    Stored RSVPs
+                </span>
+                <strong>
+                    {{ total_rsvps }}
+                </strong>
+            </div>
+            <div class="stat">
+                <span>
+                    Guest RSVPs
+                </span>
+                <strong>
+                    {{ guest_total }}
+                </strong>
+            </div>
+            <div class="stat">
+                <span>
+                    Total capacity
+                </span>
+                <strong>
+                    {{ total_capacity }}
+                </strong>
+            </div>
+        </div>
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>
+                            Event
+                        </th>
+                        <th>
+                            Status
+                        </th>
+                        <th>
+                            RSVPs
+                        </th>
+                        <th>
+                            Guests / accounts
+                        </th>
+                        <th>
+                            Remaining
+                        </th>
+                        <th>
+                            Utilization
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'registrants' event.pk %}">
+                                    {{ event.title }}
+                                </a>
+                            </td>
+                            <td>
+                                {{ event.get_status_display }}
+                            </td>
+                            <td>
+                                {{ event.rsvp_total }} / {{ event.capacity }}
+                            </td>
+                            <td>
+                                {{ event.guest_total }} / {{ event.account_total }}
+                            </td>
+                            <td>
+                                {{ event.seats_left }}
+                            </td>
+                            <td>
+                                <div class="capacity-bar">
+                                    <span style="width: {{ event.occupancy }}%">
+                                    </span>
+                                </div>
+                                {{ event.occupancy }}%
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                No events match these filters.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="help-text">
+            CSV includes authorized stored email snapshots. WhatsApp numbers and private management links are omitted. Permanently deleted RSVPs are not counted.
+        </p>
+    </div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container page-space">
+        <p class="eyebrow">
+            ORGANIZER STUDIO
+        </p>
+        <h1>
+            {% if event %}
+                Edit your event
+            {% else %}
+                Create something worth attending
+            {% endif %}
+        </h1>
+        <p class="lead">
+            Save a draft, preview the RSVP form, then submit for initial approval. Published edits go live immediately.
+        </p>
+        <div class="detail-grid">
+            <form method="post" class="panel form-panel" id="event-form">
+                {% csrf_token %}
+                {% include 'includes/fields.html' %}
+                <button class="button" type="submit">
+                    Save event
+                </button>
+            </form>
+            <!-- Small JavaScript updates this preview; Django enforces the real rules. -->
+            <aside class="panel preview-panel">
+                <p class="eyebrow">
+                    LIVE RSVP PREVIEW
+                </p>
+                <h2>
+                    Reserve your place
+                </h2>
+                <p id="preview-access">
+                    Guests can register without an account.
+                </p>
+                <label for="preview-name">
+                    Full name *
+                </label>
+                <input id="preview-name" placeholder="Attendee name" disabled>
+                <div id="preview-email">
+                    <label for="example-email">
+                        Email *
+                    </label>
+                    <input id="example-email" placeholder="you@example.com" disabled>
+                </div>
+                <div id="preview-phone">
+                    <label for="example-phone">
+                        WhatsApp number *
+                    </label>
+                    <input id="example-phone" placeholder="+5926001234" disabled>
+                    <p class="help-text">
+                        ☑ Event update preference (optional)
+                    </p>
+                </div>
+                <p id="preview-qr" class="notice">
+                    Downloadable QR confirmation enabled.
+                </p>
+                <p class="help-text">
+                    Preview only. Turning both contact fields off allows name-only registration.
+                </p>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

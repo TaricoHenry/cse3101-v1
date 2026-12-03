@@ -1,0 +1,16 @@
+# Local passwords and private settings never belong in Git.
+# commiting it as this is a demo with no hard resources
+
+
+# These folders are made on each person's computer.
+.venv/
+.local/
+__pycache__/
+*.py[cod]
+staticfiles/
+.DS_Store
+*.log
+
+# Keep editor settings out of the shared coursework source.
+.idea/
+.vscode/

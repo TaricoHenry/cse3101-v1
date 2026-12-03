@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container narrow page-space">
+        <p class="eyebrow">
+            SAVE YOUR SEAT
+        </p>
+        <h1>
+            You're one step away.
+        </h1>
+        <p class="lead">
+            {{ event.title }} · {{ event.starts_at|date:'j M, g:i a' }}
+        </p>
+        <!-- The form only renders contact fields enabled by this event. -->
+        {% if not user.is_authenticated %}
+            <p class="notice">
+                No account needed. After registering, save your private link to view, update or delete your RSVP. Without it, we cannot recover a name-only guest booking.
+            </p>
+        {% endif %}
+        <form method="post" class="panel form-panel">
+            {% csrf_token %}
+            {% include 'includes/fields.html' %}
+            <button class="button" type="submit">
+                Confirm my RSVP
+            </button>
+        </form>
+        <p class="help-text">
+            Only the contact fields shown here are collected. A WhatsApp preference is optional. Live messaging is disabled.
+        </p>
+    </div>
+{% endblock %}

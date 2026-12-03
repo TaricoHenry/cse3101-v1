@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container narrow page-space">
+        <p class="eyebrow">
+            403 · ACCESS RESTRICTED
+        </p>
+        <h1>
+            This page is private.
+        </h1>
+        <p class="lead">
+            Use your own account or the complete private RSVP management link.
+        </p>
+        <a class="button" href="{% url 'catalog' %}">
+            Back to events
+        </a>
+    </div>
+{% endblock %}

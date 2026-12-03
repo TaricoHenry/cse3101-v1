@@ -1,0 +1,8 @@
+# Django supplies the web framework, forms, sessions and admin site.
+Django>=5.2,<5.3
+# Django uses this driver to talk to MariaDB.
+mysqlclient>=2.2,<3
+# Pillow lets qrcode produce downloadable PNG images.
+qrcode[pil]>=8,<9
+# Read local configuration from the ignored .env file.
+python-dotenv>=1,<2

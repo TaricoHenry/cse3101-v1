@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+    <!-- A rejected POST has not changed any account or RSVP record. -->
+    <div class="container narrow page-space">
+        <p class="eyebrow">FORM COULD NOT BE VERIFIED</p>
+        <h1>Please open a fresh form.</h1>
+        <p class="lead">Your session may have changed or the form may have expired. Return to the page, reload it and try again. No changes were saved from this request.</p>
+        <a class="button" href="{% url 'catalog' %}">Back to events</a>
+    </div>
+{% endblock %}

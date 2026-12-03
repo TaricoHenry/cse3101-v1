@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}
+    {{ event.title }} · UG Events
+{% endblock %}
+{% block content %}
+    <div class="container page-space">
+        <a class="back-link" href="{% url 'catalog' %}">
+            Back to events
+        </a>
+        <div class="detail-grid">
+            <article>
+                <p class="eyebrow">
+                    {{ event.category.name }}
+                </p>
+                <h1>
+                    {{ event.title }}
+                </h1>
+                <p class="lead">
+                    Hosted by {{ event.organizer.get_full_name }}
+                </p>
+                <div class="detail-banner">
+                    <span>
+                        {{ event.starts_at|date:'d' }}
+                    </span>
+                    <div>
+                        {{ event.starts_at|date:'F Y' }}
+                        <br>
+                        {{ event.starts_at|date:'l · g:i a' }}
+                    </div>
+                    <strong>
+                        {{ event.venue }}
+                    </strong>
+                </div>
+                <h2>
+                    About this event
+                </h2>
+                <div class="prose">
+                    {{ event.description|linebreaks }}
+                </div>
+            </article>
+            <!-- A public event page never contains a registrant list. -->
+            <aside class="panel booking-panel">
+                <span class="badge">
+                    {{ event.get_status_display }}
+                </span>
+                <h2>
+                    Make room for something good.
+                </h2>
+                <dl class="detail-list">
+                    <dt>
+                        Where
+                    </dt>
+                    <dd>
+                        {{ event.venue }}
+                    </dd>
+                    <dt>
+                        Starts
+                    </dt>
+                    <dd>
+                        {{ event.starts_at|date:'j M Y, g:i a' }}
+                    </dd>
+                    <dt>
+                        Ends
+                    </dt>
+                    <dd>
+                        {{ event.ends_at|date:'j M Y, g:i a' }}
+                    </dd>
+                    <dt>
+                        Registration window
+                    </dt>
+                    <dd>
+                        {{ event.registration_opens_at|date:'j M, g:i a' }} – {{ event.registration_closes_at|date:'j M, g:i a' }}
+                    </dd>
+                    <dt>
+                        Available seats
+                    </dt>
+                    <dd>
+                        {{ event.remaining_seats }} of {{ event.capacity }}
+                    </dd>
+                    <dt>
+                        Who can RSVP
+                    </dt>
+                    <dd>
+                        {{ event.get_registration_access_display }}
+                    </dd>
+                </dl>
+                {% if event.registration_is_open and event.remaining_seats %}
+                    <a class="button full-width" href="{% url 'register_rsvp' event.pk %}">
+                        Reserve my place
+                    </a>
+                {% else %}
+                    <p class="notice">
+                        {% if not event.remaining_seats %}
+                            This event is fully booked.
+                        {% else %}
+                            Registration is currently closed.
+                        {% endif %}
+                    </p>
+                {% endif %}
+                <p class="help-text">
+                    Name required
+                    {% if event.collect_email %}
+                        · Email required
+                    {% endif %}
+                    {% if event.collect_whatsapp_number %}
+                        · WhatsApp number required
+                    {% endif %}
+                    .
+                    {% if event.qr_confirmation_enabled %}
+                        Downloadable QR included.
+                    {% endif %}
+                </p>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

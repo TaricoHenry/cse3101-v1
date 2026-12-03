@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container page-space">
+        <a href="{% url 'organizer_events' %}">
+            Back to organizer events
+        </a>
+        <p class="eyebrow spaced">
+            {{ event.get_status_display }}
+        </p>
+        <h1>
+            {{ event.title }}
+        </h1>
+        {% if event.review_notes %}
+            <p class="notice">
+                <strong>
+                    Admin review:
+                </strong>
+                {{ event.review_notes }}
+            </p>
+        {% endif %}
+        <!-- Each action leads to a separate confirmation page before changing state. -->
+        <div class="actions">
+            {% if event.status != 'PENDING' and event.status != 'CANCELLED' %}
+                <a class="button" href="{% url 'event_edit' event.pk %}">
+                    Edit event
+                </a>
+            {% endif %}
+            <a class="button secondary" href="{% url 'event_detail' event.pk event.slug %}">
+                Preview event
+            </a>
+            <a class="button secondary" href="{% url 'registrants' event.pk %}">
+                Registrants
+            </a>
+            {% if event.status == 'DRAFT' or event.status == 'REJECTED' %}
+                <a class="button secondary" href="{% url 'event_submit' event.pk %}">
+                    Submit for approval
+                </a>
+            {% endif %}
+            {% if event.status == 'PUBLISHED' %}
+                <a class="button danger-outline" href="{% url 'event_cancel' event.pk %}">
+                    Cancel event
+                </a>
+            {% endif %}
+            {% if event.status == 'DRAFT' %}
+                <a class="button danger-outline" href="{% url 'event_delete' event.pk %}">
+                    Delete draft
+                </a>
+            {% endif %}
+        </div>
+        <div class="detail-grid spaced">
+            <section class="panel">
+                <h2>
+                    Event overview
+                </h2>
+                <p>
+                    {{ event.description|linebreaksbr }}
+                </p>
+                <dl class="detail-list">
+                    <dt>
+                        Venue
+                    </dt>
+                    <dd>
+                        {{ event.venue }}
+                    </dd>
+                    <dt>
+                        Starts
+                    </dt>
+                    <dd>
+                        {{ event.starts_at|date:'j M Y, g:i a' }}
+                    </dd>
+                    <dt>
+                        RSVPs
+                    </dt>
+                    <dd>
+                        {{ event.rsvps.count }} / {{ event.capacity }}
+                    </dd>
+                    <dt>
+                        Registration
+                    </dt>
+                    <dd>
+                        {{ event.get_registration_access_display }}
+                    </dd>
+                </dl>
+            </section>
+            <section class="panel">
+                <p class="eyebrow">
+                    SAVED RSVP PREVIEW
+                </p>
+                <h2>
+                    Reserve your place
+                </h2>
+                <p>
+                    {% if event.registration_access == 'LOGIN_REQUIRED' %}
+                        Sign-in is required.
+                    {% else %}
+                        No account needed.
+                    {% endif %}
+                </p>
+                <label>
+                    Full name *
+                </label>
+                <input disabled placeholder="Your name">
+                {% if event.collect_email %}
+                    <label>
+                        Email *
+                    </label>
+                    <input disabled placeholder="you@example.com">
+                {% endif %}
+                {% if event.collect_whatsapp_number %}
+                    <label>
+                        WhatsApp number *
+                    </label>
+                    <input disabled placeholder="+5926001234">
+                    <p class="help-text">
+                        ☑ Event update preference (optional; live messaging disabled)
+                    </p>
+                {% endif %}
+                {% if event.qr_confirmation_enabled %}
+                    <p class="notice">
+                        Downloadable QR confirmation included.
+                    </p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

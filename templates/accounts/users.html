@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container page-space">
+        <p class="eyebrow">
+            ADMINISTRATION
+        </p>
+        <h1>
+            Accounts
+        </h1>
+        <p class="lead">
+            Review accounts or disable access. Accounts with related records are protected from deletion.
+        </p>
+        <!-- The admin creation page reuses signup validation without changing sessions. -->
+        <div class="actions">
+            <a class="button secondary" href="{% url 'user_create' %}">
+                Create attendee account
+            </a>
+            <a href="{% url 'admin_dashboard' %}">
+                Back to administration
+            </a>
+        </div>
+        <form method="get" class="filters">
+            <div class="search-field">
+                <label for="user-search">
+                    Find by email
+                </label>
+                <input id="user-search" name="q" value="{{ request.GET.q }}">
+            </div>
+            <button class="button" type="submit">
+                Search
+            </button>
+        </form>
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>
+                            Name
+                        </th>
+                        <th>
+                            Email
+                        </th>
+                        <th>
+                            Access
+                        </th>
+                        <th>
+                            Active
+                        </th>
+                        <th>
+                            Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in users %}
+                        <tr>
+                            <td>
+                                {{ account.get_full_name }}
+                            </td>
+                            <td>
+                                {{ account.email }}
+                            </td>
+                            <td>
+                                {% if account.is_staff %}
+                                    Administrator
+                                {% elif account.is_organizer %}
+                                    Organizer
+                                {% else %}
+                                    Attendee
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ account.is_active|yesno:'Yes,No' }}
+                            </td>
+                            <td>
+                                <a href="{% url 'user_edit' account.pk %}">
+                                    Edit
+                                </a>
+                                ·
+                                <a href="{% url 'user_delete' account.pk %}">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                No accounts found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

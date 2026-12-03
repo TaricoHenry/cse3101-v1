@@ -1,0 +1,8 @@
+# Local data and secrets must not be copied into the image.
+.git
+.env
+.venv
+.local
+__pycache__
+staticfiles
+*.log
