@@ -1,32 +1,53 @@
-"""Django's built-in account administration remains available to superusers."""
-# Use Django's built-in administrator site.
+                                           #####################
+                                           ### Tahrea_Garnett ##
+                                           #####################
+
+
+########################################### Import Statements #########################################################
+#######################################################################################################################
+
+# Pulls in Django's built-in admin tools, which allow us to manage user accounts through the admin dashboard.
 from django.contrib import admin
-# Reuse the existing Django user administration screen.
+
+# Gives us access to Django's existing user management screen so we don't have to build one from scratch.
 from django.contrib.auth.admin import UserAdmin
-# Bring in the project's User definitions used by this file.
+
+# Pulls in our custom User model from the accounts app, which stores the account details of our registered users.
 from accounts.models import User
 
+##########################################################################################################################
+##########################################################################################################################
 
-# Register the custom User model with Django's built-in administration site.
+# Connects our custom User model to Django's admin site allowing authorized administrators to manage user accounts.
 @admin.register(User)
-# Adapt Django's built-in user admin to the email-based User model.
+
+# Creates our own AccountAdmin class using Django's existing UserAdmin class, which allows us to customize how user accounts are displayed and managed.
 class AccountAdmin(UserAdmin):
-    # Adapt Django's normal user admin to email instead of username.
+
+    # Arranges user accounts alphabetically by their email addresses.
     ordering = ["email"]
-    # Choose the columns shown by Django's built-in user administration.
+
+    # Lists the information we want to display for each user when viewing all registered accounts on the admin dashboard.
     list_display = ["email", "first_name", "last_name", "is_active", "is_staff"]
-    # Choose which account fields the built-in admin search can match.
+
+    # Allows administrators to search for users using their email address, first name or last name.
     search_fields = ["email", "first_name", "last_name"]
-    # Group the existing-account fields in Django's admin form.
+
+    # Breaks up the user's account details into different sections,making it easier for administrators to view and edit them.
     fieldsets = (
-        # Show the email and hashed-password controls in the admin form's first section.
+
+        # Displays the user's email and password management controls without giving the section a heading (None).
         (None, {"fields": ("email", "password")}),
-        # Group the account's name and phone controls under Personal details.
+
+        # Groups the user's first name, last name and phone number under the Personal details section.
         ("Personal details", {"fields": ("first_name", "last_name", "phone")}),
-        # Keep the existing administrator-only account flags, group memberships and permissions together.
+
+        # Groups the settings used to manage the user's account status and what they are allowed to do within the system.
         ("Access", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
-        # Group the last-login and account-creation timestamps under Dates.
+
+        # Displays when the user last logged in and when they first joined our Events Portal.
         ("Dates", {"fields": ("last_login", "date_joined")}),
     )
-    # List the fields used when a superuser creates an account in Django admin.
+
+    # Lists the information shown when an administrator with the required access creates a new user account password1 is the password and password2 is used to confirm it."wide" gives the form a wider layout.
     add_fieldsets = ((None, {"classes": ("wide",), "fields": ("email", "first_name", "last_name", "password1", "password2")}),)

@@ -1,104 +1,148 @@
-"""Plain Django forms handle validation before anything is saved."""
-# Use Django's form fields and validation support.
+
+                                           #####################
+                                           ### Tahrea_Garnett ##
+                                           #####################
+
+
+########################################### Import Statements #########################################################
+#######################################################################################################################
+
+
+# Pulls in Django's built-in form tools, which allow us to create forms, collect information from users and check if it is valid.
 from django import forms
-# Reuse Django's account and password validation.
+
+# Gives us access to Django's existing account creation form, which handles password confirmation and validation for us.
 from django.contrib.auth.forms import UserCreationForm
 
-# Bring in the project's OrganizerRequest, User definitions used by this file.
+# Pulls in our User and OrganizerRequest models, which allow us to work with user accounts and requests for organizer access.
 from accounts.models import OrganizerRequest, User
-# Bring in the project's normalize_phone definitions used by this file.
+
+# Pulls in our normalize_phone function, which checks and formats phone numbers into a consistent international format.
 from rsvps.validation import normalize_phone
 
+##########################################################################################################################
+##########################################################################################################################
 
-# Reuse Django's password validation for public account registration.
+
+# Creates our sign-up form using Django's existing UserCreationForm,so we don't have to write our own password validation from scratch.
 class SignUpForm(UserCreationForm):
-    # This form creates an account; a guest RSVP never uses it.
+
+    # Holds the settings for our sign-up form.
     class Meta:
-        # Tell this ModelForm which database model it edits.
+
+        # Connects the form to our User model, which allows us to save the user's account details in the database.
         model = User
-        # List the permitted form fields or columns explicitly.
+
+        # Lists the information we want to collect when a user creates an account on our Events Portal.
         fields = ["first_name", "last_name", "email", "phone"]
 
-    # Initialize the inherited object before applying this class's form or request settings.
+    # Runs whenever a new instance of the sign-up form is created.*args and **kwargs allow us to pass additional information to the form.
     def __init__(self, *args, **kwargs):
-        # Let Django initialize the inherited form fields before customizing them.
+
+        # Sets up Django's existing form before we make our own changes.
         super().__init__(*args, **kwargs)
-        # Make this field mandatory when Django validates the form.
+
+        # Makes sure the user enters their first name.
         self.fields["first_name"].required = True
-        # Make this field mandatory when Django validates the form.
+
+        # Makes sure the user enters their last name.
         self.fields["last_name"].required = True
-        # Make this field mandatory when Django validates the form.
+
+        # Makes sure the user provides a phone number.
         self.fields["phone"].required = True
-        # Explain the expected input beside this field.
+
+        # Shows the user an example of how to enter their phone number.
         self.fields["phone"].help_text = "Include your country code, for example +5926001234."
 
-    # Normalize the email and check that another account does not already use it.
+    # Checks the email entered by the user before creating their account.
     def clean_email(self):
-        # Trim spaces and lowercase this submitted email before checking account uniqueness.
+
+        # Pulls the email from the validated form data, removes any spaces at the beginning or end and converts it to lowercase.
         email = self.cleaned_data["email"].strip().lower()
-        # Check for an existing matching record before creating or changing anything.
+
+        # Searches the User table to see if another account is already using the same email address.
         if User.objects.filter(email=email).exists():
-            # Stop the invalid operation and report this specific explanation to its caller.
+
+            # Displays an error and prevents the user from signing up with an email address that is already being used.
             raise forms.ValidationError("An account already uses this email address.")
-        # Return the normalized email after its uniqueness check.
+
+        # Passes back the formatted email once it has been checked.
         return email
 
-    # Validate and normalize the account's international phone number.
+    # Checks and formats the phone number entered by the user.
     def clean_phone(self):
-        # Return the validated international phone number after removing visual separators.
+
+        # Passes the phone number to our normalize_phone function,which checks and converts it into a consistent format.
         return normalize_phone(self.cleaned_data["phone"])
 
 
-# Limit profile editing to the user's name and phone.
+# Creates a form that allows registered users to update their personal information on our Events Portal.
 class ProfileForm(forms.ModelForm):
-    # Changing email/password is kept out of this simple profile form.
+
+    # Holds the settings for our profile form.
     class Meta:
-        # Tell this ModelForm which database model it edits.
+
+        # Connects the form to our User model, which allows us to update the user's information in the database.
         model = User
-        # List the permitted form fields or columns explicitly.
+
+        # Lists the information users are allowed to change. Email and password are not included in this form.
         fields = ["first_name", "last_name", "phone"]
 
-    # Initialize the inherited object before applying this class's form or request settings.
+    # Runs whenever a new instance of the profile form is created.
     def __init__(self, *args, **kwargs):
-        # Let Django initialize the inherited form fields before customizing them.
+
+        # Sets up Django's existing form before we customize it.
         super().__init__(*args, **kwargs)
-        # Apply the same field setup to each item in this explicit list.
+
+        # Goes through each field in the profile form, such as first name, last name and phone number.
         for field in self.fields.values():
-            # Require each listed profile field when Django validates the submitted form.
+
+            # Makes sure none of these fields can be left empty.
             field.required = True
 
-    # Validate and normalize the account's international phone number.
+    # Checks the phone number whenever the user updates their profile.
     def clean_phone(self):
-        # Return the validated international phone number after removing visual separators.
+
+        # Uses the same phone number formatting function as our sign-up form to keep phone numbers consistent.
         return normalize_phone(self.cleaned_data["phone"])
 
 
-# Expose only the reason when someone requests organizer access.
+# Creates a form for registered users who want access to create and manage events as organizers.
 class OrganizerRequestForm(forms.ModelForm):
-    # Group the options Django reads for this model or form.
+
+    # Holds the settings for the organizer request form.
     class Meta:
-        # Tell this ModelForm which database model it edits.
+
+        # Connects the form to the OrganizerRequest model,where requests for organizer access are stored.
         model = OrganizerRequest
-        # List the permitted form fields or columns explicitly.
+
+        # Only allows the user to enter their reason for wanting to become an organizer, not their approval status.
         fields = ["reason"]
-        # Choose which HTML controls Django uses to display these form fields.
+
+        # Displays the reason field as a larger text box with four visible rows, giving the user more room to type.
         widgets = {"reason": forms.Textarea(attrs={"rows": 4})}
 
 
-# Collect an approve/reject decision and an optional explanation.
+# Creates a review form that administrators can use to approve or reject organizer requests and new event submissions.
 class ReviewForm(forms.Form):
-    # Both organizer-access and initial-event reviews need a clear decision.
+
+    # Gives the administrator two options to choose from: approve or reject.
     decision = forms.ChoiceField(choices=[("approve", "Approve"), ("reject", "Reject")])
-    # Collect short review notes; clean() makes an explanation mandatory for rejection.
+
+    # Provides a text box for the administrator to leave comments allows up to 1500 characters and displays three rows.The comments are optional unless the request is rejected.
     notes = forms.CharField(required=False, max_length=1500, widget=forms.Textarea(attrs={"rows": 3}))
 
-    # Validate these related fields together and report errors through Django.
+    # Checks the administrator's decision and notes together to make sure the required information was provided.
     def clean(self):
-        # Start from the values already cleaned by the parent Django form.
+
+        # Pulls the form information that Django has already checked.
         data = super().clean()
-        # Require an explanation when the administrator chooses rejection.
+
+        # Checks if the administrator selected reject without providing a reason for the rejection.
         if data.get("decision") == "reject" and not data.get("notes"):
-            # Attach this explanation to the form so the visitor can correct the submission.
+
+            # Displays an error beside the notes field, asking the administrator to explain why the request was rejected.
             self.add_error("notes", "Explain the reason for rejection.")
-        # Return the cleaned form values for later validation and saving.
+
+        # Passes back the checked form information so it can be used to process the administrator's decision.
         return data

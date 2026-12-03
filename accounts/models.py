@@ -1,5 +1,13 @@
-"""The custom email-login user and organizer request records."""
-# Reuse Django user/group support instead of storing editable role strings.
+
+                                           #####################
+                                           ### Tahrea_Garnett ##
+                                           #####################
+
+
+########################################### Import Statements #########################################################
+#######################################################################################################################
+
+
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 # Use Django model classes to describe tables and relationships in Python.
 from django.db import models
