@@ -2,6 +2,12 @@
 
 Build date: 3 December 2026 (Guyana time).
 
+## Single-page home catalog — 4 December 2026
+
+Removed the home page's nine-event pagination and Previous/Next controls. The view now passes all matching published events directly to the existing card loop. Search, category/date filters, ordering and presentation are unchanged. Only the catalog view/template and the required documentation were edited.
+
+Checks completed: Django system/database checks and migration-state check passed; `git diff --check` passed. Real HTTP checks showed all eleven events in order on the home page, including when opening an old `?page=2` link. Search, category and date filters returned the expected events; an unmatched search showed the existing empty state. The desktop browser displayed all eleven events without page navigation. No unit tests were added or run.
+
 ## Final CSV and shared Docker seed — 4 December 2026
 
 The demo command now reads the bundled final `events/data/demo_events.csv` instead of hardcoded event tuples or a Downloads path. It retains the original spreadsheet headers, trims surrounding whitespace, interprets dates in America/Guyana, and uses the user's confirmed George Walcott Lecture Theatre venue for the Exam Success Seminar. The final sheet contains eleven events, including the past July 2026 documentary screening. Docker startup replaces the original eight demo events and their RSVPs, removes unused unchanged original sample categories, and then preserves later edits and deleted registrations.

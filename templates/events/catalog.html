@@ -1,6 +1,6 @@
 <!-- Zakariya Bacchus
-    Summary: Public home page with the V1-style yellow welcome banner, three info boxes, search/category/date filters, event cards, and pagination.
-    Note: Only published events appear here; pagination preserves active GET query filters across pages.-->
+    Summary: Public home page with the V1-style yellow welcome banner, three info boxes, search/category/date filters, and event cards.
+    Note: All matching published events appear on one page.-->
 <!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
 <!--needed so we can load the University of Guyana logo with the static tag-->
@@ -114,11 +114,11 @@
             <a class="filter-reset" href="{% url 'catalog' %}#discover">Reset</a>
         <!--end filter form-->
         </form>
-        <!--public event cards grid: only published events make it into page_obj-->
+        <!--public event cards grid: only published events make it into events-->
         <!--responsive grid holding each event card-->
         <div class="event-grid">
-            <!--loop over the current page's events from Django's paginator-->
-            {% for event in page_obj %}
+            <!--show every matching event so visitors do not need to click Next-->
+            {% for event in events %}
                 <!--single white card for this event-->
                 <article class="event-card">
                     <!--small category label at the top of the card-->
@@ -195,29 +195,6 @@
             {% endfor %}
         <!--end event grid-->
         </div>
-        <!--pagination bar that keeps the active search/category/date filters when moving between pages-->
-        <!--only render pagination if there is more than one page of results-->
-        {% if page_obj.has_other_pages %}
-            <!--page navigation links-->
-            <nav class="pagination" aria-label="Event result pages">
-                <!--show Previous link only on page 2+-->
-                {% if page_obj.has_previous %}
-                    <!--carry current query params into the previous page URL (urlencode escapes search text safely)-->
-                    <a href="?q={{ request.GET.q|urlencode }}&category={{ request.GET.category }}&from={{ request.GET.from }}&to={{ request.GET.to }}&page={{ page_obj.previous_page_number }}">Previous</a>
-                <!--end previous check-->
-                {% endif %}
-                <!--current page counter-->
-                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-                <!--show Next link if there are more pages-->
-                {% if page_obj.has_next %}
-                    <!--carry current query params into the next page URL-->
-                    <a href="?q={{ request.GET.q|urlencode }}&category={{ request.GET.category }}&from={{ request.GET.from }}&to={{ request.GET.to }}&page={{ page_obj.next_page_number }}">Next</a>
-                <!--end next check-->
-                {% endif %}
-            <!--end pagination nav-->
-            </nav>
-        <!--end pagination check-->
-        {% endif %}
     <!--end discover section-->
     </section>
 <!--end content block-->

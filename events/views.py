@@ -15,10 +15,6 @@ from django.contrib import messages
 # entered by a user does not meet our requirements.
 from django.core.exceptions import ValidationError
 
-# Allows us to split the events into multiple pages instead
-# of displaying all the events on one page.
-from django.core.paginator import Paginator
-
 # Count allows us to count information such as the number of RSVPs.
 # Q allows us to combine different search and filtering conditions.
 from django.db.models import Count, Q
@@ -151,18 +147,13 @@ def catalog(request):
     # Uses the event's ID to sort events with the same starting time.
     queryset = filtered_events(request, queryset).order_by("starts_at", "pk")
 
-    # Splits the events into pages containing up to nine events each.
-    # Pulls the page number from the URL to determine which page to show.
-    # get_page also handles missing or invalid page numbers.
-    page = Paginator(queryset, 9).get_page(request.GET.get("page"))
-
     # Displays our event catalog page and passes the information
     # needed to show the events and filtering options.
     return render(request, "events/catalog.html", {
 
-        # Passes the current page of events and the active categories
+        # Passes all matching events on one page and the active categories
         # that users can select when filtering events.
-        "page_obj": page, "categories": EventCategory.objects.filter(is_active=True),
+        "events": queryset, "categories": EventCategory.objects.filter(is_active=True),
 
         # Counts all published events on our portal without including
         # drafts, pending, rejected or cancelled events.

@@ -4,6 +4,8 @@ CSE3101 Internet Computing II · University of Guyana · Group 6.
 
 This is the Django/MariaDB redevelopment of the earlier CSE2201 events portal. It follows the supplied **v1.3 specification**. The code uses ordinary Django views, forms, templates, authentication, the ORM and migrations. Comments explain almost every meaningful line so the group can follow the code and later rewrite the explanations in their own words. The styling follows V1's plain green/yellow layout.
 
+The home page shows all matching published events on one page. Search, category and date filters still work; there are no Previous/Next event pages.
+
 ## Run with Docker
 
 Install/start Docker Desktop first. From this folder:
