@@ -2,6 +2,28 @@
 
 Build date: 3 December 2026 (Guyana time).
 
+## Final CSV and shared Docker seed — 4 December 2026
+
+The demo command now reads the bundled final `events/data/demo_events.csv` instead of hardcoded event tuples or a Downloads path. It retains the original spreadsheet headers, trims surrounding whitespace, interprets dates in America/Guyana, and uses the user's confirmed George Walcott Lecture Theatre venue for the Exam Success Seminar. The final sheet contains eleven events, including the past July 2026 documentary screening. Docker startup replaces the original eight demo events and their RSVPs, removes unused unchanged original sample categories, and then preserves later edits and deleted registrations.
+
+Checks completed for this update:
+
+- Python compilation, startup-script syntax and `git diff --check` passed.
+- Django system/database checks passed against the running Docker MariaDB service. There were no pending migrations and no model changes requiring migrations. Compose configuration validation passed.
+- Applied the replacement to the running app: the original eight events and twelve RSVPs were removed. The final base contains **11 published events, 285 synthetic RSVPs, 16 accounts and 6 categories**. Registrations split into **93 account RSVPs and 192 guest RSVPs**, using twelve attendee accounts. No original demo events remain.
+- Compared every stored event field with the parsed final CSV: categories, descriptions, venues, exact dates, capacity, access, contact switches and QR switches matched. All supplied 2027 registration windows were open at verification; the July 2026 screening was closed.
+- Verified capacity bounds, account-only registrations on login-required events, null contacts when disabled, separate hashed guest secrets, blank guest-secret fields on account RSVPs and disabled live WhatsApp authorization.
+- Repeated the seed operation and compared every stored user, category, event and RSVP field before and after: unchanged, with zero new events or registrations.
+- In a temporary database transaction, edited a seeded event's title and deleted a guest RSVP. Reseeding preserved both changes without duplicating the renamed event or restoring the RSVP. Rolled back the temporary changes and confirmed that the original base was unchanged.
+- In another temporary transaction, removed the eleven CSV events and their RSVPs, then seeded them again. It recreated exactly eleven events and 285 registrations with the same guest/account totals. Rolled back those temporary changes and confirmed that the saved local base was unchanged.
+- Restarted the Docker web service with the updated startup script. Eleven events and 285 RSVPs remained, without duplicates.
+- Real HTTP requests returned 200 for the catalog and all eleven detail pages without public registrant names or sample contact addresses. The name-only health registration form omitted contact fields; the login-required seminar redirected guests to sign-in.
+- Signed in through HTTP as the organizer and attendee. Organizer reports and CSV contained 285 registrations, the report showed 192 guests, registrants included the sample account bookings, and My RSVPs showed the attendee's seeded bookings. CSV omitted WhatsApp and private-token fields.
+- Viewed the updated catalog in the desktop browser: eleven published events, the six supplied categories, the corrected seminar venue, open 2027 events and the closed July 2026 screening were displayed.
+- Compared the bundled CSV with the user's final export: the only content correction was the explicitly confirmed seminar venue. The CSV is included in the Git worktree and Docker build context.
+
+No unit-test suite was added or run. These were configuration checks and local database/HTTP/browser walkthroughs. No real messages were sent. A separate brand-new Docker volume was not created for this update; fresh event creation was verified inside the existing MariaDB transaction and rolled back afterward.
+
 ## Comments and V1 styling update — 3 December 2026
 
 The user requested comments above or beside almost every meaningful line and plain styling based on the V1 home-page screenshot, while preserving the existing flows. The update adds detailed comments throughout Python, migrations, Django templates, CSS, JavaScript and configuration. The yellow welcome box, green navigation, pale green background, square buttons, white boxes and existing University logo follow V1. No application framework or dependency was added.

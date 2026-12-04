@@ -40,7 +40,25 @@ The initial password is the `DEMO_PASSWORD` value in `.env` (the sample is `Camp
 | Applicant | `applicant@ug-demo.example` | Pending organizer request example |
 | Other organizer | `other-organizer@ug-demo.example` | Ownership-boundary demonstration |
 
-The seed command preserves existing edits and passwords. Restarting does not restore deleted seeded RSVPs. Public demo events cover name-only, email-only, WhatsApp-only, both-contact and login-required registration. There are also draft and pending events. Seeded guest bookings deliberately have no published management secrets; create a fresh guest RSVP to demonstrate guest management.
+The eleven additional attendee accounts are `attendee-02@ug-demo.example` through `attendee-12@ug-demo.example`. They use the same initial demo password. Their names and all guest registrations are synthetic.
+
+## Shared event data
+
+The seed command reads **`events/data/demo_events.csv`**, the bundled final **Events for Portal - Sheet1 (1).csv** export. It does not depend on anyone's Downloads folder. The only content correction is the Exam Success Seminar venue, confirmed as **George Walcott Lecture Theatre (GWLT)**. Leading whitespace is trimmed while loading. Dates and times use **America/Guyana** and retain their supplied years, including the past July 2026 documentary screening.
+
+A fresh seed creates **11 published events and 285 synthetic RSVPs**: **93 account registrations and 192 guest registrations**, spread across twelve attendee accounts and sample guests. Contact and QR settings follow the CSV. Login-required events have account RSVPs only; the two name-only health events store no RSVP contacts. “Guest Only” maps to the app's existing **Guests welcome** policy, which also accepts signed-in accounts. These are sample registrations, not physical attendance records. No notifications are sent, and WhatsApp messaging authorization stays disabled.
+
+With `SEED_DEMO=True`, `docker compose up --build` loads this shared base automatically. It also removes the original eight demo events, their RSVPs and any unused, unchanged original sample categories. Existing accounts and passwords remain. Teammates can pull the changes and run that command with their existing Docker volume; no database reset is needed.
+
+To update an already-running Docker app immediately:
+
+```sh
+docker compose exec web python manage.py seed_demo --remove-legacy
+```
+
+Ordinary reruns add only missing events. They preserve saved event edits, account passwords and deleted RSVPs; they never refill an existing event's sample registrations. Event matching uses its original saved slug, so changing its display title does not create a duplicate on restart. To adjust an event already stored locally, use the organizer screens; changing the CSV supplies defaults for new databases and missing events. The `--remove-legacy` option targets only the original eight sample events owned by the demo organizer, plus unused original sample categories.
+
+Seeded guest bookings deliberately have no published management secrets; create a fresh guest RSVP to demonstrate guest management. New unpublished events can be created through the organizer account for the publication-review demonstration.
 
 ## Run directly on this Mac
 
@@ -73,7 +91,7 @@ In another terminal, configure this isolated database and start the portal:
 ```sh
 .venv/bin/python scripts/configure_local_db.py
 .venv/bin/python manage.py migrate
-.venv/bin/python manage.py seed_demo
+.venv/bin/python manage.py seed_demo --remove-legacy
 sh scripts/dev.sh
 ```
 
@@ -104,6 +122,7 @@ Comments can be rewritten without changing the program instructions below them. 
 | `portal/urls.py` | All page addresses in one readable list |
 | `accounts/` | Email-login user, signup/profile, organizer requests, account administration |
 | `events/` | Categories, event forms, initial publication review and owner management |
+| `events/data/demo_events.csv` | Shared final event sheet consumed by the demo seed command |
 | `rsvps/` | Conditional contact forms, private guest links, UUID QR, transactional capacity |
 | `reports/` | Ownership-filtered registrants, dashboards and safe CSV exports |
 | `templates/` | Shared page layout and Django HTML templates |

@@ -7,8 +7,8 @@ python manage.py migrate --noinput
 
 # Seed synthetic accounts/events only when this local setting is explicitly True.
 if [ "${SEED_DEMO:-False}" = "True" ]; then
-    # Reuse existing demo records rather than resetting edits, passwords or deleted RSVPs.
-    python manage.py seed_demo
+    # Replace the original eight examples; keep later event edits, passwords and RSVP deletions.
+    python manage.py seed_demo --remove-legacy
 # Finish the optional seeding block before starting the server.
 fi
 
