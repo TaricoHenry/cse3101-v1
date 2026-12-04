@@ -3,9 +3,13 @@
 # Note: Every capacity-changing function locks the Event row with select_for_update() inside @transaction.atomic to prevent overbooking under concurrency.
 """Seat allocation and changes share a transaction lock on their Event."""
 import hashlib
+# Join the browser's site address to the existing reservation-management route.
+from urllib.parse import urljoin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Q
+# Build management paths from Django's named routes rather than hardcoding them.
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 
@@ -63,7 +67,7 @@ def get_pref_fields(data):
 
 # Lock the Event row, recheck policy/duplicates/capacity, and create the RSVP atomically
 @transaction.atomic
-def save_new_rsvp(event_id, user, data, submission_key, guest_token):
+def save_new_rsvp(event_id, user, data, submission_key, guest_token, site_url=""):
     # Row-level lock on the Event ensures two simultaneous requests for the last seat queue up cleanly
     event = Event.objects.select_for_update().get(pk=event_id)
     # If this exact form attempt already succeeded (e.g. double-submit/refresh), return that existing RSVP instead of booking twice
@@ -106,8 +110,17 @@ def save_new_rsvp(event_id, user, data, submission_key, guest_token):
             )
     except IntegrityError:
         raise ValidationError("This registration could not be saved. Check your existing RSVP before trying again.")
-    # Run the optional notification hook only after the DB commit succeeds (and robust=True keeps errors from bubbling)
-    transaction.on_commit(lambda: send_rsvp_hook(rsvp.pk), robust=True)
+    # Account links require sign-in; guest links use the same separate secret as the confirmation page.
+    if user_id:
+        # The UUID alone never grants access to another account's booking.
+        management_path = reverse("rsvp_detail", args=[rsvp.pk])
+    else:
+        # Keep the raw secret only in this temporary URL, never in another database field.
+        management_path = reverse("guest_detail", args=[rsvp.pk, guest_token])
+    # Use the browser's validated site address, including its scheme and port.
+    management_url = urljoin(site_url, management_path) if site_url else ""
+    # Send only after commit; the private link goes to this RSVP's email and is never logged.
+    transaction.on_commit(lambda: send_rsvp_hook(rsvp.pk, management_url), robust=True)
     return rsvp
 
 

@@ -2,6 +2,8 @@
 
 Use synthetic information only. The demo account emails and initial password are listed in the README. No real message is sent by the default setup.
 
+For the optional Brevo email demonstration, configure the private API key and verified sender as described in the README, then register once for an email-collecting event using an inbox you control. The email contains event details, the RSVP reference and a Manage reservation link, plus a UUID-only PNG attachment when the event enables QR confirmation. A guest's email link opens that booking without sign-in; keep it private. An account link requires signing in as its owner. Links use the portal address visited during registration, so localhost links work only on that computer. Seeded RSVPs are not emailed, name-only RSVPs are skipped, and an email failure must not remove the booking. Provider acceptance is not proof of inbox delivery.
+
 ## Public and guest journey
 
 1. Open the catalog without logging in. Search for an event and try a category/date filter. Draft and pending events must not appear.
@@ -47,7 +49,7 @@ Explain the name-only limit clearly: if a guest loses the private management lin
 - `rsvps/forms.py`: the event determines the fields; old RSVPs keep their captured field set.
 - `rsvps/services.py`: event-row locking, duplicates, seat allocation and authorized hard deletion.
 - `rsvps/views.py`: signed form keys, separate private guest links, UUID-only QR images.
-- `rsvps/notifications.py`: one optional HTTP POST after commit; failures cannot undo registration.
+- `rsvps/notifications.py`: one optional Brevo confirmation-email API call after commit; failures cannot undo registration.
 - `reports/views.py`: ownership filtering and CSV formula escaping.
 
 ## Remaining submission tasks

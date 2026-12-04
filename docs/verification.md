@@ -2,6 +2,41 @@
 
 Build date: 3 December 2026 (Guyana time).
 
+## Manage reservation links in confirmation email — 4 December 2026
+
+As explicitly requested by the user, new browser registrations now include an absolute Manage reservation URL in their confirmation email. Guests receive the same private link shown after booking; account holders receive the existing owner-protected account route. This approved email use supersedes the reference specification's earlier prohibition on guest links in notification payloads. The browser's validated site address is passed through the creation service, and the private URL is kept only in memory for the after-commit email. The database still stores only the guest-secret hash; QR images still encode only the RSVP UUID. No package, environment setting, database field or migration was added.
+
+Checks completed:
+
+- Django system/database checks passed, with no pending migrations or new migrations detected. `git diff --check` passed.
+- Used a temporary local Django HTTP server and a local Brevo stand-in with fake credentials. A guest email contained the exact confirmation URL, including the registration site's scheme and port. A different browser could open it without signing in, edit the booking and delete it only after confirmation. An invalid secret was rejected, UUID-only access required sign-in, and the deleted private link stopped working.
+- The account email URL required login, opened for its owner and rejected another signed-in account. The local receiver saw each RSVP already committed. Replaying a successful form sent no duplicate email.
+- The attached PNG still matched the existing UUID-only portal download. A simulated provider rejection retained the booking, and captured application logs contained neither guest secrets nor the API key.
+- Removed only the temporary bookings, accounts and their browser sessions; original event, RSVP and user counts were preserved. No request reached Brevo and no real email was sent during verification. No unit-test suite was added or run.
+
+## QR attachment in confirmation email — 4 December 2026
+
+When an email-eligible RSVP's event enables QR confirmation, the existing Brevo request now includes one base64-encoded PNG attachment named `ug-rsvp-<UUID>.png`. It encodes only the RSVP UUID and is generated in memory using the already installed QR library. QR-disabled emails remain text-only. No package, configuration setting, model or migration was added. The user reported successful real delivery of the earlier text-only confirmation; this update's attachment delivery was verified locally, without sending another real email.
+
+Checks completed: Django system/database checks and migration-state checks passed, with no new migrations detected. A local Brevo stand-in accepted QR-enabled guest and account confirmations with one valid PNG each. Base64 decoding and image validation passed; the account attachment matched the existing authenticated portal QR download byte-for-byte. QR-disabled events omitted the attachment; missing email/configuration skipped sending. A simulated HTTP 400 rejection left the existing RSVP records unchanged. No private guest URL or stored guest-token hash appeared in the captured payloads. `git diff --check` passed. No unit-test suite was added or run, and no request reached Brevo during these checks.
+
+## Optional Brevo confirmation email — 4 December 2026
+
+The user explicitly requested real confirmation email through Brevo, extending the original demo-only notification scope for email. The existing after-commit hook now uses Brevo's transactional API with an API-key header and a plain-text event confirmation. `BREVO_API_KEY` and `BREVO_SENDER_EMAIL` enable it; `BREVO_SENDER_NAME` is optional. Missing configuration and RSVPs without collected email skip sending. WhatsApp/SMS remain disabled. No dependency, database field, migration, queue or delivery-history table was added. The local `.env` file was retained, removed from Git tracking and added to `.gitignore` before the user adds a key.
+
+Checks completed for this update:
+
+- Django system/database checks passed. There were no pending migrations or model changes requiring migrations. Compose configuration and `git diff --check` passed.
+- Used a temporary local HTTP endpoint inside Docker with a fake API key and synthetic addresses. Verified the `/v3/smtp/email` path, API-key authentication, sender/recipient structure, plain-text message, event title/venue/start timezone and RSVP UUID. No request was sent to Brevo.
+- The local receiver queried MariaDB and saw the RSVP already committed. While its surrounding transaction was still open, no request occurred. Rolling back a separate booking produced no request.
+- Missing key, missing sender, a missing RSVP and a name-only booking skipped sending. A successful form replay returned its original RSVP without sending another request.
+- Simulated HTTP 400, 401, 429 and 500 rejections, plus an actual five-second response timeout. Each booking remained stored, each attempted only once, and logs contained only the generic failure warning rather than a key, recipient or provider response.
+- Confirmed that the outgoing payload omitted WhatsApp data, guest management tokens/hashes and private guest URLs. Repeating demo seeding sent no email requests.
+- Removed only the temporary verification bookings and confirmed that the original RSVP count was preserved. The catalog and RSVP entry page returned HTTP 200; the registration template compiled and correctly stated that WhatsApp messaging is disabled. A first page-check script assumed the old 285-RSVP seed total and failed that count assertion; the corrected read-only check used the current database totals and confirmed no records changed.
+- Confirmed `.env` still exists locally and Git now ignores it. The private file is staged for removal from the repository, not deletion from this computer.
+
+No unit-test suite was added or run. No real email was sent. Provider authentication, verified-sender approval and actual inbox delivery still require the user's private Brevo configuration and a fresh RSVP using an inbox they control.
+
 ## Single-page home catalog — 4 December 2026
 
 Removed the home page's nine-event pagination and Previous/Next controls. The view now passes all matching published events directly to the existing card loop. Search, category/date filters, ordering and presentation are unchanged. Only the catalog view/template and the required documentation were edited.
@@ -106,5 +141,5 @@ A fresh preview recovered the phone-viewport check after the first browser tab s
 - Full physical-device, keyboard and cross-browser checks remain to be recorded.
 - Local rate limiting uses Django's in-process cache. A public multi-worker deployment would need a shared cache.
 - The demonstration uses a development server. Public hosting and production settings are not part of this handoff.
-- Real messaging, check-in/scanning, lost name-only guest-link recovery, historic deleted-RSVP reporting and attendance measurement remain outside scope.
+- WhatsApp/SMS messaging, check-in/scanning, lost name-only guest-link recovery, historic deleted-RSVP reporting and attendance measurement remain outside scope. Real Brevo inbox delivery still needs verification with the user's private credentials.
 - The final coursework report, signed mark distribution and exact revised submission/demo dates remain separate group tasks.

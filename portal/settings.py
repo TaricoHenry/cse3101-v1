@@ -378,15 +378,14 @@ CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"
 ############################################ Notification Settings ###############################################################
 ##################################################################################################################################
 
-# Pulls the address of our optional notification service
-# from the environment variables.
-# If no address was provided, the notification feature remains disabled.
-NOTIFICATION_URL = os.getenv("NOTIFICATION_URL", "")
+# Read the private Brevo API key; missing credentials leave confirmation email disabled.
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
 
-# Pulls the optional API key used to authenticate with the
-# notification service instead of storing it directly in our code.
-# Uses an empty string if no API key was provided.
-NOTIFICATION_API_KEY = os.getenv("NOTIFICATION_API_KEY", "")
+# Use an address configured and verified as a sender in the Brevo account.
+BREVO_SENDER_EMAIL = os.getenv("BREVO_SENDER_EMAIL", "").strip()
+
+# Show a recognizable sender name without requiring another setup value.
+BREVO_SENDER_NAME = os.getenv("BREVO_SENDER_NAME", "UG Events Portal").strip() or "UG Events Portal"
 
 
 ############################################# Application Logging ################################################################

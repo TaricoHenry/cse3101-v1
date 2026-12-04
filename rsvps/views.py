@@ -72,11 +72,12 @@ def rsvp_reg_page(request, event_id):
                 raise ValidationError("That form was already used. Reload the page for a fresh registration.")
             # Derive the guest management secret deterministically from session + submission_key without storing raw tokens in session
             guest_token = salted_hmac("guest-management", request.session.session_key + str(submission_key), algorithm="sha256").hexdigest()
-            rsvp = save_new_rsvp(event.pk, request.user, form.cleaned_data, submission_key, guest_token)
+            # Pass the current site address so emailed management links are absolute URLs.
+            rsvp = save_new_rsvp(event.pk, request.user, form.cleaned_data, submission_key, guest_token, site_url=request.build_absolute_uri("/"))
             # Save only the RSVP UUID and timestamp (never the raw secret) in the session map
             attempts[str(submission_key)] = {"rsvp": str(rsvp.pk), "time": now}
             request.session["rsvp_attempts"] = attempts
-            messages.success(request, "Your RSVP is confirmed. No email or WhatsApp delivery is promised.")
+            messages.success(request, "Your RSVP is confirmed.")
             return redirect(get_priv_url(rsvp, guest_token))
         except (signing.BadSignature, KeyError, ValueError):
             form.add_error(None, "This form expired. Reload the page to start a fresh registration.")

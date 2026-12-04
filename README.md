@@ -30,6 +30,34 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Startup waits for MariaDB
 
 This is a **local development setup**. Keep `SEED_DEMO=True` for the synthetic demo accounts. Turn it off when using your own accounts. Do not publish the demo accounts or the development server on the internet.
 
+## Optional Brevo confirmation emails
+
+Add these values to your private `.env` file:
+
+```dotenv
+BREVO_API_KEY=your-brevo-api-key
+BREVO_SENDER_EMAIL=your-verified-sender@example.com
+BREVO_SENDER_NAME=UG Events Portal
+```
+
+Use an **API key**, and an actual sender address configured and verified in your transactional Brevo account. Replace the example address above. The sender name is optional and defaults to `UG Events Portal`. Leave the key or sender address empty to disable email. The old `NOTIFICATION_URL` and `NOTIFICATION_API_KEY` settings are no longer used. See [Brevo's transactional-email instructions](https://developers.brevo.com/docs/send-a-transactional-email).
+
+After changing `.env`, recreate the Docker web service so it receives the new values:
+
+```sh
+docker compose up -d --force-recreate web
+```
+
+Native users can stop and restart Django instead. `.env` is ignored by Git; keep the real key out of commits, screenshots and chat. Existing local `.env` files remain on this checkout, but new checkouts must copy `.env.example` and supply their own settings.
+
+For each **new** RSVP with a collected email address, the existing after-commit hook makes one HTTPS request to Brevo. The plain-text confirmation contains the event name, start time in America/Guyana, venue, RSVP UUID and a **Manage reservation** link. Guests receive the same private link shown after registration; anyone holding it can manage that booking, so keep the email private. Account holders receive a link that requires signing in as the booking owner. The raw guest secret is passed to the email only in memory; the database still stores its hash. No phone number is sent.
+
+Management links use the address used to open the portal, including its scheme and port. No new `.env` setting is needed. A `localhost` or `127.0.0.1` link works only on the computer running the app; to use a link from another device, register through an address that device can reach and that Django allows. Existing emails are not resent, and lost older guest secrets cannot be reconstructed from the database.
+
+When the event has QR confirmation enabled, the same email includes a PNG attachment containing only the UUID, matching the portal's QR download. The private management link is never encoded in the QR. The image is generated in memory, with no extra package, saved file or configuration. Events that do not collect email do not send email, even when an account has an email address; name-only guests must still save the on-screen private link.
+
+Provider rejection, a connection error or the five-second timeout leaves the RSVP confirmed and logs only a generic warning. There is no automatic retry, delivery-history table or inbox-delivery claim. Replaying a successful form does not send another email; seed creation, edits and startup do not send or resend confirmations. No new dependency or migration is needed. To verify real delivery after configuration, make one fresh RSVP using an inbox you control; the seeded `.example` addresses are synthetic.
+
 ## Demo accounts
 
 The initial password is the `DEMO_PASSWORD` value in `.env` (the sample is `CampusDemo!2026`). These are synthetic addresses using the reserved `.example` domain.
@@ -138,12 +166,12 @@ Comments can be rewritten without changing the program instructions below them. 
 
 - Guests never become accounts automatically. Name-only public RSVPs are valid; matching names are not duplicate identities.
 - Enabled contact fields are required; disabled fields are not collected. Older RSVP field snapshots stay valid after event settings change.
-- The RSVP UUID goes into the QR. A separate hashed capability protects guest management. Keep private links out of exports, logs and notifications.
+- The RSVP UUID goes into the QR. A separate hashed capability protects guest management. A guest's link may be included only in their own confirmation email and private page; keep it out of QR images, exports, application logs and source packages.
 - An RSVP is permanently deleted only after confirmation. Event cancellation preserves its remaining RSVPs and blocks new registrations.
 - Every capacity-changing workflow locks the same event row inside a MariaDB transaction.
 - Only the first publication needs administrator approval. Published owner edits take effect immediately.
 - CSV/report totals describe currently stored registrations, not physical attendance or historic RSVP cancellations.
-- Live email, WhatsApp and SMS delivery remain outside scope. The optional HTTP hook is disabled unless configured. The prechecked WhatsApp preference never becomes verified sending consent.
+- Brevo confirmation email is optional and disabled without its key and sender address. WhatsApp and SMS delivery remain disabled. The prechecked WhatsApp preference never becomes verified sending consent.
 
 ## Checks and future work
 
