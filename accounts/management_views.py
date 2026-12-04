@@ -44,13 +44,14 @@ from portal.helpers import administrator_required
 
 
 
-############################## USER ACCOUNT EDITING FORM ################
+################################################# User Account Editing Form ###############################################
+##########################################################################################################################
 
 # Creates a form that allows administrators to update basic account details without changing passwords or higher-level user privileges.
 class UserEditForm(forms.ModelForm):
 
     # Holds the settings for our user editing form.
-    class Meta:
+    class Meta: 
 
         # Connects the form to our User model.
         model = User
@@ -75,7 +76,7 @@ class UserEditForm(forms.ModelForm):
 
 
 ################################ VIEWING AND SEARCHING USER ACCOUNTS ########################
-###########################################################################################
+#############################################################################################
 
 # Makes sure only administrators can access this page.
 @administrator_required
@@ -99,7 +100,7 @@ def users(request):
     return render(request, "accounts/users.html", {"users": rows})
 
 
-########################################## CREATING USER ACCOUNTS###################################################
+########################################## CREATING USER ACCOUNTS ###################################################
 ####################################################################################################################
 
 
@@ -168,7 +169,7 @@ def user_edit(request, pk):
     return render(request, "form.html", {"title": "Update account", "form": form, "button": "Save account"})
 
 
-########################################## DELETING USER ACCOUNTS###########################################
+########################################## DELETING USER ACCOUNTS ###########################################
 ############################################################################################################
 
 # Makes sure only administrators can access this page.
@@ -214,7 +215,7 @@ def user_delete(request, pk):
     return render(request, "confirm.html", {"title": "Delete this unused account?", "description": user.email, "button": "Delete account", "back_url": reverse("manage_users")})
 
 
-######################################### VIEWING EVENT CATEGORIES#######################################
+######################################### VIEWING EVENT CATEGORIES #######################################
 #########################################################################################################
 
 # Makes sure only administrators can access this page.
@@ -227,7 +228,8 @@ def categories(request):
     return render(request, "events/categories.html", {"categories": EventCategory.objects.all()})
 
 
-# CREATING AND UPDATING EVENT CATEGORIES
+################################ Creating and Updating Event Categories ################################
+########################################################################################################
 
 # Makes sure only administrators can access this page.
 @administrator_required

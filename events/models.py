@@ -1,167 +1,339 @@
-"""Event/category records with simple validation and protected relationships."""
-# Read the shared Django settings, including the selected user model.
+                                           #####################
+                                           ### Tahrea_Garnett ##
+                                           #####################
+
+
+########################################### Import Statements #########################################################
+#######################################################################################################################
+
+# Pulls in our Django project settings, which give us access to
+# the custom User model when connecting events to their organizers.
 from django.conf import settings
-# Raise readable validation or permission errors through Django.
+
+# Allows us to raise errors when the information entered
+# by the organizer does not meet our requirements.
 from django.core.exceptions import ValidationError
-# Use Django model classes to describe tables and relationships in Python.
+
+# Pulls in Django's model tools, which allow us to define
+# our database tables, their fields and relationships.
 from django.db import models
-# Use timezone-aware dates and times throughout the project.
+
+# Gives us access to the current date and time, which we use
+# when checking if an event is still accepting registrations.
 from django.utils import timezone
-# Create a readable URL slug from an event title.
+
+# Allows us to turn event titles into readable URLs.
+# For example, "UG Sports Day" becomes "ug-sports-day".
 from django.utils.text import slugify
 
+#######################################################################################################################
+#######################################################################################################################
 
-# Store the categories used to group events.
+########################################### Event Categories #########################################################
+#######################################################################################################################
+# Sets up our EventCategory model, which allows us to group
+# events under categories such as sports, workshops and seminars.
 class EventCategory(models.Model):
-    # Referenced categories cannot be deleted while an event still uses them.
+
+    # Stores the category's name and allows up to 80 characters.
+    # unique=True prevents two categories from having the same name.
     name = models.CharField(max_length=80, unique=True)
-    # Store the longer description shown on the relevant page.
+
+    # Stores a brief description of the category, allowing up to
+    # 1000 characters during validation. This can be left empty.
     description = models.TextField(blank=True, max_length=1000)
-    # Keep an on/off flag so a referenced record can be disabled instead of deleted.
+
+    # Keeps track of whether a category is active or disabled,
+    # allowing us to disable it without having to delete it.
+    # Categories are active by default.
     is_active = models.BooleanField(default=True)
-    # Set the creation time automatically when the row is first saved.
+
+    # Automatically stores the date and time when the category is created.
     created_at = models.DateTimeField(auto_now_add=True)
-    # Refresh this timestamp whenever the row is saved.
+
+    # Keeps track of when the category's information was last saved.
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Group the options Django reads for this model or form.
+    # Holds additional settings for our EventCategory model.
     class Meta:
-        # Choose the default order in which Django returns these records.
+
+        # Arranges the categories alphabetically by their names.
         ordering = ["name"]
-        # Give Django a readable plural name for this model.
+
+        # Tells Django what to call multiple event categories.
         verbose_name_plural = "Event categories"
 
-    # Give Django a short readable label for this object.
+    # Allows us to control how the category is displayed as text.
     def __str__(self):
-        # Use the category name as its readable Django label.
+
+        # Displays the category's actual name instead of
+        # something like "EventCategory object (1)".
         return self.name
 
 
-# Store an event's details, publication state and RSVP settings.
+########################################### Event Model #########################################################
+#######################################################################################################################
+
+# Sets up our Event model, which stores event details, approval
+# statuses, registration requirements and other event settings.
 class Event(models.Model):
-    # Define the stored workflow values and their readable labels.
+
+    # Lists the different statuses an event can have.
+    # The first value is stored in the database, while the
+    # second is displayed to the user.
     class Status(models.TextChoices):
-        # Pair the stored DRAFT value with its readable label for Django forms and pages.
+
+        # The organizer is still working on the event and
+        # has not submitted it for approval as yet.
         DRAFT = "DRAFT", "Draft"
-        # Pair the stored PENDING value with its readable label for Django forms and pages.
+
+        # The event is waiting to be reviewed by an administrator.
         PENDING = "PENDING", "Pending review"
-        # Pair the stored PUBLISHED value with its readable label for Django forms and pages.
+
+        # The event has been approved and made available
+        # for the public to view on our Events Portal.
         PUBLISHED = "PUBLISHED", "Published"
-        # Pair the stored REJECTED value with its readable label for Django forms and pages.
+
+        # The administrator has turned down the event submission.
         REJECTED = "REJECTED", "Rejected"
-        # Pair the stored CANCELLED value with its readable label for Django forms and pages.
+
+        # The event has been called off and will no longer
+        # accept new registrations.
         CANCELLED = "CANCELLED", "Cancelled"
 
-    # Define guest-allowed and login-required event registration modes.
+    # Lists the different ways people can register for an event.
     class Access(models.TextChoices):
-        # Pair the stored PUBLIC value with its readable label for Django forms and pages.
+
+        # Allows people to register without having to log in
+        # or create an account on our Events Portal.
         PUBLIC = "PUBLIC_GUEST_ALLOWED", "Guests welcome"
-        # Pair the stored LOGIN value with its readable label for Django forms and pages.
+
+        # Requires people to log into an account before registering.
         LOGIN = "LOGIN_REQUIRED", "Login required"
 
-    # These foreign keys use PROTECT to prevent accidental loss of records.
+    # Connects the event to the organizer who owns it.
+    # PROTECT prevents the organizer's account from being deleted
+    # through Django while they still have events linked to it.
+    # related_name allows us to pull all events belonging to an organizer.
     organizer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="organized_events")
-    # Link the event to its category; PROTECT prevents deleting a category in use.
+
+    # Connects the event to a category, such as sports or seminars.
+    # PROTECT prevents a category from being deleted while an event
+    # is still using it.
+    # related_name allows us to pull all events under that category.
     category = models.ForeignKey(EventCategory, on_delete=models.PROTECT, related_name="events")
-    # Store the event title displayed in listings and detail pages.
+
+    # Stores the event's title, allowing up to 180 characters.
     title = models.CharField(max_length=180)
-    # Store the readable title portion of an event address.
+
+    # Stores a URL-friendly version of the event's title,
+    # such as "ug-career-fair".
+    # Allows up to 200 characters and can initially be left empty.
     slug = models.SlugField(max_length=200, blank=True)
-    # Store the longer description shown on the relevant page.
+
+    # Stores information explaining what the event is about,
+    # allowing up to 10000 characters during validation.
     description = models.TextField(max_length=10000)
-    # Store the event location displayed to visitors.
+
+    # Stores where the event will take place, such as the
+    # UG Turkeyen Campus. Allows up to 200 characters.
     venue = models.CharField(max_length=200)
-    # Store the event start date and time.
+
+    # Stores the date and time when the event begins.
+    # db_index=True helps us find events by their starting times faster.
     starts_at = models.DateTimeField(db_index=True)
-    # Store the event end date and time.
+
+    # Stores the date and time when the event ends.
     ends_at = models.DateTimeField()
-    # Store the earliest time at which the event accepts a new RSVP.
+
+    # Stores the date and time when people can start registering.
     registration_opens_at = models.DateTimeField()
-    # Store the time after which the event stops accepting new RSVPs.
+
+    # Stores the date and time when people can no longer register.
     registration_closes_at = models.DateTimeField()
-    # Store the maximum number of reservations available for the event.
+
+    # Stores the maximum number of people allowed to register.
+    # Uses whole numbers starting from zero, but our additional
+    # checks below make sure the capacity is at least one.
     capacity = models.PositiveIntegerField()
-    # Store the current workflow state using the defined status choices.
+
+    # Keeps track of the event's current status, such as draft,
+    # pending, published, rejected or cancelled.
+    # Newly created events are set to draft by default.
+    # db_index=True helps us find events based on their status faster.
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, db_index=True)
-    # Choose whether a guest may RSVP or must sign in first.
+
+    # Allows the organizer to decide whether guests can register
+    # or if users must log in first.
+    # Guests are allowed to register by default.
     registration_access = models.CharField(max_length=25, choices=Access.choices, default=Access.PUBLIC)
-    # Choose whether new RSVPs show and require an email field.
+
+    # Allows the organizer to decide whether people must provide
+    # their email address when registering for an event.
+    # This option is turned on by default.
     collect_email = models.BooleanField(default=True)
-    # Choose whether new RSVPs show and require a WhatsApp number.
+
+    # Allows the organizer to decide whether people must provide
+    # their WhatsApp number when registering for an event.
+    # This option is turned on by default.
     collect_whatsapp_number = models.BooleanField(default=True)
-    # Choose whether attendees can view and download a QR confirmation.
+
+    # Allows the organizer to decide whether attendees can
+    # view and download a QR confirmation after registering.
+    # This option is turned off by default.
     qr_confirmation_enabled = models.BooleanField(default=False)
-    # Keep the administrator who made the initial publication decision.
+
+    # Keeps track of which administrator initially approved
+    # or rejected the event.
+    # SET_NULL allows us to keep the event if the administrator's
+    # account is deleted, while removing their connection to it.
+    # The field can remain empty until the event is reviewed.
+    # related_name allows us to pull all events reviewed by that user.
     initial_reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviewed_events")
-    # Keep the time of the initial publication review.
+
+    # Keeps track of when the administrator initially reviewed the event.
+    # Can remain empty if the event has not been reviewed as yet.
     initial_reviewed_at = models.DateTimeField(null=True, blank=True)
-    # Store the administrator's explanation of the review decision.
+
+    # Stores any comments made by the administrator explaining
+    # their decision to approve or reject the event.
+    # Allows up to 1500 characters during validation and can be left empty.
     review_notes = models.TextField(blank=True, max_length=1500)
-    # Set the creation time automatically when the row is first saved.
+
+    # Automatically stores the date and time when the event is created.
     created_at = models.DateTimeField(auto_now_add=True)
-    # Refresh this timestamp whenever the row is saved.
+
+    # Keeps track of when the event's information was last saved.
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Group the options Django reads for this model or form.
+    # Holds additional settings and rules for our Event model.
     class Meta:
-        # Choose the default order in which Django returns these records.
+
+        # Arranges events based on when they are scheduled to begin,
+        # from the earliest to the latest.
         ordering = ["starts_at"]
-        # Add database rules that must still hold if a view makes a mistake.
+
+        # Adds a rule to the database that makes sure an event's
+        # capacity is greater than zero.
+        # The "gt" stands for greater than.
+        # event_capacity_positive is the name given to this rule.
         constraints = [models.CheckConstraint(condition=models.Q(capacity__gt=0), name="event_capacity_positive")]
 
-    # Validate these related fields together and report errors through Django.
+
+############################################ Event Validation #########################################################
+#######################################################################################################################
+
+    # Checks the information entered by the organizer to make sure
+    # the event dates, registration dates and capacity make sense.
     def clean(self):
-        # ModelForm calls this; the write service also calls full_clean under a lock.
+
+        # Sets up an empty dictionary to hold any errors we come across
+        # while checking the event's information.
         errors = {}
-        # Check the event date ordering or whether its start time has already passed.
+
+        # Checks if the starting and ending times were provided
+        # and if the event ends before or at the same time it starts.
         if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
-            # Attach this validation explanation to the specific field that needs correction.
+
+            # Adds an error telling the organizer that the event
+            # must end after it begins.
             errors["ends_at"] = "The event must end after it starts."
-        # Check the event's registration policy or registration date ordering.
+
+        # Checks if both registration dates were provided.
         if self.registration_opens_at and self.registration_closes_at:
-            # Check the event's registration policy or registration date ordering.
+
+            # Checks if registration closes before or at
+            # the same time it opens.
             if self.registration_closes_at <= self.registration_opens_at:
-                # Attach this validation explanation to the specific field that needs correction.
+
+                # Adds an error telling the organizer that
+                # registration must close after it opens.
                 errors["registration_closes_at"] = "Registration must close after it opens."
-        # Check the event date ordering or whether its start time has already passed.
+
+        # Checks if registration is set to close after the event starts.
         if self.registration_closes_at and self.starts_at and self.registration_closes_at > self.starts_at:
-            # Attach this validation explanation to the specific field that needs correction.
+
+            # Adds an error telling the organizer that registration
+            # must close by the time the event begins.
             errors["registration_closes_at"] = "Registration must close by the event start time."
-        # Reject or handle a capacity value that would break the current seat limit.
+
+        # Checks if the event's capacity is zero or has no value.
         if not self.capacity:
-            # Attach this validation explanation to the specific field that needs correction.
+
+            # Adds an error telling the organizer that the event
+            # must have room for at least one person.
             errors["capacity"] = "Capacity must be at least one."
-        # Raise the collected model errors instead of saving invalid date or capacity values.
+
+        # Checks if we found any errors while validating the event.
         if errors:
-            # Stop the invalid operation and report this specific explanation to its caller.
+
+            # Passes all the errors to Django, allowing the organizer
+            # to see what information needs to be corrected.
             raise ValidationError(errors)
 
-    # Allow this calculated value to be read like an ordinary object attribute.
+
+########################################### Remaining Seats ###########################################################
+#######################################################################################################################
+
+    # Allows us to access the number of available seats by using
+    # event.remaining_seats without having to use parentheses.
     @property
-    # Define remaining_seats for the related workflow below.
+
+    # Calculates how many more people can register for the event.
     def remaining_seats(self):
-        # Subtract stored reservations from capacity and never display a negative seat count.
+
+        # Counts how many RSVPs the event currently has and
+        # subtracts that number from the event's capacity.
+        # For example, if the capacity is 100 and 75 people have
+        # registered, there are 25 seats remaining.
+        # max(0, ...) prevents us from returning a negative number.
         return max(0, self.capacity - self.rsvps.count())
 
-    # Allow this calculated value to be read like an ordinary object attribute.
+
+########################################### Registration Status #######################################################
+#######################################################################################################################
+
+    # Allows us to check if registration is open by using
+    # event.registration_is_open without needing parentheses.
     @property
-    # Define registration_is_open for the related workflow below.
+
+    # Checks whether the event is currently within its registration period.
     def registration_is_open(self):
-        # Read the current timezone-aware time for the date/window checks below.
+
+        # Pulls the current date and time so we can compare it
+        # with the event's starting time and registration period.
         now = timezone.now()
-        # Return this prepared value to the code that called the function.
+
+        # Returns True if the event has been published, registration
+        # has already opened, registration has not closed and
+        # the event has not started as yet.
+        # Returns False if any of these conditions are not met.
         return self.status == self.Status.PUBLISHED and self.registration_opens_at <= now < self.registration_closes_at and now < self.starts_at
 
-    # Prepare the normalized fields before letting Django save this model.
+
+########################################### Saving Event Details ######################################################
+#######################################################################################################################
+
+    # Runs when we save an event through Django, allowing us
+    # to generate its slug before saving it to the database.
     def save(self, *args, **kwargs):
-        # URLs also contain the numeric ID, so the readable slug need not be unique.
+
+        # Checks if the event already has a slug.
+        # If it does, we keep the existing one.
         if not self.slug:
-            # Turn the title into a URL-friendly slug, falling back to event if no letters remain.
+
+            # Converts the event's title into a URL-friendly format.
+            # For example, "UG Sports Day" becomes "ug-sports-day".
+            # If a usable slug cannot be generated, we use "event" instead.
             self.slug = slugify(self.title) or "event"
-        # Let Django perform the normal database save after our normalization.
+
+        # Uses Django's existing save function to save
+        # the event's information to the database.
         super().save(*args, **kwargs)
 
-    # Give Django a short readable label for this object.
+    # Allows us to control how the event is displayed as text.
     def __str__(self):
-        # Return this prepared value to the code that called the function.
+
+        # Displays the event's actual title instead of
+        # something like "Event object (1)".
         return self.title
