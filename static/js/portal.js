@@ -1,65 +1,70 @@
-// Wait until the browser has built the HTML before looking up its elements.
+// Zakariya Bacchus
+// Summary: Small browser helper script for the live RSVP preview, private link copy button, and confirmation print button.
+// Note: Runs only plain DOM listeners after page load; Django still enforces all real validation and permissions on the server.
+
+// Wait until the browser finishes loading the HTML before looking up any elements by ID
 document.addEventListener("DOMContentLoaded", function () {
-    // Find the organizer's event form using the ID written in its template.
+    // Grab the organizer's create/edit event form if we're on that page
     const eventForm = document.getElementById("event-form");
-    // Only run the preview code on pages that actually contain this form.
+    // Only wire up the live preview on pages that actually have #event-form
     if (eventForm) {
-        // Find the checkbox that controls email collection for the event.
+        // Grab the checkboxes and access dropdown that control what the RSVP form collects
         const emailToggle = document.getElementById("id_collect_email");
-        // Find the checkbox that controls WhatsApp number collection.
         const phoneToggle = document.getElementById("id_collect_whatsapp_number");
-        // Find the checkbox that enables downloadable QR confirmations.
         const qrToggle = document.getElementById("id_qr_confirmation_enabled");
-        // Find the dropdown that chooses guest or login-required registration.
         const accessSelect = document.getElementById("id_registration_access");
-        // Keep the preview in step with the organizer's current form choices.
-        function updatePreview() {
-            // Hide the example email field when its collection checkbox is off.
+        // Sync the right-hand preview panel with whatever toggles the organizer currently picked
+        function syncRsvpPrev() {
+            // Hide the mock email field when email collection is turned off
             document.getElementById("preview-email").hidden = !emailToggle.checked;
-            // Hide the example WhatsApp field when its collection checkbox is off.
+            // Hide the mock WhatsApp field and preference note when phone collection is off
             document.getElementById("preview-phone").hidden = !phoneToggle.checked;
-            // Hide the QR note when downloadable QR confirmations are disabled.
+            // Hide the QR confirmation banner when QR tickets are disabled
             document.getElementById("preview-qr").hidden = !qrToggle.checked;
-            // Explain whether this event's registration will require sign-in.
+            // Switch the preview message depending on whether login is required or guests are allowed
             document.getElementById("preview-access").textContent = accessSelect.value === "LOGIN_REQUIRED" ? "Sign-in is required before registering." : "Guests can register without an account.";
         }
-        // Refresh the preview whenever a control in the event form changes.
-        eventForm.addEventListener("change", updatePreview);
-        // Also show the right preview as soon as the page first loads.
-        updatePreview();
+        // Re-run the preview whenever any toggle or dropdown inside the form changes
+        eventForm.addEventListener("change", syncRsvpPrev);
+        // Run it once right away on load so the preview matches saved/default values
+        syncRsvpPrev();
     }
 
-    // Find the copy button on a guest's private confirmation page.
+    // Grab the copy button on the guest RSVP confirmation page
     const copyButton = document.getElementById("copy-link");
-    // Skip the copy code on pages that do not contain a private link.
+    // Skip this section on pages without a private management link to copy
     if (copyButton) {
-        // Wait for a click; async allows us to wait for the browser's clipboard.
-        copyButton.addEventListener("click", async function () {
-            // Read the input containing this guest's authorized private URL.
+        // Named async click handler so we can await the browser's clipboard API
+        async function copyPrivLink() {
+            // Read-only input holding the full private URL (UUID + secret token)
             const input = document.getElementById("management-link");
-            // Find the short message area beside the copy button.
+            // Small status span beside the button for showing feedback
             const result = document.getElementById("copy-result");
-            // Attempt copying without sending the link to another website.
+            // Try writing directly to the clipboard without sending the link anywhere external
             try {
-                // Ask the browser to copy the link to the visitor's clipboard.
+                // Copy the URL to the user's clipboard
                 await navigator.clipboard.writeText(input.value);
-                // Tell the visitor that copying worked and that the link is private.
+                // Confirm it worked and remind the guest to keep the link private
                 result.textContent = " Link copied. Keep it private.";
-            // Some browsers or permissions may prevent automatic clipboard access.
+                // Fallback in case the browser blocks clipboard access (e.g. strict permissions or non-HTTPS)
             } catch (error) {
-                // Select the link so the visitor can copy it manually instead.
+                // Highlight the text inside the input so they can press Ctrl+C manually
                 input.select();
-                // Explain the manual option rather than pretending copying worked.
+                // Tell the user to copy it manually instead of pretending it succeeded
                 result.textContent = " Select and copy the link above.";
             }
-        });
+        }
+        copyButton.addEventListener("click", copyPrivLink);
     }
 
-    // Find the print button on the RSVP confirmation page.
+    // Grab the print button on the RSVP confirmation page
     const printButton = document.getElementById("print-confirmation");
-    // Skip this code on pages without a confirmation to print.
+    // Skip this on pages without a confirmation card to print
     if (printButton) {
-        // Open the browser's normal print dialog when this button is clicked.
-        printButton.addEventListener("click", function () { window.print(); });
+        // Open the browser's normal print dialog when clicked (CSS hides buttons via .no-print)
+        function openPrintView() {
+            window.print();
+        }
+        printButton.addEventListener("click", openPrintView);
     }
 });
