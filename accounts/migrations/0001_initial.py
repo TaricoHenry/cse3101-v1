@@ -95,7 +95,7 @@ class Migration(migrations.Migration):
                         help_text="Designates that this user has all permissions without explicitly assigning them.",
 
                         # Give this migrated field its readable label in Django forms and admin.
-                        verbose_name="admin status",
+                        verbose_name="superuser status",
                     ),
                 ),
                 (
@@ -129,7 +129,7 @@ class Migration(migrations.Migration):
                         default=False,
 
                         # Explains what the staff status is used for.
-                        help_text="User Privilege.",
+                        help_text="Designates whether the user can log into this admin site.",
 
                         # Gives the field a readable name in Django admin.
                         verbose_name="staff status",
@@ -146,7 +146,7 @@ class Migration(migrations.Migration):
                         default=True,
 
                         # Explains how we can disable an account.
-                        help_text="Would you like to deactivate this account? No.",
+                        help_text="Designates whether this user should be treated as active. Unselect this instead of deleting accounts.",
 
                         # Give this migrated field its readable label in Django forms and admin.
                         verbose_name="active",
@@ -183,7 +183,7 @@ class Migration(migrations.Migration):
                         blank=True,
 
                         # Gives a brief explanation to users about which groups they belong to and their permissions.
-                        help_text="Access level. Users will only be able to access resources granted to their Authorization level.",
+                        help_text="The groups this user belongs to. A user will get all permissions granted to each of their groups.",
 
                         # Allows us to pull all the users who belong to a particular group using group.user_set.
                         related_name="user_set",

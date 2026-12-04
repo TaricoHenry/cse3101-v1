@@ -56,7 +56,7 @@ urlpatterns = [
     # Takes users to the registration page for a particular event.
     # <int:event_id> captures the event's numerical ID from the URL
     # and passes it to our register function.
-    path("events/<int:event_id>/rsvp/", rsvp_views.register, name="register_rsvp"),
+    path("events/<int:event_id>/rsvp/", rsvp_views.rsvp_reg_page, name="register_rsvp"),
 
     # Displays the details of a particular event.
     # <int:pk> captures the event's unique numerical ID.
@@ -107,27 +107,27 @@ urlpatterns = [
 
     # Displays the events that the logged-in user
     # has registered for on our Events Portal.
-    path("rsvps/", rsvp_views.my_rsvps, name="my_rsvps"),
+    path("rsvps/", rsvp_views.user_rsvp_list, name="my_rsvps"),
 
     # Allows registered users to view the details of
     # a particular reservation belonging to their account.
     # <uuid:pk> captures the reservation's unique UUID.
-    path("rsvps/<uuid:pk>/", rsvp_views.manage, name="rsvp_detail"),
+    path("rsvps/<uuid:pk>/", rsvp_views.rsvp_mgmt_page, name="rsvp_detail"),
 
     # Allows registered users to edit their reservation details.
     # Passes "edit" to our manage function so it knows
     # which action the user wants to carry out.
-    path("rsvps/<uuid:pk>/edit/", rsvp_views.manage, {"action": "edit"}, name="rsvp_edit"),
+    path("rsvps/<uuid:pk>/edit/", rsvp_views.rsvp_mgmt_page, {"action": "edit"}, name="rsvp_edit"),
 
     # Allows registered users to cancel their reservation.
     # Passes "delete" to our manage function so it knows
     # that the user wants to remove their RSVP.
-    path("rsvps/<uuid:pk>/delete/", rsvp_views.manage, {"action": "delete"}, name="rsvp_delete"),
+    path("rsvps/<uuid:pk>/delete/", rsvp_views.rsvp_mgmt_page, {"action": "delete"}, name="rsvp_delete"),
 
     # Allows registered users to access their QR confirmation
     # if the organizer has enabled this option for the event.
     # Passes "qr" to our manage function.
-    path("rsvps/<uuid:pk>/qr/", rsvp_views.manage, {"action": "qr"}, name="rsvp_qr"),
+    path("rsvps/<uuid:pk>/qr/", rsvp_views.rsvp_mgmt_page, {"action": "qr"}, name="rsvp_qr"),
 
 
 ############################################# Guest user RSVPs #############################################################
@@ -139,23 +139,23 @@ urlpatterns = [
     # <str:token> captures the private token used to verify guest access.
     # The private token is separate from the UUID used in the QR code,
     # so having the QR code alone does not grant access to manage the RSVP.
-    path("rsvps/guest/<uuid:pk>/<str:token>/", rsvp_views.manage, name="guest_detail"),
+    path("rsvps/guest/<uuid:pk>/<str:token>/", rsvp_views.rsvp_mgmt_page, name="guest_detail"),
 
     # Allows guests to edit their reservation using their
     # private management link.
     # Passes the RSVP ID, private token and edit action
     # to our manage function.
-    path("rsvps/guest/<uuid:pk>/<str:token>/edit/", rsvp_views.manage, {"action": "edit"}, name="guest_edit"),
+    path("rsvps/guest/<uuid:pk>/<str:token>/edit/", rsvp_views.rsvp_mgmt_page, {"action": "edit"}, name="guest_edit"),
 
     # Allows guests to cancel their reservation using
     # their private management link.
     # Passes "delete" to our manage function.
-    path("rsvps/guest/<uuid:pk>/<str:token>/delete/", rsvp_views.manage, {"action": "delete"}, name="guest_delete"),
+    path("rsvps/guest/<uuid:pk>/<str:token>/delete/", rsvp_views.rsvp_mgmt_page, {"action": "delete"}, name="guest_delete"),
 
     # Allows guests to access their QR confirmation using
     # their private management link, provided the organizer
     # has enabled QR confirmations for the event.
-    path("rsvps/guest/<uuid:pk>/<str:token>/qr/", rsvp_views.manage, {"action": "qr"}, name="guest_qr"),
+    path("rsvps/guest/<uuid:pk>/<str:token>/qr/", rsvp_views.rsvp_mgmt_page, {"action": "qr"}, name="guest_qr"),
 
 
     ############################################# Organizer Pages ###############################################################
