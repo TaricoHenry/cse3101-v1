@@ -17,8 +17,8 @@ from django.contrib.auth.forms import UserCreationForm
 # Pulls in our User and OrganizerRequest models, which allow us to work with user accounts and requests for organizer access.
 from accounts.models import OrganizerRequest, User
 
-# Pulls in our normalize_phone function, which checks and formats phone numbers into a consistent international format.
-from rsvps.validation import normalize_phone
+# Pulls in our clean_phone_num function, which checks and formats phone numbers into a consistent international format.
+from rsvps.validation import clean_phone_num
 
 ##########################################################################################################################
 ##########################################################################################################################
@@ -72,8 +72,8 @@ class SignUpForm(UserCreationForm):
     # Checks and formats the phone number entered by the user.
     def clean_phone(self):
 
-        # Passes the phone number to our normalize_phone function,which checks and converts it into a consistent format.
-        return normalize_phone(self.cleaned_data["phone"])
+        # Passes the phone number to our clean_phone_num function,which checks and converts it into a consistent format.
+        return clean_phone_num(self.cleaned_data["phone"])
 
 
 # Creates a form that allows registered users to update their personal information on our Events Portal.
@@ -104,7 +104,7 @@ class ProfileForm(forms.ModelForm):
     def clean_phone(self):
 
         # Uses the same phone number formatting function as our sign-up form to keep phone numbers consistent.
-        return normalize_phone(self.cleaned_data["phone"])
+        return clean_phone_num(self.cleaned_data["phone"])
 
 
 # Creates a form for registered users who want access to create and manage events as organizers.
