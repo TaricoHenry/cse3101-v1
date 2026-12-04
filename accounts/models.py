@@ -1,4 +1,5 @@
 
+
                                            #####################
                                            ### Tahrea_Garnett ##
                                            #####################
@@ -8,108 +9,152 @@
 #######################################################################################################################
 
 
+# Pulls in Django's existing user model and account management tools, which allow us to customize how users are created and managed without having to build everything from scratch.
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-# Use Django model classes to describe tables and relationships in Python.
+
+# Pulls in Django's model tools, which allow us to set up database tables, their fields and relationships.
 from django.db import models
 
 
-# Provide the account-creation methods used by Django.
+
+##########################################################################################################################
+##########################################################################################################################
+
+# Sets up our own UserManager using Django's BaseUserManager which allows us to control how regular users and superusers are created on our Events Portal.
 class UserManager(BaseUserManager):
-    # All account creation paths use lowercase, trimmed email identities.
+
+    # Handles the creation of regular user accounts using their email,password and additional details such as their name and phone number.
     def create_user(self, email, password=None, **extra_fields):
-        # Reject account creation when an email address was not supplied.
+
+        # Checks if the user provided an email address.
         if not email:
-            # Stop rather than continuing with invalid account or setup values.
+
+            # Stops the account from being created and raises an error if no email address was provided.
             raise ValueError("An email address is required.")
-        # Keep the account object for the current authorized operation.
+
+        # Sets up the user's account by removing spaces from the ends of their email and converting it to lowercase. extra_fields holds their additional account details.
         user = self.model(email=email.strip().lower(), **extra_fields)
-        # Hash the supplied password using Django's password hasher.
+
+        # Uses Django's hashing system to protect the user's password instead of storing the actual password in the database.
         user.set_password(password)
-        # Save the account to the database selected by this manager.
+
+        # Saves the user's account details to the database using the database connection assigned to our UserManager.
         user.save(using=self._db)
-        # Return the saved account to Django's account-creation caller.
+
+        # Passes back the newly created user account.
         return user
 
-    # Django's createsuperuser command calls this method.
+    # Handles the creation of superuser accounts when we run Django's createsuperuser command.
     def create_superuser(self, email, password=None, **extra_fields):
-        # Set staff access by default for createsuperuser.
+
+        # Gives the superuser staff access by default, which allows an active account to access Django's admin dashboard.
         extra_fields.setdefault("is_staff", True)
-        # Set full administrator access by default for createsuperuser.
+
+        # Gives the superuser full Django privileges by default.
         extra_fields.setdefault("is_superuser", True)
-        # Reject createsuperuser options that would omit either required administrator flag.
+
+        # Checks whether either staff or superuser access is disabled.
         if not extra_fields["is_staff"] or not extra_fields["is_superuser"]:
-            # Stop rather than continuing with invalid account or setup values.
+
+            # Stops the superuser account from being created if either of the required privileges is missing.
             raise ValueError("A superuser must have staff and superuser access.")
-        # Reuse the normal hashing and save steps after validating administrator flags.
+
+        # Reuses our create_user function to set up the superuser's account, hash their password and save their details.
         return self.create_user(email, password, **extra_fields)
 
 
-# Extend Django's user with email login and the project's profile fields.
+# Sets up our custom User model using Django's AbstractUser,which already provides fields such as first name, last name, password, groups and account privileges.
 class User(AbstractUser):
-    # Email replaces Django's usual username field.
+
+    # Removes Django's usual username field since we want users to log in using their email addresses instead.
     username = None
-    # Store the account email; the unique rule prevents two accounts using it.
+
+    # Stores the user's email address and makes sure that no two accounts can use the same email address.
     email = models.EmailField(unique=True)
-    # Store the account phone number as text so its leading + is retained.
+
+    # Stores the user's phone number as text, which allows us to keep symbols such as the + in +592. Allows up to 16 characters and can be left empty.
     phone = models.CharField(max_length=16, blank=True)
-    # Refresh this timestamp whenever the row is saved.
+
+    # Keeps track of the date and time when the user's account details were last saved through Django.
     updated_at = models.DateTimeField(auto_now=True)
-    # Use our manager whenever Django creates or looks up User objects.
+
+    # Connects our UserManager to the User model, which allows us to use our own create_user and create_superuser functions.
     objects = UserManager()
-    # Tell Django that email is the login identity.
+
+    # Tells Django to use the user's email address instead of a username to identify their account when logging in.
     USERNAME_FIELD = "email"
-    # Ask createsuperuser for these extra personal fields.
+
+    # Makes sure Django also asks for the user's first and last name when running the createsuperuser command.
     REQUIRED_FIELDS = ["first_name", "last_name"]
 
-    # Allow this calculated value to be read like an ordinary object attribute.
+    # Allows us to check if a user is an organizer by simply using user.is_organizer without needing parentheses.
     @property
-    # Check whether this user has staff access or belongs to the Organizers group.
+
+    # Checks whether the user has organizer access.
     def is_organizer(self):
-        # Groups control organizer access; forms never accept a role string.
+
+        # Returns True if the user has staff access or belongs to the Organizers group. Otherwise, returns False.
         return self.is_staff or self.groups.filter(name="Organizers").exists()
 
-    # Prepare the normalized fields before letting Django save this model.
+    # Runs when a user account is saved through Django, allowing us to format the email before saving it.
     def save(self, *args, **kwargs):
-        # Trim spaces and store the login email consistently in lowercase.
+
+        # Removes spaces from the beginning and end of the user's email and converts it to lowercase.
         self.email = self.email.strip().lower()
-        # Let Django perform the normal database save after our normalization.
+
+        # Passes the account details to Django's existing save function, which saves them to the database.
         super().save(*args, **kwargs)
 
-    # Give Django a short readable label for this object.
+    # Determines how the user's account is displayed as text in places such as Django's admin dashboard.
     def __str__(self):
-        # Use the account email as its readable Django label.
+
+        # Displays the user's email address instead of a generic name such as "User object (1)".
         return self.email
 
 
-# Store an account's request and the administrator's review decision.
+# Sets up our OrganizerRequest model, which stores requests from registered users who want to create and manage events.It also keeps track of the administrator's decision.
 class OrganizerRequest(models.Model):
-    # A rejected user may make a fresh request; services block duplicate pending requests.
+
+    # Lists the different statuses an organizer request can have.The first value is stored in the database, while the second is the readable name displayed to users.
     class Status(models.TextChoices):
-        # Pair the stored PENDING value with its readable label for Django forms and pages.
+
+        # Indicates that the request is still waiting to be reviewed.
         PENDING = "PENDING", "Pending"
-        # Pair the stored APPROVED value with its readable label for Django forms and pages.
+
+        # Indicates that the administrator has accepted the request.
         APPROVED = "APPROVED", "Approved"
-        # Pair the stored REJECTED value with its readable label for Django forms and pages.
+
+        # Indicates that the administrator has turned down the request.
         REJECTED = "REJECTED", "Rejected"
 
-    # Link this organizer request to the account that submitted it.
+    # Links the organizer request to the user who submitted it. "PROTECT" prevents the user's account from being deleted throughDjango while their organizer request still exists. related_name allows us to pull all requests submitted by that user.
     requester = models.ForeignKey(User, on_delete=models.PROTECT, related_name="organizer_requests")
-    # Store the explanation for requesting organizer access.
+
+    # Stores the user's reason for wanting to become an organizer,allowing up to 1500 characters during form validation.
     reason = models.TextField(max_length=1500)
-    # Store the current workflow state using the defined status choices.
+
+    # Keeps track of whether the request is pending, approved or rejected.Newly submitted requests are set to pending by default. Allows the status to contain up to 10 characters.
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
-    # Remember which administrator reviewed the organizer request.
+
+    # Links the organizer request to the administrator who reviewed it.
+    # SET_NULL allows us to keep the request even if the administrator's account is deleted.null=True and blank=True allow this field to remain empty if the request has not been reviewed as yet. related_name allows us to pull all requests reviewed by that user.
     reviewer = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviewed_requests")
-    # Store the administrator's explanation of the review decision.
+
+    # Stores any comments made by the administrator explaining their decision to approve or reject the request.
+    # Allows up to 1500 characters during form validation and can be left empty.
     review_notes = models.TextField(blank=True, max_length=1500)
-    # Record when the administrator reviewed this organizer request.
+
+    # Keeps track of the date and time when the administrator reviewed the request. Can remain empty if it is still pending.
     reviewed_at = models.DateTimeField(null=True, blank=True)
-    # Set the creation time automatically when the row is first saved.
+
+    # Automatically stores the date and time when the organizer request is first saved to the database.
     created_at = models.DateTimeField(auto_now_add=True)
-    # Refresh this timestamp whenever the row is saved.
+
+    # Automatically updates the date and time whenever the organizer request is saved through Django.
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Group the options Django reads for this model or form.
+    # Holds additional settings for our OrganizerRequest model.
     class Meta:
-        # Choose the default order in which Django returns these records.
+
+        # Arranges organizer requests from newest to oldest,allowing administrators to see the latest requests first.The minus sign (-) tells Django to use descending order.
         ordering = ["-created_at"]

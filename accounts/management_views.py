@@ -236,13 +236,10 @@ def categories(request):
 # existing ones without having to use two separate functions.
 def category_edit(request, pk=None):
 
-    # If a category ID is provided, pulls that category from
-    # the database or returns a 404 error if it cannot be found.
-    # If no ID is provided, we are creating a new category.
+    # If a category ID is provided, pulls that category from the database or returns a 404 error if it cannot be found. If no ID is provided, we are creating a new category.
     category = get_object_or_404(EventCategory, pk=pk) if pk else None
 
-    # Sets up the category form using either the existing
-    # category details or information for a new category.
+    # Sets up the category form using either the existing category details or information for a new category.
     form = CategoryForm(request.POST or None, instance=category)
 
     # Checks if the form was submitted and the information is valid.
@@ -257,51 +254,42 @@ def category_edit(request, pk=None):
         # Sends the administrator back to the category management page.
         return redirect("manage_categories")
 
-    # Displays the category form and changes the page title
-    # depending on whether we are creating or updating a category.
+    # Displays the category form and changes the page title depending on whether we are creating or updating a category.
     return render(request, "form.html", {"title": "Update category" if category else "Create category", "form": form, "button": "Save category"})
 
 
-# DELETING EVENT CATEGORIES
+##################################################### DELETING EVENT CATEGORIES ########################################
+#####################################################################################################################
 
 # Makes sure only administrators can access this page.
 @administrator_required
 
-# Allows administrators to delete categories that are not
-# protected by existing event relationships.
+# Allows administrators to delete categories that are not protected by existing event relationships.
 def category_delete(request, pk):
 
-    # Pulls the category from the database using its unique ID.
-    # Returns a 404 error if the category cannot be found.
+    # Pulls the category from the database using its unique ID and Returns a 404 error if the category cannot be found.
     category = get_object_or_404(EventCategory, pk=pk)
 
-    # Makes sure the deletion is only attempted after
-    # the administrator submits the confirmation form.
+    # Makes sure the deletion is only attempted after the administrator submits the confirmation form.
     if request.method == "POST":
 
-        # Attempts to delete the category while allowing us
-        # to handle any protected deletion errors.
+        # Attempts to delete the category while allowing us to handle any protected deletion errors.
         try:
 
-            # Removes the category from the database if
-            # no protected event relationships prevent it.
+            # Removes the category from the database if no protected event relationships prevent it.
             category.delete()
 
             # Lets the administrator know the category was deleted.
             messages.success(request, "Unused category deleted.")
 
-        # Catches the error if existing events are still using
-        # the category and prevent it from being deleted.
+        # Catches the error if existing events are still using the category and prevent it from being deleted.
         except ProtectedError:
 
-            # Lets the administrator know why the category cannot
-            # be deleted and suggests disabling it or moving
-            # its events to another category.
+            # Lets the administrator know why the category cannot be deleted and suggests disabling it or moving its events to another category.
             messages.error(request, "Events use this category. Deactivate it or reassign those events first.")
 
         # Sends the administrator back to the category management page.
         return redirect("manage_categories")
 
-    # Displays the confirmation page with the category's name,
-    # allowing the administrator to confirm or go back.
+    # Displays the confirmation page with the category's name, allowing the administrator to confirm or go back.
     return render(request, "confirm.html", {"title": "Delete this unused category?", "description": category.name, "button": "Delete category", "back_url": reverse("manage_categories")})

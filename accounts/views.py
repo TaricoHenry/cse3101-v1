@@ -1,113 +1,178 @@
-"""Account pages and the administrator's organizer-access review."""
-# Use Django's saved messages to explain the result on the next page.
+
+                                           #####################
+                                           ### Tahrea_Garnett ##
+                                           #####################
+
+
+########################################### Import Statements #########################################################
+#######################################################################################################################
+
+
+# Pulls in Django's messaging tools, which allow us to let users
+# know whether an action was successful or if something went wrong.
 from django.contrib import messages
-# Start a Django-authenticated session after signup succeeds.
+
+# Allows us to automatically log users into their accounts
+# after they have successfully signed up.
 from django.contrib.auth import login
-# Require a signed-in account before protected account pages run.
+
+# Allows us to restrict certain pages to users who are logged in.
 from django.contrib.auth.decorators import login_required
-# Reuse Django user/group support instead of storing editable role strings.
+
+# Gives us access to Django's groups, which allow us to manage
+# what users are allowed to do, such as creating events as organizers.
 from django.contrib.auth.models import Group
-# Raise readable validation or permission errors through Django.
+
+# Allows us to raise an error when an action does not meet
+# the requirements of our system.
 from django.core.exceptions import ValidationError
-# Use Django transactions to keep related database checks and writes together.
+
+# Allows us to carry out several database operations together,
+# making sure they either all succeed or are all reversed if one fails.
 from django.db import transaction
-# Render templates, redirect after saves and return 404 for missing records.
+
+# Pulls in Django's shortcuts, which allow us to find information
+# in the database, send users to another page and display HTML pages.
 from django.shortcuts import get_object_or_404, redirect, render
-# Use timezone-aware dates and times throughout the project.
+
+# Allows us to get the current date and time, which we use
+# to keep track of when organizer requests are reviewed.
 from django.utils import timezone
 
-# Bring in the project's OrganizerRequestForm, ProfileForm, ReviewForm, SignUpForm definitions used by this file.
+# Pulls in our existing forms for requesting organizer access,
+# updating profiles, reviewing requests and creating accounts.
 from accounts.forms import OrganizerRequestForm, ProfileForm, ReviewForm, SignUpForm
-# Bring in the project's OrganizerRequest, User definitions used by this file.
+
+# Pulls in our models, which give us access to registered
+# user accounts and their organizer requests.
 from accounts.models import OrganizerRequest, User
-# Bring in the project's administrator_required, rate_limit definitions used by this file.
+
+# Pulls in our own functions, which allow us to restrict pages
+# to administrators and limit how often someone can make requests.
 from portal.helpers import administrator_required, rate_limit
 
+#######################################################################################################################
+#######################################################################################################################
 
-# Display signup and create an account only after a valid form submission.
+# Handles the process of creating a new account on our Events Portal.
 def signup(request):
-    # Basic rate limiting also covers repeated account-creation requests.
+
+    # Uses our rate_limit function to limit repeated sign-up requests to 30 within the time period set by the function.
+    # This helps prevent someone from flooding our system with requests.
     limited = rate_limit(request, "signup", limit=30)
-    # Return a temporary rate-limit response after too many requests in this window.
+
+    # Checks if the person has exceeded the allowed number of requests.
     if limited is not None:
-        # Stop processing and return the HTTP 429 response prepared by the rate limiter.
+
+        # Stops the sign-up process and returns a response telling the person that they have made too many requests.
         return limited
-    # Build the form using submitted POST values, or leave it unbound for a normal GET.
+
+    # Sets up our sign-up form using the information entered by the user, or displays an empty form if nothing was submitted.
     form = SignUpForm(request.POST or None)
-    # Process this POST only after Django confirms the submitted form is valid.
+
+    # Checks if the user submitted the form and if all the information entered passes the form's validation checks.
     if request.method == "POST" and form.is_valid():
-        # Create the account from the validated signup form.
+
+        # Saves the user's account details to the database and passes back the newly created account.
         user = form.save()
-        # Start a Django login session for the newly created account.
+
+        # Automatically logs the user into their new account,so they don't have to go to the login page after signing up.
         login(request, user)
-        # Save a success message for the page displayed after this action.
+
+        # Lets the user know that their account was successfully created.
         messages.success(request, "Your account is ready.")
-        # Send the browser to 'catalog' after processing the request.
+
+        # Sends the user to our Events Portal catalog,where they can browse available events.
         return redirect("catalog")
-    # Render the Django template 'form.html' with this view's page data.
+
+    # Displays the sign-up form along with the page title and the text we want to show on the submit button.
     return render(request, "form.html", {"form": form, "title": "Create your account", "button": "Create account"})
 
 
-# Require a signed-in user before Django runs this view.
+# Makes sure the user is logged in before accessing their profile.
 @login_required
-# Display and update the signed-in user's own profile.
+
+# Allows users to view and update their own account details.
 def profile(request):
-    # Build the form using submitted POST values, or leave it unbound for a normal GET.
+
+    # Pulls the logged-in user's existing information into our profile form and accepts any changes they have submitted.request.user makes sure we are working with their own account.
     form = ProfileForm(request.POST or None, instance=request.user)
-    # Process this POST only after Django confirms the submitted form is valid.
+
+    # Checks if the user submitted the form and if the updated information is valid.
     if request.method == "POST" and form.is_valid():
-        # Save the fields that have passed Django's form validation.
+
+        # Saves the user's updated profile details to the database,such as their first name, last name and phone number.
         form.save()
-        # Save a success message for the page displayed after this action.
+
+        # Lets the user know that their profile was successfully updated.
         messages.success(request, "Your profile has been updated.")
-        # Send the browser to 'profile' after processing the request.
+
+        # Sends the user back to their profile page.
         return redirect("profile")
-    # Render the Django template 'accounts/profile.html' with this view's page data.
+
+    # Displays the profile page with the user's information and any errors that need to be corrected.
     return render(request, "accounts/profile.html", {"form": form})
 
 
-# Require a signed-in user before Django runs this view.
+# Makes sure the user is logged in before requesting organizer access.
 @login_required
-# Let a registered user ask an administrator for organizer access.
+
+# Allows registered users to submit a request to become an organizer which would allow them to create and manage their own events.
 def organizer_request(request):
-    # Build the form using submitted POST values, or leave it unbound for a normal GET.
+
+    # Sets up our organizer request form, which collects the user's reason for wanting to become an organizer.
     form = OrganizerRequestForm(request.POST or None)
-    # Process this POST only after Django confirms the submitted form is valid.
+
+    # Checks if the user submitted the form and if the information entered is valid.
     if request.method == "POST" and form.is_valid():
-        # Lock the user so two simultaneous requests cannot both become pending.
+
+        # Groups the database operations together to help prevent the same user from creating two pending requests at once.
         with transaction.atomic():
-            # Lock and load this database record until the surrounding transaction ends.
+
+            # Pulls the logged-in user's account from the database using their unique ID and temporarily locks it.
+            # This makes other operations trying to lock the same account wait until this transaction is finished.
             user = User.objects.select_for_update().get(pk=request.user.pk)
-            # Check whether this account already has approved organizer access.
+
+            # Checks if the user already has organizer access.
             if user.is_organizer:
-                # Save a info message for the page displayed after this action.
+
+                # Lets the user know they are already an organizer,so there is no need to submit another request.
                 messages.info(request, "You already have organizer access.")
-                # Send the browser to 'organizer_events' after processing the request.
+
+                # Sends the user to the page where organizers can view and manage their events.
                 return redirect("organizer_events")
-            # Check for an existing matching record before creating or changing anything.
+
+            # Checks the user's existing organizer requests to see if they already have one waiting to be reviewed.
             if user.organizer_requests.filter(status=OrganizerRequest.Status.PENDING).exists():
-                # Attach this explanation to the form so the visitor can correct the submission.
+
+                # Adds an error to the form to prevent the user from submitting another request while one is pending.Note (None means the error applies to the entire form).
                 form.add_error(None, "You already have a pending request.")
-            # Use this alternative when the preceding condition did not apply.
+
+            # If the user does not have a pending request we can go ahead and create a new one.
             else:
-                # Build the request object without saving until its owner has been assigned.
+
+                # Creates the organizer request without saving it to the database as yet, since we still need to connect it to the user who submitted it.
                 application = form.save(commit=False)
-                # Assign the request to the server-verified current account.
+
+                # Connects the request to the logged-in user's account allowing us to keep track of who submitted it.
                 application.requester = user
-                # Save the organizer request and its current review state.
+
+                # Saves the organizer request to the database.Note (The request starts with a pending status by default).
                 application.save()
-                # Save a success message for the page displayed after this action.
+
+                # Lets the user know their request was successfully submitted.
                 messages.success(request, "Your organizer request has been submitted.")
-                # Send the browser to 'organizer_request' after processing the request.
+
+                # Sends the user back to the organizer request page.
                 return redirect("organizer_request")
-    # Render the Django template 'accounts/organizer_request.html' with this view's page data.
+
+    # Displays the organizer request page along with the form and the requests previously submitted by the logged-in user.
     return render(request, "accounts/organizer_request.html", {
-        # Pass the request form and only this account's organizer-request history to the template.
+        # Passes the form and the user's own request history,allowing them to keep track of their request statuses.
         "form": form, "applications": request.user.organizer_requests.all(),
     })
 
 
-# Require administrator access before running this page.
 @administrator_required
 # Let an administrator approve or reject a pending organizer request.
 def review_organizer(request, pk):
