@@ -21,8 +21,8 @@ from accounts.models import OrganizerRequest, User
 from events.models import Event, EventCategory
 # Bring in the project's RSVP definitions used by this file.
 from rsvps.models import RSVP
-# Bring in the project's token_hash definitions used by this file.
-from rsvps.services import token_hash
+# Bring in the project's hash_guest_tok definitions used by this file.
+from rsvps.services import hash_guest_tok
 
 
 # Make the demo seeding function available as a manage.py command.
@@ -167,7 +167,7 @@ class Command(BaseCommand):
                         # Store the collected international phone number, or NULL when not collected.
                         whatsapp_e164=f"+592600200{index}" if phone else None,
                         # Identify one form attempt so repeating that attempt does not reserve another seat.
-                        submission_key=uuid.uuid4(), management_token_hash=token_hash(secrets.token_urlsafe(32)),
+                        submission_key=uuid.uuid4(), management_token_hash=hash_guest_tok(secrets.token_urlsafe(32)),
                     )
         # Pending review examples help demonstrate the administrator dashboard.
         if not users["applicant"].organizer_requests.exists() and not users["applicant"].is_organizer:

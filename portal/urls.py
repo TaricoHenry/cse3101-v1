@@ -20,7 +20,7 @@ urlpatterns = [
     # Public catalog and event registration.
     path("", event_views.catalog, name="catalog"),
     # Connect this address to the register rsvp page while keeping the existing URL name.
-    path("events/<int:event_id>/rsvp/", rsvp_views.register, name="register_rsvp"),
+    path("events/<int:event_id>/rsvp/", rsvp_views.rsvp_reg_page, name="register_rsvp"),
     # Connect this address to the event detail page while keeping the existing URL name.
     path("events/<int:pk>/<slug:slug>/", event_views.event_detail, name="event_detail"),
     # Django handles password checking, sessions and POST-only logout.
@@ -36,23 +36,23 @@ urlpatterns = [
     # Connect this address to the organizer request page while keeping the existing URL name.
     path("accounts/organizer-request/", account_views.organizer_request, name="organizer_request"),
     # Private account-owned RSVP routes.
-    path("rsvps/", rsvp_views.my_rsvps, name="my_rsvps"),
+    path("rsvps/", rsvp_views.user_rsvp_list, name="my_rsvps"),
     # Connect this address to the rsvp detail page while keeping the existing URL name.
-    path("rsvps/<uuid:pk>/", rsvp_views.manage, name="rsvp_detail"),
+    path("rsvps/<uuid:pk>/", rsvp_views.rsvp_mgmt_page, name="rsvp_detail"),
     # Connect this address to the rsvp edit page while keeping the existing URL name.
-    path("rsvps/<uuid:pk>/edit/", rsvp_views.manage, {"action": "edit"}, name="rsvp_edit"),
+    path("rsvps/<uuid:pk>/edit/", rsvp_views.rsvp_mgmt_page, {"action": "edit"}, name="rsvp_edit"),
     # Connect this address to the rsvp delete page while keeping the existing URL name.
-    path("rsvps/<uuid:pk>/delete/", rsvp_views.manage, {"action": "delete"}, name="rsvp_delete"),
+    path("rsvps/<uuid:pk>/delete/", rsvp_views.rsvp_mgmt_page, {"action": "delete"}, name="rsvp_delete"),
     # Connect this address to the rsvp qr page while keeping the existing URL name.
-    path("rsvps/<uuid:pk>/qr/", rsvp_views.manage, {"action": "qr"}, name="rsvp_qr"),
+    path("rsvps/<uuid:pk>/qr/", rsvp_views.rsvp_mgmt_page, {"action": "qr"}, name="rsvp_qr"),
     # Guest routes contain a separate secret, never just the UUID from the QR.
-    path("rsvps/guest/<uuid:pk>/<str:token>/", rsvp_views.manage, name="guest_detail"),
+    path("rsvps/guest/<uuid:pk>/<str:token>/", rsvp_views.rsvp_mgmt_page, name="guest_detail"),
     # Connect this address to the guest edit page while keeping the existing URL name.
-    path("rsvps/guest/<uuid:pk>/<str:token>/edit/", rsvp_views.manage, {"action": "edit"}, name="guest_edit"),
+    path("rsvps/guest/<uuid:pk>/<str:token>/edit/", rsvp_views.rsvp_mgmt_page, {"action": "edit"}, name="guest_edit"),
     # Connect this address to the guest delete page while keeping the existing URL name.
-    path("rsvps/guest/<uuid:pk>/<str:token>/delete/", rsvp_views.manage, {"action": "delete"}, name="guest_delete"),
+    path("rsvps/guest/<uuid:pk>/<str:token>/delete/", rsvp_views.rsvp_mgmt_page, {"action": "delete"}, name="guest_delete"),
     # Connect this address to the guest qr page while keeping the existing URL name.
-    path("rsvps/guest/<uuid:pk>/<str:token>/qr/", rsvp_views.manage, {"action": "qr"}, name="guest_qr"),
+    path("rsvps/guest/<uuid:pk>/<str:token>/qr/", rsvp_views.rsvp_mgmt_page, {"action": "qr"}, name="guest_qr"),
     # Organizer screens and confirmed state changes.
     path("organizer/", event_views.organizer_events, name="organizer_events"),
     # Connect this address to the event create page while keeping the existing URL name.
