@@ -1,9 +1,10 @@
-############################
-### Tahrea_Garnett #########
-############################
+                                           #####################
+                                           ### Tahrea_Garnett ##
+                                           #####################
 
-#Imports 
 
+########################################### Import Statements #########################################################
+#######################################################################################################################
 # Pulls Django's database modelling tools to help with database schema management by .
 import django.db.models.deletion
 
@@ -11,11 +12,16 @@ import django.db.models.deletion
 # For reference https://docs.djangoproject.com/en/6.1/topics/i18n/timezones/
 import django.utils.timezone
 
+
 # pulls Django's configuration from the settings.py file, which givesus access to the custom User model and allows us to establish relationships between user accounts and their organizer requests.
 from django.conf import settings
 
 # pulls in Django's migrations and models, which allow us to create and modify the database schema, define the fields and establish relationships between tables such as User,OrganizerRequest, Event and RSVP.
 from django.db import migrations, models
+
+##########################################################################################################################
+##########################################################################################################################
+
 
 # Defines the initial database schema for the accounts app, including the User and OrganizerRequest tables, their fields ( ETC. email, password, status), relationships and constraints such as unique email addresses.
 class Migration(migrations.Migration):
