@@ -1,78 +1,178 @@
-"""Shared checks used by more than one app."""
-# Hash private guest tokens and rate-limit address keys.
+                                           #####################
+                                           ### Tahrea_Garnett ##
+                                           #####################
+
+
+
+########################################### Import Statements #########################################################
+#######################################################################################################################
+
+# Pulls in Python's hashing tools, which allow us to hash
+# private guest tokens and IP addresses used for rate limiting.
 import hashlib
-# Preserve a view's name and metadata when wrapping it with a permission check.
+
+# Allows us to keep a function's original name and details
+# when we add our own access checks around it.
 from functools import wraps
 
-# Keep the local rate-limit counters in Django's cache.
+# Gives us access to Django's cache, where we temporarily
+# store the number of requests made by each IP address.
 from django.core.cache import cache
-# Raise readable validation or permission errors through Django.
+
+# Allows us to deny users access to pages or functions
+# that they are not authorized to use.
 from django.core.exceptions import PermissionDenied
-# Return HTTP pages/files and use the appropriate not-found response.
+
+# Allows us to send an HTTP response back to the user's browser,
+# such as a message telling them they have made too many requests.
 from django.http import HttpResponse
 
 
-# Wrap a view with a server-side organizer permission check.
+
+########################################### Organizer Access #########################################################
+#######################################################################################################################
+
+# Makes sure only approved organizers and administrators
+# can access certain pages and functions on our Events Portal.
 def organizer_required(view):
-    # A missing link in the menu is not permission control; check on the server.
+
+    # Keeps the original function's name and details
+    # when we add our access checks to it.
     @wraps(view)
-    # Check the user before calling the original protected view.
+
+    # Creates a function that checks the user's access
+    # before running the original function.
     def wrapped(request, *args, **kwargs):
-        # Check the current login and access requirements before continuing this branch.
+
+        # Checks if the user is not logged in or does not
+        # have organizer access.
         if not request.user.is_authenticated or not request.user.is_organizer:
-            # Stop this request with HTTP 403 because the required permission or secret is missing.
+
+            # Stops the user from accessing the requested page
+            # and returns a 403 access denied error.
             raise PermissionDenied("Approved organizer access is required.")
-        # Return this prepared value to the code that called the function.
+
+        # Runs the original function if the user passes
+        # both the login and organizer access checks.
+        # *args and **kwargs pass along any additional information
+        # needed by the original function, such as an event ID.
         return view(request, *args, **kwargs)
-    # Return the permission-checking function in place of the original view.
+
+    # Passes back the function containing our access checks,
+    # making sure these checks are carried out whenever
+    # someone attempts to access the protected page.
     return wrapped
 
 
-# Wrap a view with a server-side administrator permission check.
+#
+########################################### Administrator Access ######################################################
+#######################################################################################################################
+
+# Makes sure only administrators can access certain pages
+# and carry out administrative actions on our Events Portal.
 def administrator_required(view):
-    # Staff status can only be granted through authorized administration.
+
+    # Keeps the original function's name and details
+    # when we add our administrator access checks.
     @wraps(view)
-    # Check the user before calling the original protected view.
+
+    # Creates a function that checks the user's account
+    # before running the original function.
     def wrapped(request, *args, **kwargs):
-        # Check the current login and access requirements before continuing this branch.
+
+        # Checks if the user is not logged in or does not
+        # have staff access.
         if not request.user.is_authenticated or not request.user.is_staff:
-            # Stop this request with HTTP 403 because the required permission or secret is missing.
+
+            # Stops the user from accessing administrator pages
+            # and returns a 403 access denied error.
             raise PermissionDenied("Administrator access is required.")
-        # Return this prepared value to the code that called the function.
+
+        # Runs the original function once the user
+        # passes both access checks.
         return view(request, *args, **kwargs)
-    # Return the permission-checking function in place of the original view.
+
+    # Passes back the function containing our administrator
+    # access checks instead of the original function alone.
     return wrapped
 
 
-# Count requests in a short cache window and reject excessive requests.
+
+########################################### Rate Limits #########################################################
+#################################################################################################################
+
+# Limits how many requests can be made from an IP address
+# within a certain period, helping to prevent spam and abuse.
+# By default, allows 40 requests within 300 seconds (5 minutes).
+# area identifies the part of the portal we are monitoring.
 def rate_limit(request, area, limit=40, seconds=300):
-    # Use the direct address; blindly trusting forwarded headers permits spoofing.
+
+    # Pulls the IP address of the connection making the request.
+    # Uses "unknown" if the IP address is unavailable.
+    # We use REMOTE_ADDR rather than trusting forwarded headers,
+    # since users could provide fake IP addresses in those headers.
     address = request.META.get("REMOTE_ADDR", "unknown")
-    # Hash the address before using it in a temporary rate-limit cache key.
+
+    # Uses SHA-256 to convert the IP address into a hash,
+    # so we do not store the actual IP address in our cache key.
+    # encode() converts the address from text into bytes.
+    # hexdigest() converts the resulting hash into readable text.
     address_hash = hashlib.sha256(address.encode()).hexdigest()
-    # Keep separate request counters for each route area and client address.
+
+    # Creates a cache key using the area being accessed
+    # and the hashed IP address.
+    # This allows us to keep separate request counters for areas
+    # such as account signup and event registration.
     key = f"rate:{area}:{address_hash}"
-    # Start a fresh request window only when this address/route key does not already exist.
+
+    # Attempts to create a new request counter starting at 1.
+    # The counter expires after the specified number of seconds.
+    # cache.add() only creates the counter if it does not already exist.
     if cache.add(key, 1, timeout=seconds):
-        # Return no blocking response so the request can continue normally.
+
+        # Allows the request to continue since this is
+        # the first request within the new time period.
         return None
-    # Handle the expected failure below so an invalid request gets a useful response.
+
+    # Attempts to increase the existing request counter.
     try:
-        # Increase the existing request count for this short time window.
+
+        # Increases the number of requests by 1 and stores
+        # the updated total in the count variable.
         count = cache.incr(key)
-    # Handle this expected exception and show the useful fallback instead of continuing the failed operation.
+
+    # Handles the error that may occur if the counter expires
+    # before we get a chance to increase it.
     except ValueError:
-        # Restart the counter if it expired before it could be incremented.
+
+        # Creates a new counter starting at 1 and gives it
+        # a fresh period before it expires.
         cache.set(key, 1, timeout=seconds)
-        # Treat this request as the first one in the new counter window.
+
+        # Treats the current request as the first request
+        # within the new time period.
         count = 1
-    # Return a temporary rate-limit response after too many requests in this window.
+
+    # Checks if the number of requests has exceeded
+    # the maximum number allowed within the time period.
+    # For example, the 41st request would exceed the default limit.
     if count > limit:
-        # Prepare the HTTP response and its appropriate content type.
+
+        # Creates an HTTP response telling the user that they
+        # have made too many requests and need to wait.
+        # HTTP status 429 means "Too Many Requests".
         response = HttpResponse("Too many requests. Please wait a few minutes and try again.", status=429)
-        # Tell the browser how long it should wait before trying again.
+
+        # Adds an HTTP header telling the browser how many
+        # seconds it should wait before attempting another request.
         response["Retry-After"] = str(seconds)
-        # Return the completed HTTP page/file response to the browser.
+
+        # Sends the error response back to the browser.
+        # The calling function can use this response to stop
+        # the request from being processed any further.
         return response
-    # Return no blocking response so the request can continue normally.
+
+    # Returns None to let the calling function know that
+    # the request limit has not been exceeded and the
+    # request can continue normally.
     return None
