@@ -1,238 +1,475 @@
-"""Public listings and the organizer's ordinary Django pages."""
-# Use Django's saved messages to explain the result on the next page.
+                                           #####################
+                                           ### Tahrea_Garnett ##
+                                           #####################
+
+
+
+########################################### Import Statements #########################################################
+#######################################################################################################################
+
+# Pulls in Django's messaging tools, which allow us to let users
+# know whether an action was successful or if something went wrong.
 from django.contrib import messages
-# Raise readable validation or permission errors through Django.
+
+# Allows us to raise errors when an action or information
+# entered by a user does not meet our requirements.
 from django.core.exceptions import ValidationError
-# Split the event catalog into manageable result pages.
-from django.core.paginator import Paginator
-# Build database fields, counts, filters and constraints with Django's ORM.
+
+# Count allows us to count information such as the number of RSVPs.
+# Q allows us to combine different search and filtering conditions.
 from django.db.models import Count, Q
-# Render templates, redirect after saves and return 404 for missing records.
+
+# Gives us access to Django's shortcuts for pulling information
+# from the database, redirecting users and displaying HTML pages.
 from django.shortcuts import get_object_or_404, redirect, render
-# Build a page address from its named URL instead of hard-coding a path.
+
+# Allows us to get a page's URL using its assigned name
+# instead of having to type out the entire URL.
 from django.urls import reverse
-# Read date filters in the expected year-month-day format.
+
+# Allows us to convert dates entered as text into date values,
+# which we can use when filtering events by date.
 from django.utils.dateparse import parse_date
 
-# Bring in the project's ReviewForm definitions used by this file.
+# Pulls in our review form, which allows administrators
+# to approve or reject events and provide an explanation.
 from accounts.forms import ReviewForm
-# Bring in the project's EventForm definitions used by this file.
+
+# Pulls in our event form, which organizers use to
+# create and update their events.
 from events.forms import EventForm
-# Bring in the project's Event, EventCategory definitions used by this file.
+
+# Gives us access to our events and event categories
+# stored in the database.
 from events.models import Event, EventCategory
-# Bring in the project's cancel_event, check_event_owner, delete_draft, review_event, save_event, submit_event definitions used by this file.
+
+# Pulls in our existing functions for saving, submitting,
+# reviewing, cancelling and deleting events, as well as
+# checking whether an event belongs to a particular user.
 from events.services import cancel_event, check_event_owner, delete_draft, review_event, save_event, submit_event
-# Bring in the project's administrator_required, organizer_required definitions used by this file.
+
+# Pulls in our functions that restrict certain pages
+# to administrators and approved organizers.
 from portal.helpers import administrator_required, organizer_required
 
 
-# Apply the existing search, category and date filters to an event queryset.
+############################################ Filtering Events #########################################################
+#######################################################################################################################
+
+# Allows users to narrow down the events displayed based on
+# what they search for, the category and the event dates.
 def filtered_events(request, queryset):
-    # Ignore invalid filter inputs instead of allowing a malformed URL to crash.
+
+    # Pulls the search term from the URL using "q", removes spaces
+    # from the beginning and end and limits it to 150 characters.
+    # Uses an empty string if nothing was entered.
     search = request.GET.get("q", "").strip()[:150]
-    # Link the event to its category; PROTECT prevents deleting a category in use.
+
+    # Pulls the ID of the category selected by the user.
+    # Uses an empty string if no category was selected.
     category = request.GET.get("category", "")
-    # Handle the expected failure below so an invalid request gets a useful response.
+
+    # Attempts to read the starting date entered by the user.
     try:
-        # Read a valid lower date bound, or ignore an invalid/missing date.
+
+        # Converts the "from" date into a date value.
+        # For example, "2026-12-04" represents December 4, 2026.
         date_from = parse_date(request.GET.get("from", ""))
-    # Ignore an invalid calendar date rather than crashing the event filters.
+
+    # Catches the error if an invalid calendar date was entered.
     except ValueError:
-        # Read a valid lower date bound, or ignore an invalid/missing date.
+
+        # Ignores the starting date filter if the date is invalid.
         date_from = None
-    # Handle the expected failure below so an invalid request gets a useful response.
+
+    # Attempts to read the ending date entered by the user.
     try:
-        # Read a valid upper date bound, or ignore an invalid/missing date.
+
+        # Converts the "to" date into a date value.
         date_to = parse_date(request.GET.get("to", ""))
-    # Ignore an invalid calendar date rather than crashing the event filters.
+
+    # Catches the error if an invalid calendar date was entered.
     except ValueError:
-        # Read a valid upper date bound, or ignore an invalid/missing date.
+
+        # Ignores the ending date filter if the date is invalid.
         date_to = None
-    # Apply a text filter only when the visitor supplied a search phrase.
+
+    # Checks if the user entered something in the search bar.
     if search:
-        # Narrow or order the database queryset before it is displayed or counted.
+
+        # Searches for events containing the search term in their
+        # title, description or venue, regardless of letter case.
+        # The | symbol means OR, so only one of these fields
+        # needs to contain the search term.
         queryset = queryset.filter(Q(title__icontains=search) | Q(description__icontains=search) | Q(venue__icontains=search))
-    # Apply a category ID only when the filter is numeric.
+
+    # Makes sure the category selected contains only digits,
+    # since we use numerical IDs to identify our categories.
     if category.isdigit():
-        # Narrow or order the database queryset before it is displayed or counted.
+
+        # Only keeps events that belong to the selected category.
         queryset = queryset.filter(category_id=category)
-    # Apply the lower date bound only when it parsed successfully.
+
+    # Checks if a valid starting date was provided.
     if date_from:
-        # Narrow or order the database queryset before it is displayed or counted.
+
+        # Only keeps events starting on or after the selected date.
+        # gte stands for greater than or equal to.
         queryset = queryset.filter(starts_at__date__gte=date_from)
-    # Apply the upper date bound only when it parsed successfully.
+
+    # Checks if a valid ending date was provided.
     if date_to:
-        # Narrow or order the database queryset before it is displayed or counted.
+
+        # Only keeps events starting on or before the selected date.
+        # lte stands for less than or equal to.
         queryset = queryset.filter(starts_at__date__lte=date_to)
-    # Return the filtered set of permitted event records.
+
+    # Passes back the events that match the user's selected filters.
     return queryset
 
 
-# List only published events with filtering and pagination.
+############################################ Public Event Catalog #####################################################
+#######################################################################################################################
+
+# Displays the published events that visitors can browse
+# on our Events Portal without having to log in.
 def catalog(request):
-    # Prepare an ORM queryset; the later filters still run on the database.
+
+    # Pulls only published events from the database, along with
+    # their categories and organizers.
+    # select_related helps us avoid making separate database
+    # requests for each event's category and organizer.
+    # annotate adds the total number of RSVPs to each event.
     queryset = Event.objects.filter(status=Event.Status.PUBLISHED).select_related("category", "organizer").annotate(rsvp_total=Count("rsvps"))
-    # Narrow or order the database queryset before it is displayed or counted.
+
+    # Applies the user's search and filtering options, then arranges
+    # the events from the earliest starting date to the latest.
+    # Uses the event's ID to sort events with the same starting time.
     queryset = filtered_events(request, queryset).order_by("starts_at", "pk")
-    # Select the requested catalog page while handling invalid page numbers safely.
-    page = Paginator(queryset, 9).get_page(request.GET.get("page"))
-    # Render the Django template 'events/catalog.html' with this view's page data.
+
+    # Displays our event catalog page and passes the information
+    # needed to show the events and filtering options.
     return render(request, "events/catalog.html", {
-        # Pass this catalog page and the active category filter choices to the template.
-        "page_obj": page, "categories": EventCategory.objects.filter(is_active=True),
-        # Show the total published event count without counting hidden drafts or pending events.
+
+        # Passes all matching events on one page and the active categories
+        # that users can select when filtering events.
+        "events": queryset, "categories": EventCategory.objects.filter(is_active=True),
+
+        # Counts all published events on our portal without including
+        # drafts, pending, rejected or cancelled events.
         "published_count": Event.objects.filter(status=Event.Status.PUBLISHED).count(),
     })
 
 
-# Display an event only when this visitor is allowed to see it.
+############################################ Viewing Event Details #####################################################
+#######################################################################################################################
+
+
+# Displays the details of a particular event based on
+# what the user is allowed to see.
+# pk is the event's unique ID, while slug is the readable
+# part of the event's URL.
 def event_detail(request, pk, slug):
-    # Owners/admins can preview; everyone else only sees published records.
+
+    # Pulls the events along with their categories and organizers,
+    # reducing the number of separate database requests needed.
     queryset = Event.objects.select_related("category", "organizer")
-    # Check the current login and access requirements before continuing this branch.
+
+    # Checks whether the visitor is not logged in or does not
+    # have staff access.
+    # Staff members are not restricted by the filters below.
     if not request.user.is_authenticated or not request.user.is_staff:
-        # Check the current login and access requirements before continuing this branch.
+
+        # Checks if the user is logged in and has organizer access.
         if request.user.is_authenticated and request.user.is_organizer:
-            # Narrow or order the database queryset before it is displayed or counted.
+
+            # Allows organizers to view all published events
+            # as well as their own events, regardless of their status.
+            # This allows them to preview their drafts before submission.
             queryset = queryset.filter(Q(status=Event.Status.PUBLISHED) | Q(organizer=request.user))
-        # Use this alternative when the preceding condition did not apply.
+
+        # If the visitor is not an organizer or staff member,
+        # they should only be able to view published events.
         else:
-            # Narrow or order the database queryset before it is displayed or counted.
+
+            # Removes events that have not been published
+            # or have already been cancelled from the available options.
             queryset = queryset.filter(status=Event.Status.PUBLISHED)
-    # Load the requested permitted record, or return a not-found page if it does not exist.
+
+    # Finds the event using its unique ID from the allowed events.
+    # Returns a 404 error if the event cannot be found or
+    # the visitor is not allowed to view it.
     event = get_object_or_404(queryset, pk=pk)
-    # Render the Django template 'events/detail.html' with this view's page data.
+
+    # Passes the selected event to our detail.html page,
+    # which displays the event's information to the visitor.
     return render(request, "events/detail.html", {"event": event})
 
 
-# Require approved organizer or administrator access before running this page.
+############################################ Organizer Event List #####################################################
+#######################################################################################################################
+
+# Makes sure only approved organizers and administrators
+# can access this page.
 @organizer_required
-# List all permitted events for the current organizer or administrator.
+
+# Displays the events that the logged-in organizer
+# or administrator is allowed to manage.
 def organizer_events(request):
-    # Administrators see all events; organizers see only their own.
+
+    # Pulls the events along with their categories and adds
+    # the total number of RSVPs for each event.
     queryset = Event.objects.select_related("category").annotate(rsvp_total=Count("rsvps"))
-    # Check administrator access before exposing or changing protected data.
+
+    # Checks if the logged-in user does not have staff access.
     if not request.user.is_staff:
-        # Narrow or order the database queryset before it is displayed or counted.
+
+        # Only pulls events belonging to the logged-in organizer.
+        # Staff members can view events belonging to all organizers.
         queryset = queryset.filter(organizer=request.user)
-    # Keep only the events permitted for the current report and its filters.
+
+    # Applies any search terms, categories or date filters
+    # selected by the organizer or administrator.
     events = filtered_events(request, queryset)
-    # Render the Django template 'events/organizer_list.html' with this view's page data.
+
+    # Displays the organizer's event management page,
+    # along with their allowed events and all event categories.
     return render(request, "events/organizer_list.html", {"events": events, "categories": EventCategory.objects.all()})
 
 
-# Require approved organizer or administrator access before running this page.
+############################################ Creating and Editing Events ##############################################
+#######################################################################################################################
+# Makes sure only approved organizers and administrators
+# can access the event creation and editing page.
 @organizer_required
-# Display the event form and pass validated edits to the save service.
+
+# Allows organizers to create new events or update existing ones.
+# pk is optional since a new event does not have an ID as yet.
 def event_edit(request, pk=None):
-    # Link this RSVP to its event and protect the referenced event from deletion.
+
+    # Pulls an existing event from the database if an ID was provided.
+    # Returns a 404 error if it cannot be found.
+    # If no ID was provided, we are creating a new event.
     event = get_object_or_404(Event, pk=pk) if pk else None
-    # Apply the ownership check when an existing event is being edited.
+
+    # Checks whether we are working with an existing event.
     if event:
-        # Verify that the acting user is permitted to manage this event.
+
+        # Makes sure the event belongs to the logged-in organizer
+        # or that the user has staff access.
         check_event_owner(request.user, event)
-    # Build the form using submitted POST values, or leave it unbound for a normal GET.
+
+    # Sets up our event form using the existing event details
+    # or information submitted for a new event.
     form = EventForm(request.POST or None, instance=event)
-    # Process this POST only after Django confirms the submitted form is valid.
+
+    # Checks if the organizer submitted the form and
+    # whether the information entered is valid.
     if request.method == "POST" and form.is_valid():
-        # Handle the expected failure below so an invalid request gets a useful response.
+
+        # Attempts to save the event while allowing us
+        # to handle any errors that may occur.
         try:
-            # Save permitted event edits while checking capacity under a database lock.
+
+            # Passes the validated form information to our save_event
+            # function, which handles ownership checks, event validation
+            # and makes sure the capacity is not below the RSVP count.
             event = save_event(request.user, form.cleaned_data, pk)
-            # Save a success message for the page displayed after this action.
+
+            # Lets the organizer know that their event was saved.
+            # If the event is already published, changes take effect
+            # immediately without needing administrator approval again.
+            # Otherwise, displays a message about previewing the draft.
             messages.success(request, "Event saved. Published edits take effect immediately." if event.status == Event.Status.PUBLISHED else "Draft saved. Preview it before submitting for approval.")
-            # Send the browser to 'organizer_event' after processing the request.
+
+            # Sends the organizer to the management page
+            # for the event that was just saved.
             return redirect("organizer_event", pk=event.pk)
-        # Show the service validation problem through the form or page message.
+
+        # Catches any validation errors raised by our save_event function.
         except ValidationError as error:
-            # Attach this explanation to the form so the visitor can correct the submission.
+
+            # Combines the error messages into one piece of text
+            # and adds them to the form so the organizer can see
+            # what needs to be corrected.
+            # None means the error applies to the entire form.
             form.add_error(None, " ".join(error.messages))
-    # Render the Django template 'events/form.html' with this view's page data.
+
+    # Displays the event form along with the event's information
+    # and any errors that need to be corrected.
     return render(request, "events/form.html", {"form": form, "event": event})
 
 
-# Require approved organizer or administrator access before running this page.
+############################################# Managing Individual Events ##############################################
+#######################################################################################################################
+
+# Makes sure only approved organizers and administrators
+# can access this page.
 @organizer_required
-# Show an owned event's management actions and saved RSVP preview.
+
+# Displays the management page for a particular event,
+# allowing organizers to manage and preview their event settings.
 def organizer_event(request, pk):
-    # Load the requested permitted record, or return a not-found page if it does not exist.
+
+    # Finds the event using its unique ID.
+    # Returns a 404 error if the event cannot be found.
     event = get_object_or_404(Event, pk=pk)
-    # Verify that the acting user is permitted to manage this event.
+
+    # Makes sure the user owns the event or has staff access
+    # before displaying its management page.
     check_event_owner(request.user, event)
-    # Render the Django template 'events/manage.html' with this view's page data.
+
+    # Passes the event to our manage.html page,
+    # where the organizer can manage their event.
     return render(request, "events/manage.html", {"event": event})
 
 
-# Require approved organizer or administrator access before running this page.
+############################################# Event Actions ###########################################################
+#######################################################################################################################
+
+# Makes sure only approved organizers and administrators
+# can access these event management actions.
 @organizer_required
-# Require a confirmation POST before submitting, cancelling or deleting an event.
+
+# Handles submitting events for approval, cancelling published
+# events and permanently deleting unused drafts.
+# action tells us which of these operations the user selected.
 def event_action(request, pk, action):
-    # Load the requested permitted record, or return a not-found page if it does not exist.
+
+    # Pulls the selected event from the database using its ID.
+    # Returns a 404 error if the event does not exist.
     event = get_object_or_404(Event, pk=pk)
-    # Verify that the acting user is permitted to manage this event.
+
+    # Makes sure the event belongs to the logged-in organizer
+    # or that the user has staff access.
     check_event_owner(request.user, event)
-    # Keep each confirmed event action's heading, explanation and button label together.
+
+    # Sets up a dictionary containing the information we want
+    # to display on the confirmation page for each action.
+    # Each action has a heading, description and button label.
     descriptions = {
-        # Explain that submission sends a draft to initial administrator review.
+
+        # Displays this message when an organizer wants to
+        # submit an event for administrator approval.
         "submit": ("Submit for initial approval?", "An administrator will review this event before its first publication.", "Submit event"),
-        # Explain that event cancellation keeps registrations and blocks new ones.
+
+        # Displays this message when an organizer wants to
+        # cancel a published event.
+        # Existing RSVPs are kept, but no new registrations are allowed.
         "cancel": ("Cancel this event?", "Existing RSVPs will be retained. New registrations will be blocked.", "Cancel event"),
-        # Explain that confirmed deletion permanently removes only an unused draft.
+
+        # Displays this message when an organizer wants to
+        # permanently delete an unused draft event.
         "delete": ("Permanently delete this draft?", "Only unused drafts can be deleted. This cannot be undone.", "Delete draft"),
     }
-    # Read the selected action's confirmation heading, explanation and button text.
+
+    # Pulls the heading, description and button label from
+    # the dictionary based on the action selected by the user.
     title, description, button = descriptions[action]
-    # Only process a submitted POST; a normal GET just displays this page.
+
+    # Makes sure the selected action is only carried out
+    # when the user submits the confirmation form.
+    # Simply opening the page does not carry out the action.
     if request.method == "POST":
-        # Handle the expected failure below so an invalid request gets a useful response.
+
+        # Attempts to carry out the selected action while
+        # allowing us to handle any validation errors.
         try:
-            # Select the requested submit action without changing the other workflows.
+
+            # Checks if the organizer selected the submit option.
             if action == "submit":
-                # Move an owned draft or rejected event into the initial review queue.
+
+                # Uses our submit_event function to send a draft
+                # or previously rejected event for administrator approval.
                 submit_event(request.user, pk)
-            # Check this alternative only when the earlier branch did not apply.
+
+            # Checks if the organizer selected the cancel option.
             elif action == "cancel":
-                # Cancel a published event without removing its stored RSVP records.
+
+                # Uses our cancel_event function to cancel the event
+                # without deleting the event or its existing RSVPs.
                 cancel_event(request.user, pk)
-            # Use this alternative when the preceding condition did not apply.
+
+            # If the other two options were not selected,
+            # the remaining supported action is deletion.
             else:
-                # Permanently remove only an owned draft with no reservations.
+
+                # Uses our delete_draft function to permanently
+                # remove an unused draft event from the database.
                 delete_draft(request.user, pk)
-            # Save a success message for the page displayed after this action.
+
+            # Lets the user know that the selected action
+            # was successfully completed.
             messages.success(request, "Event action completed.")
-            # Send the browser to 'organizer_events' after processing the request.
+
+            # Sends the user back to the event management list.
             return redirect("organizer_events")
-        # Show the service validation problem through the form or page message.
+
+        # Catches any validation errors raised while
+        # carrying out the selected action.
         except ValidationError as error:
-            # Save a error message for the page displayed after this action.
+
+            # Combines the error messages and lets the user
+            # know why the action could not be completed.
             messages.error(request, " ".join(error.messages))
-            # Send the browser to 'organizer_event' after processing the request.
+
+            # Sends the user back to the management page
+            # for the event they were trying to change.
             return redirect("organizer_event", pk=pk)
-    # Render the Django template 'confirm.html' with this view's page data.
+
+    # Displays the confirmation page with the appropriate heading,
+    # description and button based on the selected action.
+    # reverse gets the event management page's URL,
+    # allowing the user to go back without carrying out the action.
     return render(request, "confirm.html", {"title": title, "description": description, "button": button, "back_url": reverse("organizer_event", args=[pk])})
 
 
-# Require administrator access before running this page.
+############################################## Administrator Event Review #############################################
+#######################################################################################################################
+
+# Makes sure only administrators can access the event review page.
 @administrator_required
-# Display and process the administrator's initial event review form.
+
+# Allows administrators to review events submitted by organizers
+# and decide whether they should be published or rejected.
 def event_review(request, pk):
-    # Load the requested permitted record, or return a not-found page if it does not exist.
+
+    # Pulls the event being reviewed from the database using its ID.
+    # Returns a 404 error if the event cannot be found.
     event = get_object_or_404(Event, pk=pk)
-    # Build the form using submitted POST values, or leave it unbound for a normal GET.
+
+    # Sets up our review form, which allows the administrator
+    # to select approve or reject and enter their comments.
     form = ReviewForm(request.POST or None)
-    # Process this POST only after Django confirms the submitted form is valid.
+
+    # Checks if the administrator submitted their decision
+    # and whether the information entered is valid.
     if request.method == "POST" and form.is_valid():
-        # Handle the expected failure below so an invalid request gets a useful response.
+
+        # Attempts to process the administrator's decision
+        # while allowing us to handle any validation errors.
         try:
-            # Record an administrator's initial publication decision.
+
+            # Passes the administrator's account, event ID,
+            # decision and review notes to our review_event function.
+            # This function handles the approval or rejection
+            # and saves the review details to the database.
             review_event(request.user, pk, form.cleaned_data["decision"], form.cleaned_data["notes"])
-            # Save a success message for the page displayed after this action.
+
+            # Lets the administrator know that their decision was saved.
             messages.success(request, "Event review saved.")
-            # Send the browser to 'admin_dashboard' after processing the request.
+
+            # Sends the administrator back to their dashboard.
             return redirect("admin_dashboard")
-        # Show the service validation problem through the form or page message.
+
+        # Catches any validation errors raised by our
+        # review_event function.
         except ValidationError as error:
-            # Attach this explanation to the form so the visitor can correct the submission.
+
+            # Adds the error to the form so the administrator
+            # can see why the review could not be completed.
             form.add_error(None, error)
-    # Render the Django template 'events/review.html' with this view's page data.
+
+    # Displays the event review page along with the event's
+    # information, the review form and any validation errors.
     return render(request, "events/review.html", {"event": event, "form": form})

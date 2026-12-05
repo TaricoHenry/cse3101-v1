@@ -1,137 +1,140 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Admin page listing all event categories with links to create, edit, or delete them.
+    Note: Categories already referenced by events cannot be deleted and can be marked inactive instead.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--wider page container for the categories table-->
     <div class="container page-space">
-        {# Group these related elements for the simple page layout. #}
+        <!--top header row with title on the left and Create category button on the right-->
         <div class="section-heading">
-            {# Group these related elements for the simple page layout. #}
+            <!--title group-->
             <div>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--small uppercase label-->
                 <p class="eyebrow">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--eyebrow text-->
                     ADMINISTRATION
-                {# Finish this paragraph. #}
+                <!--end eyebrow-->
                 </p>
-                {# Display the main heading for this page. #}
+                <!--main page heading-->
                 <h1>
-                    {# Use this plain wording for the page or section heading. #}
+                    <!--heading text-->
                     Event categories
-                {# Finish this main heading. #}
+                <!--end heading-->
                 </h1>
-            {# Finish this layout container. #}
+            <!--end title group-->
             </div>
-            {# Link to the new category form. #}
+            <!--button to open the create category form-->
             <a class="button" href="{% url 'category_create' %}">
-                {# Show this plain-language explanation or label within the surrounding page element. #}
+                <!--button label-->
                 Create category
-            {# Finish this link. #}
+            <!--end create link-->
             </a>
-        {# Finish this layout container. #}
+        <!--end section heading-->
         </div>
-        <!-- Referenced categories can be deactivated instead of deleted. -->
-        {# Allow this table to scroll sideways on a phone without widening the page. #}
+        <!--categories that already have events attached are protected from deletion; admins can mark them inactive instead-->
+        <!--scrollable table container for smaller screens-->
         <div class="panel table-wrap">
-            {# Start a plain table for the authorized records supplied by the view. #}
+            <!--categories table-->
             <table>
-                {# Group the table's column headings. #}
+                <!--column headers-->
                 <thead>
-                    {# Start one row of column headings or authorized record values. #}
+                    <!--header row-->
                     <tr>
-                        {# Name this table column so its values are clear. #}
+                        <!--category name column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Category
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--category description column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Description
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--whether organizers can still pick this category for new events-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Active
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--edit and delete links column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Actions
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                    {# Finish this table row. #}
+                    <!--end header row-->
                     </tr>
-                {# Finish this table headings. #}
+                <!--end thead-->
                 </thead>
-                {# Group the data rows shown below the column headings. #}
+                <!--table body listing every category-->
                 <tbody>
-                    {# Repeat the following HTML for each available category. #}
+                    <!--loop through all categories passed from the view-->
                     {% for category in categories %}
-                        {# Start one row of column headings or authorized record values. #}
+                        <!--one category row-->
                         <tr>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--name cell-->
                             <td>
-                                {# Show this category's stored name. #}
+                                <!--category name-->
                                 {{ category.name }}
-                            {# Finish this table cell. #}
+                            <!--end name cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--description cell-->
                             <td>
-                                {# Show the category's explanation. #}
+                                <!--category description-->
                                 {{ category.description }}
-                            {# Finish this table cell. #}
+                            <!--end description cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--active status cell-->
                             <td>
-                                {# Turn this stored on/off value into the readable labels shown here. #}
+                                <!--converts True/False to Yes/No-->
                                 {{ category.is_active|yesno:'Yes,No' }}
-                            {# Finish this table cell. #}
+                            <!--end active cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--edit and delete links-->
                             <td>
-                                {# Link to the selected category's edit form. #}
+                                <!--open category edit form-->
                                 <a href="{% url 'category_edit' category.pk %}">
-                                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                                    <!--link label-->
                                     Edit
-                                {# Finish this link. #}
+                                <!--end edit link-->
                                 </a>
-                                {# Show this plain-language explanation or label within the surrounding page element. #}
+                                <!--separator dot-->
                                 ·
-                                {# Link to the unused-category deletion confirmation. #}
+                                <!--open delete confirmation page for this category-->
                                 <a href="{% url 'category_delete' category.pk %}">
-                                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                                    <!--link label-->
                                     Delete
-                                {# Finish this link. #}
+                                <!--end delete link-->
                                 </a>
-                            {# Finish this table cell. #}
+                            <!--end actions cell-->
                             </td>
-                        {# Finish this table row. #}
+                        <!--end category row-->
                         </tr>
-                    {# Show this explanation when the list above contains no records. #}
+                    <!--shown when no categories exist yet-->
                     {% empty %}
-                        {# Start one row of column headings or authorized record values. #}
+                        <!--empty state row spanning all 4 columns-->
                         <tr>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--full-width message cell-->
                             <td colspan="4">
-                                {# Show this plain-language explanation or label within the surrounding page element. #}
+                                <!--empty message-->
                                 No categories yet.
-                            {# Finish this table cell. #}
+                            <!--end td-->
                             </td>
-                        {# Finish this table row. #}
+                        <!--end empty row-->
                         </tr>
-                    {# Finish the repeated HTML for this list of records. #}
+                    <!--end categories loop-->
                     {% endfor %}
-                {# Finish this table records. #}
+                <!--end tbody-->
                 </tbody>
-            {# Finish this table. #}
+            <!--end table-->
             </table>
-        {# Finish this layout container. #}
+        <!--end table wrapper-->
         </div>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

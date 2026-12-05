@@ -1,34 +1,37 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!--Zakariya Bacchus
+    Summary: 403 access restricted error page shown when a visitor lacks permission.
+    Note: Reminds guests they need the full private RSVP link (UUID + secret token), not just the UUID alone.-->
+<!--pulling in base.html so the error page still keeps our main header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block that drops into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--keeping the error message in a narrower centered box so it's easy to read-->
     <div class="container narrow page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small label showing the HTTP 403 status-->
         <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--static status text-->
             403 · ACCESS RESTRICTED
-        {# Finish this paragraph. #}
+        <!--end eyebrow-->
         </p>
-        {# Display the main heading for this page. #}
+        <!--main heading telling the user why the page didn't open-->
         <h1>
-            {# Use this plain wording for the page or section heading. #}
+            <!--plain message instead of a scary Django error screen-->
             This page is private.
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--explaining how they can get to the page if they actually own the account or RSVP-->
         <p class="lead">
-            {# Explain how the guest should keep their private management link safe. #}
+            <!--reminding guests they need the full private management link with the secret token, not just the UUID-->
             Use your own account or the complete private RSVP management link.
-        {# Finish this paragraph. #}
+        <!--end explanation-->
         </p>
-        {# Link to the public event catalog. #}
+        <!--safe way back to the main events list-->
         <a class="button" href="{% url 'catalog' %}">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--button label-->
             Back to events
-        {# Finish this link. #}
+        <!--end link-->
         </a>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

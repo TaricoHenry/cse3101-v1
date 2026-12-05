@@ -1,250 +1,253 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: RSVP confirmation and management screen showing booking details, optional UUID-only QR preview, and edit/print/delete actions.
+    Note: Guests see their private management link only when presenting the secret token; name-only guest bookings cannot be recovered if lost.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--narrow centered container for the confirmation card-->
     <div class="container narrow page-space">
-        {# Group these related elements for the simple page layout. #}
+        <!--simple checkmark badge at the top (hidden from screen readers)-->
         <div class="confirmation-mark" aria-hidden="true">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--checkmark symbol-->
             ✓
-        {# Finish this layout container. #}
+        <!--end checkmark-->
         </div>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small uppercase label above the heading-->
         <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--eyebrow text-->
             YOUR RESERVATION
-        {# Finish this paragraph. #}
+        <!--end eyebrow-->
         </p>
-        {# Display the main heading for this page. #}
+        <!--main page heading-->
         <h1>
-            {# Use this plain wording for the page or section heading. #}
+            <!--heading text-->
             RSVP confirmation
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--shows which event this booking is for-->
         <p class="lead">
-            {# Show the event associated with this reservation. #}
+            <!--event title-->
             {{ rsvp.event.title }}
-        {# Finish this paragraph. #}
+        <!--end lead-->
         </p>
-        <!-- The private link is only visible to the guest who presents its secret. -->
-        {# Show save-link and lost-link instructions for a guest-owned RSVP. #}
+        <!--only show the private-link box to guests (logged-in users just use My RSVPs instead)-->
+        <!--the secret token in management_url is never stored in plain text on the server, so this is the guest's only copy-->
         {% if is_guest %}
-            {# Group this related section of the page. #}
+            <!--highlighted notice box reminding guests to save their link-->
             <section class="notice">
-                {# Display the heading for this section. #}
+                <!--section heading-->
                 <h2>
-                    {# Use this plain wording for the page or section heading. #}
+                    <!--heading text-->
                     Save your private link
-                {# Finish this section heading. #}
+                <!--end heading-->
                 </h2>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--warning that anyone holding this URL can edit or cancel this RSVP-->
                 <p>
-                    {# Explain how the guest should keep their private management link safe. #}
+                    <!--instruction text-->
                     Bookmark this page or copy the link below. Anyone with this link can manage your RSVP, so keep it private.
-                {# Finish this paragraph. #}
+                <!--end instruction-->
                 </p>
-                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <!--label linked to the read-only URL box-->
                 <label for="management-link">
-                    {# Explain how the guest should keep their private management link safe. #}
+                    <!--label text-->
                     Your private management link
-                {# Finish this field label. #}
+                <!--end label-->
                 </label>
-                {# Display the authorized private URL as read-only so this guest can copy it. #}
+                <!--readonly input holding the full private URL so it's easy to select and copy-->
                 <input id="management-link" readonly value="{{ management_url }}">
-                {# Let the guest copy their own private link using the local JavaScript helper. #}
+                <!--portal.js listens to #copy-link and copies #management-link to the clipboard-->
                 <button class="button secondary button-small" type="button" id="copy-link">
-                    {# Explain how the guest should keep their private management link safe. #}
+                    <!--button label-->
                     Copy private link
-                {# Finish this button. #}
+                <!--end copy button-->
                 </button>
-                {# Group this short label or dynamic value within the surrounding text. #}
+                <!--portal.js writes "Copied" here for instant feedback-->
                 <span id="copy-result" role="status">
-                {# Finish this inline text group. #}
+                <!--end copy status-->
                 </span>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--honest note explaining we can't look up lost name-only guest links-->
                 <p>
-                    {# Emphasize this label or important notice using ordinary bold text. #}
+                    <!--bold label-->
                     <strong>
-                        {# Explain the name-only guest recovery limit without promising an unsupported recovery method. #}
+                        <!--label text-->
                         Lost-link limit:
-                    {# Finish this emphasized text. #}
+                    <!--end strong-->
                     </strong>
-                    {# Explain the name-only guest recovery limit without promising an unsupported recovery method. #}
+                    <!--explanation text-->
                     We cannot recover a name-only guest booking using a name alone.
-                {# Finish this paragraph. #}
+                <!--end lost-link paragraph-->
                 </p>
-            {# Finish this section. #}
+            <!--end guest link section-->
             </section>
-        {# Finish this conditional section of the template. #}
+        <!--end guest check-->
         {% endif %}
-        {# Group this related section of the page. #}
+        <!--main white confirmation card with RSVP details, QR ticket, and action buttons-->
         <section class="panel spaced">
-            {# Group this short label or dynamic value within the surrounding text. #}
+            <!--shows the event's current status so the attendee sees right away if it got cancelled-->
             <span class="badge">
-                {# Show the event status so registrants can see if the event was cancelled. #}
+                <!--readable event status-->
                 {{ rsvp.event.get_status_display }}
-            {# Finish this inline text group. #}
+            <!--end badge-->
             </span>
-            {# Show the actions or cancellation notice appropriate to the event's current workflow state. #}
+            <!--extra red notice if the organizer cancelled the event after the RSVP was made-->
             {% if rsvp.event.status == 'CANCELLED' %}
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--cancellation warning-->
                 <p class="error-summary">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--warning text-->
                     The organizer has cancelled this event. Your RSVP is retained for your reference.
-                {# Finish this paragraph. #}
+                <!--end cancellation warning-->
                 </p>
-            {# Finish this conditional section of the template. #}
+            <!--end cancelled check-->
             {% endif %}
-            {# Group the labels and values for this event or RSVP. #}
+            <!--key-value list of this reservation's saved details-->
             <dl class="detail-list">
-                {# Name the event/RSVP detail whose value follows. #}
+                <!--attendee name label-->
                 <dt>
-                    {# Use this label for the value shown next in the details list. #}
+                    <!--label text-->
                     Name
-                {# Finish this detail label. #}
+                <!--end dt-->
                 </dt>
-                {# Display the stored or calculated value for the preceding label. #}
+                <!--attendee name value-->
                 <dd>
-                    {# Show the name stored for this particular reservation. #}
+                    <!--name stored on this RSVP-->
                     {{ rsvp.attendee_name }}
-                {# Finish this detail value. #}
+                <!--end dd-->
                 </dd>
-                {# Name the event/RSVP detail whose value follows. #}
+                <!--event time label-->
                 <dt>
-                    {# Use this label for the value shown next in the details list. #}
+                    <!--label text-->
                     When
-                {# Finish this detail label. #}
+                <!--end dt-->
                 </dt>
-                {# Display the stored or calculated value for the preceding label. #}
+                <!--event start datetime-->
                 <dd>
-                    {# Format this stored timestamp for display in Guyana's local time. #}
+                    <!--formatted start time-->
                     {{ rsvp.event.starts_at|date:'j M Y, g:i a' }}
-                {# Finish this detail value. #}
+                <!--end dd-->
                 </dd>
-                {# Name the event/RSVP detail whose value follows. #}
+                <!--venue label-->
                 <dt>
-                    {# Use this label for the value shown next in the details list. #}
+                    <!--label text-->
                     Where
-                {# Finish this detail label. #}
+                <!--end dt-->
                 </dt>
-                {# Display the stored or calculated value for the preceding label. #}
+                <!--event venue-->
                 <dd>
-                    {# Show the venue of this reservation's event. #}
+                    <!--venue text-->
                     {{ rsvp.event.venue }}
-                {# Finish this detail value. #}
+                <!--end dd-->
                 </dd>
-                {# Name the event/RSVP detail whose value follows. #}
+                <!--RSVP UUID label-->
                 <dt>
-                    {# Use this label for the value shown next in the details list. #}
+                    <!--label text-->
                     RSVP reference
-                {# Finish this detail label. #}
+                <!--end dt-->
                 </dt>
-                {# Display the stored or calculated value for the preceding label. #}
+                <!--break-word keeps long UUIDs from overflowing on narrow phone screens-->
                 <dd class="break-word">
-                    {# Show this reservation's UUID reference; it does not authorize private management. #}
+                    <!--public UUID reference only; knowing the UUID by itself doesn't grant edit/delete access-->
                     {{ rsvp.pk }}
-                {# Finish this detail value. #}
+                <!--end dd-->
                 </dd>
-                {# Only display an email detail when this RSVP actually collected one. #}
+                <!--only show the email row if this RSVP actually captured an email-->
                 {% if rsvp.email_snapshot %}
-                    {# Name the event/RSVP detail whose value follows. #}
+                    <!--email label-->
                     <dt>
-                        {# Use this label for the value shown next in the details list. #}
+                        <!--label text-->
                         Collected email
-                    {# Finish this detail label. #}
+                    <!--end dt-->
                     </dt>
-                    {# Display the stored or calculated value for the preceding label. #}
+                    <!--email value-->
                     <dd>
-                        {# Show the email actually collected on this RSVP, when one exists. #}
+                        <!--saved email snapshot-->
                         {{ rsvp.email_snapshot }}
-                    {# Finish this detail value. #}
+                    <!--end dd-->
                     </dd>
-                {# Finish this conditional section of the template. #}
+                <!--end email check-->
                 {% endif %}
-                {# Only display phone/preference details when this RSVP actually collected a number. #}
+                <!--only show WhatsApp and preference rows if this RSVP actually captured a WhatsApp number-->
                 {% if rsvp.whatsapp_e164 %}
-                    {# Name the event/RSVP detail whose value follows. #}
+                    <!--WhatsApp number label-->
                     <dt>
-                        {# Use this label for the value shown next in the details list. #}
+                        <!--label text-->
                         WhatsApp number
-                    {# Finish this detail label. #}
+                    <!--end dt-->
                     </dt>
-                    {# Display the stored or calculated value for the preceding label. #}
+                    <!--WhatsApp number value-->
                     <dd>
-                        {# Show the number actually collected on this RSVP, when one exists. #}
+                        <!--normalized phone number-->
                         {{ rsvp.whatsapp_e164 }}
-                    {# Finish this detail value. #}
+                    <!--end dd-->
                     </dd>
-                    {# Name the event/RSVP detail whose value follows. #}
+                    <!--update preference label-->
                     <dt>
-                        {# Use this label for the value shown next in the details list. #}
+                        <!--label text-->
                         Requested update preference
-                    {# Finish this detail label. #}
+                    <!--end dt-->
                     </dt>
-                    {# Display the stored or calculated value for the preceding label. #}
+                    <!--shows Yes/No plus-->
                     <dd>
-                        {# Turn this stored on/off value into the readable labels shown here. #}
+                        <!--Yes/No from checkbox plus disabled notice-->
                         {{ rsvp.whatsapp_checkbox_submitted|yesno:'Yes,No' }} · live messaging disabled
-                    {# Finish this detail value. #}
+                    <!--end dd-->
                     </dd>
-                {# Finish this conditional section of the template. #}
+                <!--end whatsapp check-->
                 {% endif %}
-            {# Finish this detail list. #}
+            <!--end detail list-->
             </dl>
-            {# Show QR controls only when this event has QR confirmation enabled. #}
+            <!--only show the QR code image if QR confirmation is enabled for this event-->
             {% if rsvp.event.qr_confirmation_enabled %}
-                <!-- This image contains the UUID only; its URL still requires ownership. -->
-                {# Load the authorized UUID-only QR preview; the private URL still requires RSVP ownership. #}
+                <!--the QR encodes only the RSVP UUID (no private token); the image route still checks ownership-->
+                <!--?inline=1 tells the view to display the PNG inline instead of forcing a file download-->
                 <img class="qr-preview" src="{{ qr_url }}?inline=1" alt="QR confirmation containing RSVP reference {{ rsvp.pk }}" width="220" height="220">
-            {# Finish this conditional section of the template. #}
+            <!--end qr image check-->
             {% endif %}
-            {# Keep the existing related action buttons together. #}
+            <!--action buttons at the bottom; no-print hides them when printing the confirmation-->
             <div class="actions no-print">
-                {# Show QR controls only when this event has QR confirmation enabled. #}
+                <!--QR download button if enabled-->
                 {% if rsvp.event.qr_confirmation_enabled %}
-                    {# Download this RSVP's QR through its authorized account or guest route. #}
+                    <!--hits qr_url without ?inline=1 so the browser downloads the PNG-->
                     <a class="button" href="{{ qr_url }}">
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--button label-->
                         Download QR
-                    {# Finish this link. #}
+                    <!--end download qr link-->
                     </a>
-                {# Finish this conditional section of the template. #}
+                <!--end qr button check-->
                 {% endif %}
-                {# Open this RSVP's authorized details-editing form. #}
+                <!--link to edit attendee name or captured contact details-->
                 <a class="button secondary" href="{{ edit_url }}">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--button label-->
                     Update details
-                {# Finish this link. #}
+                <!--end edit link-->
                 </a>
-                {# Open the browser's print dialog without submitting a form. #}
+                <!--portal.js hooks #print-confirmation to open window.print()-->
                 <button class="button secondary" id="print-confirmation" type="button">
-                    {# Show the label of this existing action button. #}
+                    <!--button label-->
                     Print confirmation
-                {# Finish this button. #}
+                <!--end print button-->
                 </button>
-                {# Open the deletion confirmation without deleting anything on this GET request. #}
+                <!--goes to a confirmation page first so clicking this by mistake won't immediately delete the RSVP-->
                 <a class="danger-link" href="{{ delete_url }}">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--link label-->
                     Delete RSVP
-                {# Finish this link. #}
+                <!--end delete link-->
                 </a>
-            {# Finish this layout container. #}
+            <!--end actions-->
             </div>
-        {# Finish this section. #}
+        <!--end confirmation panel-->
         </section>
-        {# Show QR controls only when this event has QR confirmation enabled. #}
+        <!--extra note clarifying what the QR code contains-->
         {% if rsvp.event.qr_confirmation_enabled %}
-            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+            <!--security note under the card-->
             <p class="help-text">
-                {# Explain how the guest should keep their private management link safe. #}
+                <!--reassuring guests that scanning the QR doesn't expose their private management link-->
                 Your QR contains your RSVP reference only. It does not grant access to your private details or manage your booking.
-            {# Finish this paragraph. #}
+            <!--end help text-->
             </p>
-        {# Finish this conditional section of the template. #}
+        <!--end qr note check-->
         {% endif %}
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

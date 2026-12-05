@@ -1,191 +1,194 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Admin-only account directory with email search and links to create, edit, or delete attendee accounts.
+    Note: Accounts tied to existing events or RSVPs are protected from deletion and should be disabled instead.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--wider page container since we're showing a multi-column table-->
     <div class="container page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small uppercase label above the heading-->
         <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--eyebrow text-->
             ADMINISTRATION
-        {# Finish this paragraph. #}
+        <!--end eyebrow-->
         </p>
-        {# Display the main heading for this page. #}
+        <!--main page heading-->
         <h1>
-            {# Use this plain wording for the page or section heading. #}
+            <!--heading text-->
             Accounts
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--explaining that accounts tied to existing events or RSVPs can't be deleted, only disabled-->
         <p class="lead">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--intro text-->
             Review accounts or disable access. Accounts with related records are protected from deletion.
-        {# Finish this paragraph. #}
+        <!--end intro text-->
         </p>
-        <!-- The admin creation page reuses signup validation without changing sessions. -->
-        {# Keep the existing related action buttons together. #}
+        <!--creating an account here uses signup validation while keeping the admin logged in as themselves-->
+        <!--top action buttons-->
         <div class="actions">
-            {# Link to the administrator's attendee creation form. #}
+            <!--button to open the admin attendee-creation form-->
             <a class="button secondary" href="{% url 'user_create' %}">
-                {# Show this plain-language explanation or label within the surrounding page element. #}
+                <!--button label-->
                 Create attendee account
-            {# Finish this link. #}
+            <!--end create link-->
             </a>
-            {# Link to the administrator dashboard. #}
+            <!--link back to the main admin dashboard-->
             <a href="{% url 'admin_dashboard' %}">
-                {# Show this plain-language explanation or label within the surrounding page element. #}
+                <!--link label-->
                 Back to administration
-            {# Finish this link. #}
+            <!--end back link-->
             </a>
-        {# Finish this layout container. #}
+        <!--end actions-->
         </div>
-        {# Submit these search/filter values in the page URL without changing stored records. #}
+        <!--using GET for search so the search query stays in the URL and doesn't change any data-->
         <form method="get" class="filters">
-            {# Group these related elements for the simple page layout. #}
+            <!--wrapper for the email search input-->
             <div class="search-field">
-                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <!--label linked to the search box-->
                 <label for="user-search">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     Find by email
-                {# Finish this field label. #}
+                <!--end label-->
                 </label>
-                {# Accept the search phrase and keep it visible after filtering. #}
+                <!--keeps whatever email query was searched visible in the box after reload-->
                 <input id="user-search" name="q" value="{{ request.GET.q }}">
-            {# Finish this layout container. #}
+            <!--end search field-->
             </div>
-            {# Submit the existing form action with the readable label below. #}
+            <!--submit search filter-->
             <button class="button" type="submit">
-                {# Show the label of this existing action button. #}
+                <!--button label-->
                 Search
-            {# Finish this button. #}
+            <!--end search button-->
             </button>
-        {# Finish this form. #}
+        <!--end search form-->
         </form>
-        {# Allow this table to scroll sideways on a phone without widening the page. #}
+        <!--table-wrap lets wide tables scroll sideways on small phone screens without breaking the layout-->
         <div class="panel table-wrap">
-            {# Start a plain table for the authorized records supplied by the view. #}
+            <!--accounts table-->
             <table>
-                {# Group the table's column headings. #}
+                <!--column headers-->
                 <thead>
-                    {# Start one row of column headings or authorized record values. #}
+                    <!--header row-->
                     <tr>
-                        {# Name this table column so its values are clear. #}
+                        <!--user's full name column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Name
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--user's email column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Email
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--user's role/permission level column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Access
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--whether the account is enabled or disabled-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Active
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--edit/delete links column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Actions
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                    {# Finish this table row. #}
+                    <!--end header row-->
                     </tr>
-                {# Finish this table headings. #}
+                <!--end thead-->
                 </thead>
-                {# Group the data rows shown below the column headings. #}
+                <!--table body with one row per user account-->
                 <tbody>
-                    {# Repeat the following HTML for each permitted account in the administrator list. #}
+                    <!--loop through the filtered list of accounts from the view-->
                     {% for account in users %}
-                        {# Start one row of column headings or authorized record values. #}
+                        <!--one account row-->
                         <tr>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--full name cell-->
                             <td>
-                                {# Show this account's full name within the permitted account list. #}
+                                <!--calls User.get_full_name()-->
                                 {{ account.get_full_name }}
-                            {# Finish this table cell. #}
+                            <!--end name cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--email cell-->
                             <td>
-                                {# Show this account's email within the administrator-only account list. #}
+                                <!--account email-->
                                 {{ account.email }}
-                            {# Finish this table cell. #}
+                            <!--end email cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--role cell: check highest permission first-->
                             <td>
-                                {# Show the following HTML only when this condition is satisfied. #}
+                                <!--staff accounts are Administrators-->
                                 {% if account.is_staff %}
-                                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                                    <!--role label-->
                                     Administrator
-                                {# Show the following HTML only when this condition is satisfied. #}
+                                <!--otherwise check if they belong to the Organizers group-->
                                 {% elif account.is_organizer %}
-                                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                                    <!--role label-->
                                     Organizer
-                                {# Display this alternative when the preceding display condition is false. #}
+                                <!--everyone else is a normal Attendee-->
                                 {% else %}
-                                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                                    <!--role label-->
                                     Attendee
-                                {# Finish this conditional section of the template. #}
+                                <!--end role check-->
                                 {% endif %}
-                            {# Finish this table cell. #}
+                            <!--end role cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--active status cell-->
                             <td>
-                                {# Turn this stored on/off value into the readable labels shown here. #}
+                                <!--turns True/False into Yes/No-->
                                 {{ account.is_active|yesno:'Yes,No' }}
-                            {# Finish this table cell. #}
+                            <!--end active cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--edit and delete action links-->
                             <td>
-                                {# Link to the selected account's permitted edit form. #}
+                                <!--open edit form for this account-->
                                 <a href="{% url 'user_edit' account.pk %}">
-                                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                                    <!--link text-->
                                     Edit
-                                {# Finish this link. #}
+                                <!--end edit link-->
                                 </a>
-                                {# Show this plain-language explanation or label within the surrounding page element. #}
+                                <!--separator dot-->
                                 ·
-                                {# Link to the unused-account deletion confirmation. #}
+                                <!--open delete confirmation for this account-->
                                 <a href="{% url 'user_delete' account.pk %}">
-                                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                                    <!--link text-->
                                     Delete
-                                {# Finish this link. #}
+                                <!--end delete link-->
                                 </a>
-                            {# Finish this table cell. #}
+                            <!--end actions cell-->
                             </td>
-                        {# Finish this table row. #}
+                        <!--end account row-->
                         </tr>
-                    {# Show this explanation when the list above contains no records. #}
+                    <!--shown if no accounts matched the search-->
                     {% empty %}
-                        {# Start one row of column headings or authorized record values. #}
+                        <!--empty state row spanning all 5 columns-->
                         <tr>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--full-width message cell-->
                             <td colspan="5">
-                                {# Show this plain-language explanation or label within the surrounding page element. #}
+                                <!--empty message-->
                                 No accounts found.
-                            {# Finish this table cell. #}
+                            <!--end td-->
                             </td>
-                        {# Finish this table row. #}
+                        <!--end empty row-->
                         </tr>
-                    {# Finish the repeated HTML for this list of records. #}
+                    <!--end users loop-->
                     {% endfor %}
-                {# Finish this table records. #}
+                <!--end tbody-->
                 </tbody>
-            {# Finish this table. #}
+            <!--end table-->
             </table>
-        {# Finish this layout container. #}
+        <!--end table wrapper-->
         </div>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

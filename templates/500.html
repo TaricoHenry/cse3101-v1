@@ -1,28 +1,31 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: 500 server error fallback page shown when DEBUG is False and an unexpected error occurs.
+    Note: Advises visitors to check saved confirmations or My RSVPs before retrying so they don't double-book.-->
+<!--pulling in base.html so the user stays inside the normal site layout-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block that drops into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--keeping the error box centered and narrow-->
     <div class="container narrow page-space">
-        {# Display the main heading for this page. #}
+        <!--main heading letting the user know something broke on our side-->
         <h1>
-            {# Use this plain wording for the page or section heading. #}
+            <!--plain error heading-->
             Something went wrong.
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--helpful note so someone submitting an RSVP doesn't accidentally double-submit-->
         <p>
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--telling them to check their saved confirmation or My RSVPs first before trying again-->
             Please try again shortly. If you submitted an RSVP, check your saved confirmation or My RSVPs before submitting again.
-        {# Finish this paragraph. #}
+        <!--end explanation-->
         </p>
-        {# Link to the public event catalog. #}
+        <!--link back to the main events page-->
         <a href="{% url 'catalog' %}">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--link text-->
             Back to events
-        {# Finish this link. #}
+        <!--end link-->
         </a>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

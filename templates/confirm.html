@@ -1,55 +1,58 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Reusable confirmation screen shown before permanent actions (deleting RSVPs, accounts, categories, drafts, or cancelling events).
+    Note: Nothing is changed on GET; the action only runs after submitting the CSRF-protected POST form.-->
+<!--pulling in base.html for the header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--keeping the confirmation card centered and narrow-->
     <div class="container narrow page-space">
-        <!-- Destructive actions only happen after this page receives a POST. -->
-        {# Group these related elements for the simple page layout. #}
+        <!--nothing actually gets deleted on GET; the user has to click confirm to send the POST-->
+        <!--white bordered card holding the warning and action buttons-->
         <div class="panel">
-            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+            <!--small uppercase label alerting the user to double-check-->
             <p class="eyebrow">
-                {# Show this plain-language explanation or label within the surrounding page element. #}
+                <!--static confirmation label-->
                 PLEASE CONFIRM
-            {# Finish this paragraph. #}
+            <!--end eyebrow-->
             </p>
-            {# Display the main heading for this page. #}
+            <!--main question/heading sent from the view-->
             <h1>
-                {# Display the page heading supplied by this Django view. #}
+                <!--showing what action is about to happen-->
                 {{ title }}
-            {# Finish this main heading. #}
+            <!--end heading-->
             </h1>
-            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+            <!--extra details from the view (like the event title or user email being affected)-->
             <p class="lead">
-                {# Explain the action using the text supplied by this Django view. #}
+                <!--showing the description string-->
                 {{ description }}
-            {# Finish this paragraph. #}
+            <!--end description-->
             </p>
-            {# Submit this form with POST; the Django view will validate and authorize the operation. #}
+            <!--sending POST so accidental page refreshes or link prefetches don't delete anything-->
             <form method="post">
-                {# Add Django's hidden security token so another website cannot silently submit this form. #}
+                <!--security token Django requires on every POST form-->
                 {% csrf_token %}
-                {# Keep the existing related action buttons together. #}
+                <!--putting the confirm button and Go back link side by side-->
                 <div class="actions">
-                    {# Submit the existing form action with the readable label below. #}
+                    <!--red danger button that actually triggers the delete/cancel action-->
                     <button class="button danger" type="submit">
-                        {# Show this action's button label, using Save as the default if no label was supplied. #}
+                        <!--action button label sent from the view-->
                         {{ button }}
-                    {# Finish this button. #}
+                    <!--end confirm button-->
                     </button>
-                    {# Return to the permitted page without confirming the destructive action. #}
+                    <!--safe cancel link that takes the user back where they came from without changing anything-->
                     <a class="button secondary" href="{{ back_url }}">
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--cancel link text-->
                         Go back
-                    {# Finish this link. #}
+                    <!--end go back link-->
                     </a>
-                {# Finish this layout container. #}
+                <!--end actions-->
                 </div>
-            {# Finish this form. #}
+            <!--end confirmation form-->
             </form>
-        {# Finish this layout container. #}
+        <!--end panel-->
         </div>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

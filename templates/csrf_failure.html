@@ -1,19 +1,22 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!--Zakariya Bacchus
+    Summary: Friendly error page shown when Django rejects a POST request due to a missing or expired CSRF token.
+    Note: Confirms that no database changes were saved and prompts the user to reload a fresh form.-->
+<!--pulling in base.html so it still looks like part of the portal-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    <!-- A rejected POST has not changed any account or RSVP record. -->
-    {# Group these related elements for the simple page layout. #}
+    <!--no database changes happen when a POST fails CSRF, so it's safe for the user to reload and try again-->
+    <!--centered narrow column for the message-->
     <div class="container narrow page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small uppercase label explaining what went wrong-->
         <p class="eyebrow">FORM COULD NOT BE VERIFIED</p>
-        {# Display the main heading for this page. #}
+        <!--main heading telling the user what to do-->
         <h1>Please open a fresh form.</h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--plain explanation of why CSRF usually fails (expired session or stale tab) and confirming nothing was saved-->
         <p class="lead">Your session may have changed or the form may have expired. Return to the page, reload it and try again. No changes were saved from this request.</p>
-        {# Link to the public event catalog. #}
+        <!--link back to the main events list-->
         <a class="button" href="{% url 'catalog' %}">Back to events</a>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

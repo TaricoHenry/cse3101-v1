@@ -1,34 +1,37 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: 404 page-not-found error template extending base.html.
+    Note: Covers bad URLs, deleted RSVPs, and draft or pending events that are hidden from public view.-->
+<!--pulling in base.html so it still has our main header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block that drops into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--keeping the message in a narrower centered column-->
     <div class="container narrow page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small label showing the HTTP 404 status-->
         <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--static status text-->
             404 · PAGE NOT FOUND
-        {# Finish this paragraph. #}
+        <!--end eyebrow-->
         </p>
-        {# Display the main heading for this page. #}
+        <!--main heading for the missing page-->
         <h1>
-            {# Use this plain wording for the page or section heading. #}
+            <!--friendly wording instead of Django's default 404 page-->
             We couldn't find that page.
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--listing the most common reasons someone hits a 404 here-->
         <p class="lead">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--covers typos, deleted RSVPs, and draft/pending events that aren't public yet-->
             The link may be incorrect, the RSVP may have been deleted, or the event may not be publicly available.
-        {# Finish this paragraph. #}
+        <!--end explanation-->
         </p>
-        {# Link to the public event catalog. #}
+        <!--button to send the user back to the public event catalog-->
         <a class="button" href="{% url 'catalog' %}">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--button label-->
             Discover events
-        {# Finish this link. #}
+        <!--end link-->
         </a>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

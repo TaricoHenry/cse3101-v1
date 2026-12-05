@@ -1,69 +1,70 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!--Zakariya Bacchus
+    Summary: Login page for existing accounts using email and password.
+    Note: Preserves Django's `next` redirect parameter when bouncing from a protected URL; public guest events don't require login.-->
+<!--pulling in base.html so this page keeps the main header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named title area supplied by the parent template. #}
+<!--setting the browser tab title block from base.html-->
 {% block title %}
-    {# Show this plain-language explanation or label within the surrounding page element. #}
-    Log in · UG Events
-{# Finish this replacement area and return to the parent template layout. #}
+Log in · UG Events
 {% endblock %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
-    <div class="container narrow page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
-        <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
-            WELCOME BACK
-        {# Finish this paragraph. #}
-        </p>
-        {# Display the main heading for this page. #}
-        <h1>
-            {# Use this plain wording for the page or section heading. #}
+<!--keeping the login box narrow and centered-->
+<div class="container narrow page-space">
+    <!--small greeting label above the heading-->
+    <p class="eyebrow">
+        <!--static eyebrow text-->
+        WELCOME BACK
+        <!--end eyebrow-->
+    </p>
+    <!--main page heading-->
+    <h1>
+        <!--heading text-->
+        Log in
+        <!--end heading-->
+    </h1>
+    <!--short line explaining why someone would sign in-->
+    <p class="lead">
+        <!--subtext-->
+        Log in to manage your RSVPs and organizer tools.
+        <!--end subtext-->
+    </p>
+    <!--Django's AuthenticationForm logs in using the user's email address instead of a separate username-->
+    <!--using POST so credentials go in the request body instead of the URL-->
+    <form method="post" class="panel form-panel">
+        <!--security token Django requires so outside sites can't fake a login POST-->
+        {% csrf_token %}
+        <!--reusing the shared field renderer for email and password inputs plus any login errors-->
+        {% include 'includes/fields.html' %}
+        <!--if the user got bounced here from a protected page, remember where to send them back after login-->
+        {% if next %}
+        <!--hidden input passing the redirect target back to Django-->
+        <input type="hidden" name="next" value="{{ next }}">
+        <!--end next check-->
+        {% endif %}
+        <!--main login submit button-->
+        <button class="button" type="submit">
+            <!--button label-->
             Log in
-        {# Finish this main heading. #}
-        </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
-        <p class="lead">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
-            Log in to manage your RSVPs and organizer tools.
-        {# Finish this paragraph. #}
-        </p>
-        <!-- Django's AuthenticationForm uses the custom user's email identity. -->
-        {# Submit this form with POST; the Django view will validate and authorize the operation. #}
-        <form method="post" class="panel form-panel">
-            {# Add Django's hidden security token so another website cannot silently submit this form. #}
-            {% csrf_token %}
-            {# Render the shared field labels, inputs, hints and validation errors here. #}
-            {% include 'includes/fields.html' %}
-            {# Preserve Django's requested return page when redirecting through login. #}
-            {% if next %}
-                {# Carry this required hidden value through the form without showing an editable control. #}
-                <input type="hidden" name="next" value="{{ next }}">
-            {# Finish this conditional section of the template. #}
-            {% endif %}
-            {# Submit the existing form action with the readable label below. #}
-            <button class="button" type="submit">
-                {# Show the label of this existing action button. #}
-                Log in
-            {# Finish this button. #}
-            </button>
-        {# Finish this form. #}
-        </form>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
-        <p>
-            {# Show this plain-language explanation or label within the surrounding page element. #}
-            New here?
-            {# Link to the separate account signup page. #}
-            <a href="{% url 'signup' %}">
-                {# Show this plain-language explanation or label within the surrounding page element. #}
-                Create an account
-            {# Finish this link. #}
-            </a>
-            {# Show this plain-language explanation or label within the surrounding page element. #}
-            . Public guest events do not require one.
-        {# Finish this paragraph. #}
-        </p>
-    {# Finish this layout container. #}
-    </div>
-{# Finish this replacement area and return to the parent template layout. #}
+            <!--end button-->
+        </button>
+        <!--end login form-->
+    </form>
+    <!--helpful link for new users, reminding them public guest events don't require an account-->
+    <p>
+        <!--prompt text-->
+        New here?
+        <!--link to signup form-->
+        <a href="{% url 'signup' %}">
+            <!--link text-->
+            Create an account
+            <!--end signup link-->
+        </a>
+        <!--note about guest RSVPs-->
+        . Public guest events do not require one.
+        <!--end footer prompt-->
+    </p>
+    <!--end container-->
+</div>
+<!--end content block-->
 {% endblock %}

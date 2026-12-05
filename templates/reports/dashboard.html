@@ -1,357 +1,360 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Registration and capacity report shared by organizers (own events) and admins (all events) with filters and CSV export.
+    Note: Carries active GET filters into the CSV link; CSV omits WhatsApp numbers and private guest links, and counts reflect stored RSVPs only.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--wide page container for filters, summary cards and the breakdown table-->
     <div class="container page-space">
-        {# Group these related elements for the simple page layout. #}
+        <!--top header row with title on the left and CSV export button on the right-->
         <div class="section-heading">
-            {# Group these related elements for the simple page layout. #}
+            <!--title group-->
             <div>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--label changes depending on whether an admin or an organizer opened this page-->
                 <p class="eyebrow">
-                    {# Show administrator navigation or labels only for staff accounts; the view also checks access. #}
+                    <!--admins see PLATFORM REPORTS-->
                     {% if user.is_staff %}
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--admin prefix-->
                         PLATFORM
-                    {# Display this alternative when the preceding display condition is false. #}
+                    <!--organizers see ORGANIZER REPORTS-->
                     {% else %}
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--organizer prefix-->
                         ORGANIZER
-                    {# Finish this conditional section of the template. #}
+                    <!--end staff check-->
                     {% endif %}
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--shared suffix-->
                     REPORTS
-                {# Finish this paragraph. #}
+                <!--end eyebrow-->
                 </p>
-                {# Display the main heading for this page. #}
+                <!--main page heading-->
                 <h1>
-                    {# Use this plain wording for the page or section heading. #}
+                    <!--heading text-->
                     Registration reports
-                {# Finish this main heading. #}
+                <!--end heading-->
                 </h1>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--clear note that these counts show stored RSVP bookings, not actual door check-ins-->
                 <p class="lead">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--lead text-->
                     Current RSVP records and capacity. These figures do not measure attendance.
-                {# Finish this paragraph. #}
+                <!--end lead-->
                 </p>
-            {# Finish this layout container. #}
+            <!--end title group-->
             </div>
-            {# Link to the filtered registration CSV download. #}
+            <!--passes the active GET filters in export_query so the CSV matches the table shown below-->
             <a class="button" href="{% url 'export_csv' %}?{{ export_query }}">
-                {# Show this plain-language explanation or label within the surrounding page element. #}
+                <!--button label-->
                 Download filtered CSV
-            {# Finish this link. #}
+            <!--end csv link-->
             </a>
-        {# Finish this layout container. #}
+        <!--end section heading-->
         </div>
-        <!-- The same GET filters are carried into the CSV link. -->
-        {# Submit these search/filter values in the page URL without changing stored records. #}
+        <!--the same GET query parameters used here get passed into the CSV download link above-->
+        <!--filter bar for narrowing the report by keyword, category, status, or date range-->
         <form method="get" class="filters">
-            {# Group these related elements for the simple page layout. #}
+            <!--keyword search input-->
             <div class="search-field">
-                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <!--label linked to search input-->
                 <label for="report-search">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     Event search
-                {# Finish this field label. #}
+                <!--end label-->
                 </label>
-                {# Accept the search phrase and keep it visible after filtering. #}
+                <!--keeps the current search query filled in after filtering-->
                 <input id="report-search" name="q" value="{{ request.GET.q }}">
-            {# Finish this layout container. #}
+            <!--end search field-->
             </div>
-            {# Group these related elements for the simple page layout. #}
+            <!--category filter dropdown-->
             <div>
-                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <!--label linked to category select-->
                 <label for="report-category">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     Category
-                {# Finish this field label. #}
+                <!--end label-->
                 </label>
-                {# Show the existing filter choices in a plain browser dropdown. #}
+                <!--category select box-->
                 <select id="report-category" name="category">
-                    {# Add this dropdown choice and retain its selected state when the filter matches. #}
+                    <!--default option for all categories-->
                     <option value="">
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--option text-->
                         All categories
-                    {# Finish this dropdown option. #}
+                    <!--end option-->
                     </option>
-                    {# Repeat the following HTML for each available category. #}
+                    <!--loop through categories from the view-->
                     {% for category in categories %}
-                        {# Add this dropdown choice and retain its selected state when the filter matches. #}
+                        <!--keep selected category chosen after reload-->
                         <option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:'s' %}selected{% endif %}>
-                            {# Show this category's stored name. #}
+                            <!--category name-->
                             {{ category.name }}
-                        {# Finish this dropdown option. #}
+                        <!--end option-->
                         </option>
-                    {# Finish the repeated HTML for this list of records. #}
+                    <!--end category loop-->
                     {% endfor %}
-                {# Finish this dropdown. #}
+                <!--end category select-->
                 </select>
-            {# Finish this layout container. #}
+            <!--end category wrapper-->
             </div>
-            {# Group these related elements for the simple page layout. #}
+            <!--workflow status filter dropdown-->
             <div>
-                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <!--label linked to status select-->
                 <label for="report-status">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     Status
-                {# Finish this field label. #}
+                <!--end label-->
                 </label>
-                {# Show the existing filter choices in a plain browser dropdown. #}
+                <!--status select box-->
                 <select id="report-status" name="status">
-                    {# Add this dropdown choice and retain its selected state when the filter matches. #}
+                    <!--default option for all statuses-->
                     <option value="">
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--option text-->
                         All statuses
-                    {# Finish this dropdown option. #}
+                    <!--end option-->
                     </option>
-                    {# Repeat the following HTML for each permitted status filter value and its label. #}
+                    <!--loop through (value, label) pairs for each event status-->
                     {% for value,label in statuses %}
-                        {# Add this dropdown choice and retain its selected state when the filter matches. #}
+                        <!--keep selected status chosen after reload-->
                         <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>
-                            {# Display this value supplied by the authorized Django view. #}
+                            <!--status label-->
                             {{ label }}
-                        {# Finish this dropdown option. #}
+                        <!--end option-->
                         </option>
-                    {# Finish the repeated HTML for this list of records. #}
+                    <!--end status loop-->
                     {% endfor %}
-                {# Finish this dropdown. #}
+                <!--end status select-->
                 </select>
-            {# Finish this layout container. #}
+            <!--end status wrapper-->
             </div>
-            {# Group these related elements for the simple page layout. #}
+            <!--start date filter-->
             <div>
-                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <!--label linked to from-date picker-->
                 <label for="report-from">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     From
-                {# Finish this field label. #}
+                <!--end label-->
                 </label>
-                {# Use a plain browser date picker while preserving the current date filter value. #}
+                <!--date picker keeping current from value-->
                 <input id="report-from" type="date" name="from" value="{{ request.GET.from }}">
-            {# Finish this layout container. #}
+            <!--end from wrapper-->
             </div>
-            {# Group these related elements for the simple page layout. #}
+            <!--end date filter-->
             <div>
-                {# Connect this readable label to the matching input so clicking the label selects that control. #}
+                <!--label linked to to-date picker-->
                 <label for="report-to">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     To
-                {# Finish this field label. #}
+                <!--end label-->
                 </label>
-                {# Use a plain browser date picker while preserving the current date filter value. #}
+                <!--date picker keeping current to value-->
                 <input id="report-to" type="date" name="to" value="{{ request.GET.to }}">
-            {# Finish this layout container. #}
+            <!--end to wrapper-->
             </div>
-            {# Submit the existing form action with the readable label below. #}
+            <!--submit filters button-->
             <button class="button" type="submit">
-                {# Show the label of this existing action button. #}
+                <!--button label-->
                 Apply
-            {# Finish this button. #}
+            <!--end apply button-->
             </button>
-        {# Finish this form. #}
+        <!--end filter form-->
         </form>
-        {# Group the current report totals in simple summary boxes. #}
+        <!--summary totals calculated over the currently filtered events-->
         <div class="stat-grid">
-            {# Group these related elements for the simple page layout. #}
+            <!--stat 1: how many events matched the filters-->
             <div class="stat">
-                {# Group this short label or dynamic value within the surrounding text. #}
+                <!--stat label-->
                 <span>
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     Events in view
-                {# Finish this inline text group. #}
+                <!--end span-->
                 </span>
-                {# Emphasize this label or important notice using ordinary bold text. #}
+                <!--count-->
                 <strong>
-                    {# Display this value supplied by the authorized Django view. #}
+                    <!--number of events in the table below-->
                     {{ events|length }}
-                {# Finish this emphasized text. #}
+                <!--end strong-->
                 </strong>
-            {# Finish this layout container. #}
+            <!--end stat 1-->
             </div>
-            {# Group these related elements for the simple page layout. #}
+            <!--stat 2: total stored RSVPs across those events-->
             <div class="stat">
-                {# Group this short label or dynamic value within the surrounding text. #}
+                <!--stat label-->
                 <span>
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     Stored RSVPs
-                {# Finish this inline text group. #}
+                <!--end span-->
                 </span>
-                {# Emphasize this label or important notice using ordinary bold text. #}
+                <!--count-->
                 <strong>
-                    {# Show the current stored RSVP total for the filtered report. #}
+                    <!--total RSVPs-->
                     {{ total_rsvps }}
-                {# Finish this emphasized text. #}
+                <!--end strong-->
                 </strong>
-            {# Finish this layout container. #}
+            <!--end stat 2-->
             </div>
-            {# Group these related elements for the simple page layout. #}
+            <!--stat 3: how many of those RSVPs came from guests without accounts-->
             <div class="stat">
-                {# Group this short label or dynamic value within the surrounding text. #}
+                <!--stat label-->
                 <span>
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     Guest RSVPs
-                {# Finish this inline text group. #}
+                <!--end span-->
                 </span>
-                {# Emphasize this label or important notice using ordinary bold text. #}
+                <!--count-->
                 <strong>
-                    {# Show the current guest reservation count for the filtered report. #}
+                    <!--total guest RSVPs-->
                     {{ guest_total }}
-                {# Finish this emphasized text. #}
+                <!--end strong-->
                 </strong>
-            {# Finish this layout container. #}
+            <!--end stat 3-->
             </div>
-            {# Group these related elements for the simple page layout. #}
+            <!--stat 4: combined seat capacity across the filtered events-->
             <div class="stat">
-                {# Group this short label or dynamic value within the surrounding text. #}
+                <!--stat label-->
                 <span>
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--label text-->
                     Total capacity
-                {# Finish this inline text group. #}
+                <!--end span-->
                 </span>
-                {# Emphasize this label or important notice using ordinary bold text. #}
+                <!--count-->
                 <strong>
-                    {# Show the combined seat capacity of the filtered events. #}
+                    <!--sum of event capacities-->
                     {{ total_capacity }}
-                {# Finish this emphasized text. #}
+                <!--end strong-->
                 </strong>
-            {# Finish this layout container. #}
+            <!--end stat 4-->
             </div>
-        {# Finish this layout container. #}
+        <!--end stat grid-->
         </div>
-        {# Allow this table to scroll sideways on a phone without widening the page. #}
+        <!--scrollable table wrapper for smaller screens-->
         <div class="panel table-wrap">
-            {# Start a plain table for the authorized records supplied by the view. #}
+            <!--per-event capacity and registration breakdown table-->
             <table>
-                {# Group the table's column headings. #}
+                <!--column headers-->
                 <thead>
-                    {# Start one row of column headings or authorized record values. #}
+                    <!--header row-->
                     <tr>
-                        {# Name this table column so its values are clear. #}
+                        <!--event title column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Event
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--event status column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Status
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--booked vs capacity column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             RSVPs
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--guest vs logged-in account split column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Guests / accounts
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--seats still open column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Remaining
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                        {# Name this table column so its values are clear. #}
+                        <!--percentage filled bar column-->
                         <th>
-                            {# Use this label for the table column. #}
+                            <!--column title-->
                             Utilization
-                        {# Finish this column heading. #}
+                        <!--end th-->
                         </th>
-                    {# Finish this table row. #}
+                    <!--end header row-->
                     </tr>
-                {# Finish this table headings. #}
+                <!--end thead-->
                 </thead>
-                {# Group the data rows shown below the column headings. #}
+                <!--table body with one row per filtered event-->
                 <tbody>
-                    {# Repeat the following HTML for each permitted event in this list or page. #}
+                    <!--loop through the authorized events matching the filters-->
                     {% for event in events %}
-                        {# Start one row of column headings or authorized record values. #}
+                        <!--one event report row-->
                         <tr>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--clickable event title linking to its registrants list-->
                             <td>
-                                {# Link to the event's authorized registrant list. #}
+                                <!--open registrant list for this event-->
                                 <a href="{% url 'registrants' event.pk %}">
-                                    {# Show the event title from the database. #}
+                                    <!--event title-->
                                     {{ event.title }}
-                                {# Finish this link. #}
+                                <!--end link-->
                                 </a>
-                            {# Finish this table cell. #}
+                            <!--end event cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--status cell-->
                             <td>
-                                {# Show Django's readable label for the event's current status. #}
+                                <!--readable status label-->
                                 {{ event.get_status_display }}
-                            {# Finish this table cell. #}
+                            <!--end status cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--RSVPs out of total capacity-->
                             <td>
-                                {# Show the permitted event value supplied or calculated by the view. #}
+                                <!--booked count vs capacity-->
                                 {{ event.rsvp_total }} / {{ event.capacity }}
-                            {# Finish this table cell. #}
+                            <!--end rsvp cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--guest vs signed-in account RSVP breakdown-->
                             <td>
-                                {# Show the permitted event value supplied or calculated by the view. #}
+                                <!--guest count / account count-->
                                 {{ event.guest_total }} / {{ event.account_total }}
-                            {# Finish this table cell. #}
+                            <!--end split cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--remaining seats cell-->
                             <td>
-                                {# Show the permitted event value supplied or calculated by the view. #}
+                                <!--seats left-->
                                 {{ event.seats_left }}
-                            {# Finish this table cell. #}
+                            <!--end remaining cell-->
                             </td>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--visual occupancy bar + percentage-->
                             <td>
-                                {# Show used capacity as a simple bar based on current registrations. #}
+                                <!--outer track for the green progress bar-->
                                 <div class="capacity-bar">
-                                    {# Group this short label or dynamic value within the surrounding text. #}
+                                    <!--inner bar sized dynamically by the occupancy percentage-->
                                     <span style="width: {{ event.occupancy }}%">
-                                    {# Finish this inline text group. #}
+                                    <!--end bar fill-->
                                     </span>
-                                {# Finish this layout container. #}
+                                <!--end capacity bar-->
                                 </div>
-                                {# Show the percentage of capacity occupied by current stored RSVPs. #}
+                                <!--percentage number-->
                                 {{ event.occupancy }}%
-                            {# Finish this table cell. #}
+                            <!--end utilization cell-->
                             </td>
-                        {# Finish this table row. #}
+                        <!--end event row-->
                         </tr>
-                    {# Show this explanation when the list above contains no records. #}
+                    <!--shown when no events match the current filters-->
                     {% empty %}
-                        {# Start one row of column headings or authorized record values. #}
+                        <!--empty state row spanning all 6 columns-->
                         <tr>
-                            {# Show this record's value in the appropriate table column. #}
+                            <!--full-width message cell-->
                             <td colspan="6">
-                                {# Show this plain-language explanation or label within the surrounding page element. #}
+                                <!--empty message-->
                                 No events match these filters.
-                            {# Finish this table cell. #}
+                            <!--end td-->
                             </td>
-                        {# Finish this table row. #}
+                        <!--end empty row-->
                         </tr>
-                    {# Finish the repeated HTML for this list of records. #}
+                    <!--end events loop-->
                     {% endfor %}
-                {# Finish this table records. #}
+                <!--end tbody-->
                 </tbody>
-            {# Finish this table. #}
+            <!--end table-->
             </table>
-        {# Finish this layout container. #}
+        <!--end table wrapper-->
         </div>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--privacy reminder explaining what gets included or left out of the CSV download-->
         <p class="help-text">
-            {# Explain how the guest should keep their private management link safe. #}
+            <!--privacy/scope note-->
             CSV includes authorized stored email snapshots. WhatsApp numbers and private management links are omitted. Permanently deleted RSVPs are not counted.
-        {# Finish this paragraph. #}
+        <!--end help text-->
         </p>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

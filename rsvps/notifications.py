@@ -1,70 +1,118 @@
-"""An optional demonstration HTTP hook, not a live messaging service."""
-# Write useful application messages without exposing private data.
+# Zakariya Bacchus
+# Summary: Send an optional Brevo confirmation email after a new RSVP commits.
+# Note: Only the owner's confirmation email receives their management link; QR codes stay UUID-only.
+"""Send confirmation emails only when Brevo credentials and a sender are configured."""
+# Log only a generic failure message so contact details and credentials stay private.
 import logging
-# Encode the limited notification payload as JSON.
+# Encode Brevo's request body using Python's built-in JSON support.
 import json
-# Catch HTTP and connection errors from the optional notification hook.
+# Encode the QR image in the format Brevo expects for an email attachment.
+from base64 import b64encode
+# Build the PNG in memory without saving a file on the server.
+from io import BytesIO
+# Catch provider rejections and connection failures without undoing a booking.
 from urllib.error import HTTPError, URLError
-# Send the optional HTTP POST using Python's built-in HTTP tools.
+# Make the HTTPS request without adding an email SDK or another dependency.
 from urllib.request import Request, urlopen
-# Read the shared Django settings, including the selected user model.
+# Reuse the QR library already installed for the portal's QR downloads.
+import qrcode
+# Read the sender and API key from the project's private environment settings.
 from django.conf import settings
+# Format event times in the portal's configured Guyana timezone.
+from django.utils import timezone
 
-# Use this module's logger for safe hook-failure messages.
+# Use the project's existing filtered logging configuration.
 logger = logging.getLogger(__name__)
 
+# Keep the API key directed to Brevo's fixed transactional-email endpoint.
+BREVO_API_URL = "https://api.brevo.com/v3/smtp/email"
 
-# Call the optional demonstration endpoint without undoing a confirmed RSVP.
-def notify_registration(rsvp_id):
-    # Import here to keep model imports simple during Django startup.
+
+# The existing service calls this only after a new RSVP has committed successfully.
+def send_rsvp_hook(rsvp_id, management_url=""):
+    # Import here to avoid circular imports during Django startup.
     from rsvps.models import RSVP
 
-    # Skip the HTTP hook when no demonstration endpoint has been configured.
-    if not settings.NOTIFICATION_URL:
-        # Report that the hook was skipped because no endpoint was configured.
+    # Leave email disabled until both the API key and verified sender are supplied.
+    if not settings.BREVO_API_KEY or not settings.BREVO_SENDER_EMAIL:
+        # Missing email configuration must never prevent normal registration.
         return "unconfigured"
-    # Keep the requested RSVP record for the current authorized operation.
+    # Load the saved booking and event together; the booking may already be deleted.
     rsvp = RSVP.objects.select_related("event").filter(pk=rsvp_id).first()
-    # Stop if this RSVP was removed before the after-commit callback ran.
+    # Do not send a confirmation for a booking that no longer exists.
     if rsvp is None:
-        # Report that there is no longer an RSVP for this callback reference.
         return "missing"
-    # Skip the email-based demonstration hook when this RSVP did not collect an email.
+    # Use only the email actually collected for this RSVP, including guest bookings.
     if not rsvp.email_snapshot:
-        # Skip a reservation with no collected email destination for this demonstration hook.
+        # Name-only and WhatsApp-only RSVPs keep their on-screen confirmation.
         return "ineligible"
-    # Build only the notification data required by the configured demonstration endpoint.
+
+    # Display the event start time in the same timezone used by the portal.
+    start = timezone.localtime(rsvp.event.starts_at, timezone.get_default_timezone()).strftime("%d %B %Y at %I:%M %p")
+    # Send plain text so the message needs no Brevo template or external images.
+    content = (
+        # Confirm the booking without making any physical-attendance claim.
+        "Your RSVP is confirmed.\n\n"
+        # Include the public event information needed to plan the visit.
+        f"Event: {rsvp.event.title}\n"
+        f"Starts: {start} ({settings.TIME_ZONE})\n"
+        f"Venue: {rsvp.event.venue}\n"
+        # The UUID is a reference only, not a private management credential.
+        f"RSVP reference: {rsvp.pk}\n\n"
+    )
+    # New browser registrations supply the existing owner-only management link.
+    if management_url:
+        # Include a clickable absolute URL in the plain-text confirmation.
+        content += f"Manage reservation:\n{management_url}\n\n"
+        # Account bookings still require the same owner to sign in.
+        if rsvp.attendee_user_id:
+            # The email link does not bypass account ownership checks.
+            content += "Sign in with the account used for this reservation."
+        else:
+            # Make clear that a guest link grants access to edit or cancel this booking.
+            content += "Keep this link private. Anyone with it can manage your reservation."
+    else:
+        # Preserve the existing guidance for callers without a browser site address.
+        content += "Account bookings can be managed in My RSVPs. Guests should keep the private management link shown after registration."
+    # Use Brevo's required sender, recipient, subject and message-body fields.
     payload = {
-        # Identify this limited HTTP payload as a demonstration RSVP confirmation.
-        "kind": "rsvp_confirmation_demo",
-        # Include the event reference needed by the configured endpoint.
-        "event_id": rsvp.event_id,
-        # Include the RSVP UUID reference, never the private guest-management secret.
-        "rsvp_id": str(rsvp.pk),
-        # Include only the email actually captured on this RSVP as the demonstration destination.
-        "email": rsvp.email_snapshot,
+        # This address must be configured as a sender in the user's Brevo account.
+        "sender": {"email": settings.BREVO_SENDER_EMAIL, "name": settings.BREVO_SENDER_NAME},
+        # Send one confirmation to this RSVP's collected address only.
+        "to": [{"email": rsvp.email_snapshot}],
+        # Keep the subject recognizable when the attendee checks their inbox.
+        "subject": f"RSVP confirmed: {rsvp.event.title}",
+        # Deliver the approved management link only to this RSVP's collected email.
+        "textContent": content,
     }
-    # Prepare request headers without putting credentials in the payload or logs.
-    headers = {}
-    # Add endpoint authorization only when a credential was configured.
-    if settings.NOTIFICATION_API_KEY:
-        # Set the endpoint's authorization or JSON header without displaying it.
-        headers["Authorization"] = f"Bearer {settings.NOTIFICATION_API_KEY}"
-    # Handle the expected failure below so an invalid request gets a useful response.
+    # Authenticate with Brevo's API-key header, rather than a Bearer or SMTP password.
+    headers = {"api-key": settings.BREVO_API_KEY, "Content-Type": "application/json", "Accept": "application/json"}
+    # Keep the request short and do not retry automatically or hold a database lock.
     try:
-        # Set the endpoint's authorization or JSON header without displaying it.
-        headers["Content-Type"] = "application/json"
-        # Build the JSON POST request for the optional endpoint.
-        request = Request(settings.NOTIFICATION_URL, data=json.dumps(payload).encode(), headers=headers, method="POST")
-        # Open the demonstration HTTP response with a timeout and close it after reading.
+        # Respect the event's existing QR switch; other confirmations stay text-only.
+        if rsvp.event.qr_confirmation_enabled:
+            # Hold this booking's QR image in a temporary memory buffer.
+            output = BytesIO()
+            # Encode only the RSVP UUID, matching the portal's existing QR download.
+            qrcode.make(str(rsvp.pk)).save(output, format="PNG")
+            # Attach the PNG directly so no public file URL or private guest link is needed.
+            payload["attachment"] = [{
+                # Brevo requires base64 text for an attachment provided as file content.
+                "content": b64encode(output.getvalue()).decode("ascii"),
+                # Use the same recognizable filename as the portal's QR download.
+                "name": f"ug-rsvp-{rsvp.pk}.png",
+            }]
+        # Encode Unicode event names safely as UTF-8 JSON.
+        request = Request(BREVO_API_URL, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+        # A timeout or provider rejection is caught below after the RSVP is committed.
         with urlopen(request, timeout=5) as response:
-            # Read at most a small response body; no persistent delivery record is created.
+            # Discard the response instead of logging addresses or provider details.
             response.read(1024)
-        # Report that the HTTP endpoint accepted the request, without claiming message delivery.
+        # Accepted by Brevo does not guarantee delivery to the recipient's inbox.
         return "accepted"
-    # Handle an endpoint failure or timeout without touching the already committed RSVP.
+    # Handle failed authentication, rate limits, timeouts and connection errors safely.
     except (HTTPError, URLError, TimeoutError, OSError, ValueError):
-        # Do not log destinations, request bodies, credentials or private links.
-        logger.warning("Optional notification hook failed; the RSVP remains confirmed.")
-        # Report the hook failure while leaving the committed RSVP intact.
+        # Do not expose the request, API key, recipient or provider response in logs.
+        logger.warning("Brevo confirmation email failed; the RSVP remains confirmed.")
+        # Leave the committed booking intact even if no email was accepted.
         return "failed"

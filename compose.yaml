@@ -1,70 +1,111 @@
-# Keep Django and MariaDB as two separate local services.
+### Tarico Henry
+### DOCKER COMPOSE FILE FOR RUNNING THE PORTAL AND OUR MARIADB DB TOGETHER
+## WE TRACK THIS SO EVERONE CAN START WITH THE SAME SERVICES AND PORT MAPPING
+## DJANGO AND THE DB ARE SEPERATE CONTAINERS , THE DATA LIVES IN A NAMED VOLUME
+## COMMENTS GO THRU THE SETUP END 2 END SO THE GROUP CAN EXPLAIN WHAT EACH PART DOES
+
+# services is the list of containers Compose needs for this project.
+# db stores the records and web runs Django; Compose connects them on its normal
+# project network so we dont need to find the db container's changing IP address.
 services:
-  # This service stores the portal's database tables.
+  # db is both our service name and the hostname Django uses inside Docker.
+  # This is an actual MariaDB server, so records are stored outside Python's memory
+  # and the web container can be replaced without taking the database files with it.
   db:
-    # Use the MariaDB version already selected for this project.
+    # Use the MariaDB 11.4 image instead of just asking for latest each time.
+    # This keeps the group on the same version family when we build on another laptop.
     image: mariadb:11.4
-    # Pass initialization values into the database container.
+    # These env values are read by the MariaDB image when it prepares a NEW data folder.
+    # Important for explaining reruns: changing a password here doesnt automatically
+    # change the matching account inside a db that is already saved in the volume.
     environment:
-      # Create the project database when this volume is first initialized.
+      # Take DB_NAME from the local env settings , or use ug_events if it is missing/empty.
+      # On first initialization MariaDB makes this database for the application tables.
       MARIADB_DATABASE: ${DB_NAME:-ug_events}
-      # Create the application database account with this name.
+      # Django connects as this application user instead of using the root account.
+      # The default matches our local setup, but each person's env can supply the name.
       MARIADB_USER: ${DB_USER:-ug_events}
-      # Read its password from .env and stop if it is missing.
+      # The :? part makes Compose stop if DB_PASSWORD is missing or empty.
+      # We want a clear setup error here rather than starting with an accidental blank password.
       MARIADB_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env first}
-      # Read a separate administrator password for the database container.
+      # Root is the database administrator and has its own required password.
+      # Keep the actual value in .env; comments and the shared compose file only show its name.
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
-    # Allow local tools on this computer to reach the database.
+    # ports describes connections FROM this laptop into the database container.
+    # Django in the other container uses db:3306 instead of going through this mapping.
     ports:
-      # Map this computer's local port 3307 to the container's database port 3306.
+      # Read this as local-address:local-port:container-port. 3307 is our local default,
+      # while MariaDB still listens on 3306 inside Docker. 127.0.0.1 keeps this local.
       - "127.0.0.1:${DB_PORT:-3307}:3306"
-    # Save database files outside the disposable container filesystem.
+    # Attach storage that belongs to Docker rather than to a disposable container layer.
+    # This is why restarting or recreating the db container can keep our existing records.
     volumes:
-      # Mount the persistent named volume at MariaDB's data directory.
+      # mariadb_data is the volume declared at the bottom. /var/lib/mysql is where
+      # this MariaDB image writes its actual database files , not our Python source files.
       - mariadb_data:/var/lib/mysql
-    # Wait for MariaDB to be ready before letting Django start.
+    # A started container isnt always ready to accept queries straight away.
+    # This healthcheck gives web a readiness signal before it tries migrations or seeding.
     healthcheck:
-      # Confirm both a working connection and completed InnoDB initialization.
+      # Use the helper included in the MariaDB image to check connectivity and InnoDB startup.
+      # CMD passes these as arguments directly, so this check doesnt need our own shell scrip.
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      # Check readiness every five seconds during startup.
+      # Try the readiness check every five seconds while Docker monitors the service.
       interval: 5s
-      # Allow each readiness check up to five seconds to finish.
+      # One check gets five seconds to finish before Docker counts it as a failure.
       timeout: 5s
-      # Allow enough checks for a fresh database to initialize.
+      # Twenty consecutive failures mark the db unhealthy; a new data folder may need
+      # several checks while MariaDB builds its internal tables for the first time.
       retries: 20
-    # Restart an unexpectedly stopped service, but respect a manual stop.
+    # Let Docker restart the service after an unexpected exit.
+    # A manual stop is respected, so this doesnt keep undoing us when we stop the project.
     restart: unless-stopped
 
-  # This service runs the ordinary Django application.
+  # web is our ordinary Django application, with no seperate frontend service.
+  # Its Dockerfile runs scripts/start.sh, which applies migrations, optionally seeds
+  # demo records and finally starts the local Django development server.
   web:
-    # Build its image from the Dockerfile in the project root.
+    # The dot means build using this project directory and the Dockerfile inside it.
+    # That Dockerfile installs the project's locked Python dependencies into the image.
     build: .
-    # Load local Django settings and passwords without putting them in this file.
+    # Give Django the settings from our local .env file, including its signing key
+    # and optional email configuration. We dont write the actual secrets in this file.
     env_file: .env
-    # Override only the connection details that differ inside Docker.
+    # These explicit values override the same names loaded through env_file.
+    # The native setup and Docker setup reach MariaDB differently, so these 2 must change.
     environment:
-      # Other containers can reach MariaDB using its service name, db.
+      # Inside web, localhost would mean web itself. db is the other service's hostname
+      # on the Compose network, which is where the real database server is running.
       DB_HOST: db
-      # Use MariaDB's internal port rather than the computer's mapped port.
+      # Container-to-container traffic uses MariaDB's internal port 3306.
+      # The laptop's 3307 mapping is only for connections coming from outside that network.
       DB_PORT: 3306
-    # Expose Django only on this computer's loopback address.
+    # Publish the Django server so a browser on this laptop can reach the portal.
+    # Keeping the host address at 127.0.0.1 makes this our local coursework setup.
     ports:
-      # Open http://127.0.0.1:8000/ in the browser to use the portal.
+      # WEB_PORT can choose the laptop's port; Django still uses 8000 inside web.
+      # With the default setting we open http://127.0.0.1:8000/ to use the app.
       - "127.0.0.1:${WEB_PORT:-8000}:8000"
-    # Let the development container use the current checkout's files.
+    # Mount our checkout into the running container for local development.
+    # This lets Django see the files we edit on the laptop without copying them by hand.
     volumes:
-      # Make source changes available in /app without copying them manually.
+      # The left dot is this project folder and /app is the application's working folder.
+      # This bind mount exposes the current checkout there while the container is running.
       - .:/app
-    # Start Django only after the database readiness check succeeds.
+    # Tell Compose about the startup dependency , because migrations need a working db.
+    # Starting the two containers together would otherwise allow Django to arrive too early.
     depends_on:
-      # Refer to the database service defined above.
+      # Match the exact db service name from above so Compose knows which one to check.
       db:
-        # Require a healthy database, not just a created container.
+        # Wait for a successful healthcheck before starting web. This controls startup;
+        # it doesnt promise that the database can never disconnect later while the app runs.
         condition: service_healthy
-    # Keep the existing development restart behaviour.
+    # Keep the same restart behaviour as the db , including respecting a manual stop.
+    # When web starts again its startup scrip runs again, so migrations must be repeatable.
     restart: unless-stopped
 
-# Declare the persistent storage used by the database service above.
+# This top-level volumes section declares the named storage referenced by db.
+# Compose normally prefixes its real Docker name with the project name to seperate projects.
 volumes:
-  # Docker keeps this volume when containers are removed without the -v option.
+  # Ordinary docker compose down keeps this volume. Adding -v removes it and its saved db
+  # records, so container cleanup and deleting the actual project data are different actions.
   mariadb_data:

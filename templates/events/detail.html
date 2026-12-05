@@ -1,231 +1,232 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Public event detail page showing event info, schedule, venue, remaining seats, and the Reserve button when open.
+    Note: Never exposes registrant lists or attendee contacts; lists required fields and QR availability before booking.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named title area supplied by the parent template. #}
+<!--set browser tab title to the event's title-->
 {% block title %}
-    {# Display this value supplied by the authorized Django view. #}
     {{ event.title }} · UG Events
-{# Finish this replacement area and return to the parent template layout. #}
 {% endblock %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--main page container-->
     <div class="container page-space">
-        {# Link to the public event catalog. #}
+        <!--link back to the main event catalog-->
         <a class="back-link" href="{% url 'catalog' %}">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--link text-->
             Back to events
-        {# Finish this link. #}
+        <!--end back link-->
         </a>
-        {# Arrange the event details beside their booking or preview panel. #}
+        <!--two-column layout: event story on the left, registration sidebar on the right-->
         <div class="detail-grid">
-            {# Put this event or reservation into its own plain content box. #}
+            <!--left column: event details-->
             <article>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--event category shown above the title-->
                 <p class="eyebrow">
-                    {# Show the category assigned to this event. #}
+                    <!--category name-->
                     {{ event.category.name }}
-                {# Finish this paragraph. #}
+                <!--end eyebrow-->
                 </p>
-                {# Display the main heading for this page. #}
+                <!--main event heading-->
                 <h1>
-                    {# Show the event title from the database. #}
+                    <!--event title-->
                     {{ event.title }}
-                {# Finish this main heading. #}
+                <!--end heading-->
                 </h1>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--shows who is hosting the event-->
                 <p class="lead">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--organizer's full name-->
                     Hosted by {{ event.organizer.get_full_name }}
-                {# Finish this paragraph. #}
+                <!--end lead-->
                 </p>
-                {# Group these related elements for the simple page layout. #}
+                <!--date and venue highlight strip-->
                 <div class="detail-banner">
-                    {# Group this short label or dynamic value within the surrounding text. #}
+                    <!--big day number-->
                     <span>
-                        {# Format this stored timestamp for display in Guyana's local time. #}
+                        <!--day of month (e.g. 05)-->
                         {{ event.starts_at|date:'d' }}
-                    {# Finish this inline text group. #}
+                    <!--end day span-->
                     </span>
-                    {# Group these related elements for the simple page layout. #}
+                    <!--month, year, weekday and start time-->
                     <div>
-                        {# Format this stored timestamp for display in Guyana's local time. #}
+                        <!--month and year-->
                         {{ event.starts_at|date:'F Y' }}
-                        {# Start a new text line without creating a separate paragraph. #}
+                        <!--line break between month/year and time-->
                         <br>
-                        {# Format this stored timestamp for display in Guyana's local time. #}
+                        <!--day of week and time-->
                         {{ event.starts_at|date:'l · g:i a' }}
-                    {# Finish this layout container. #}
+                    <!--end date text-->
                     </div>
-                    {# Emphasize this label or important notice using ordinary bold text. #}
+                    <!--venue name highlighted in bold-->
                     <strong>
-                        {# Show the event's stored location. #}
+                        <!--event venue-->
                         {{ event.venue }}
-                    {# Finish this emphasized text. #}
+                    <!--end venue-->
                     </strong>
-                {# Finish this layout container. #}
+                <!--end detail banner-->
                 </div>
-                {# Display the heading for this section. #}
+                <!--section heading for the full writeup-->
                 <h2>
-                    {# Use this plain wording for the page or section heading. #}
+                    <!--heading text-->
                     About this event
-                {# Finish this section heading. #}
+                <!--end section heading-->
                 </h2>
-                {# Group these related elements for the simple page layout. #}
+                <!--full event description formatted with paragraph tags-->
                 <div class="prose">
-                    {# Display the event description while preserving its paragraph breaks. #}
+                    <!--linebreaks converts double newlines into <p> tags and single ones into <br>-->
                     {{ event.description|linebreaks }}
-                {# Finish this layout container. #}
+                <!--end prose-->
                 </div>
-            {# Finish this record box. #}
+            <!--end event article-->
             </article>
-            <!-- A public event page never contains a registrant list. -->
-            {# Group the related booking or saved/live RSVP preview panel. #}
+            <!--public detail page only shows seat counts and rules, never registrant names or contacts-->
+            <!--right column: registration info and Reserve button-->
             <aside class="panel booking-panel">
-                {# Group this short label or dynamic value within the surrounding text. #}
+                <!--status badge (Published, Cancelled, etc.)-->
                 <span class="badge">
-                    {# Show Django's readable label for the event's current status. #}
+                    <!--readable status name-->
                     {{ event.get_status_display }}
-                {# Finish this inline text group. #}
+                <!--end badge-->
                 </span>
-                {# Display the heading for this section. #}
+                <!--sidebar heading-->
                 <h2>
-                    {# Use this plain wording for the page or section heading. #}
+                    <!--heading text-->
                     Event registration
-                {# Finish this section heading. #}
+                <!--end sidebar heading-->
                 </h2>
-                {# Group the labels and values for this event or RSVP. #}
+                <!--key-value summary list of event logistics-->
                 <dl class="detail-list">
-                    {# Name the event/RSVP detail whose value follows. #}
+                    <!--location label-->
                     <dt>
-                        {# Use this label for the value shown next in the details list. #}
+                        <!--label text-->
                         Where
-                    {# Finish this detail label. #}
+                    <!--end dt-->
                     </dt>
-                    {# Display the stored or calculated value for the preceding label. #}
+                    <!--location value-->
                     <dd>
-                        {# Show the event's stored location. #}
+                        <!--event venue-->
                         {{ event.venue }}
-                    {# Finish this detail value. #}
+                    <!--end dd-->
                     </dd>
-                    {# Name the event/RSVP detail whose value follows. #}
+                    <!--start time label-->
                     <dt>
-                        {# Use this label for the value shown next in the details list. #}
+                        <!--label text-->
                         Starts
-                    {# Finish this detail label. #}
+                    <!--end dt-->
                     </dt>
-                    {# Display the stored or calculated value for the preceding label. #}
+                    <!--start time value-->
                     <dd>
-                        {# Format this stored timestamp for display in Guyana's local time. #}
+                        <!--formatted start datetime-->
                         {{ event.starts_at|date:'j M Y, g:i a' }}
-                    {# Finish this detail value. #}
+                    <!--end dd-->
                     </dd>
-                    {# Name the event/RSVP detail whose value follows. #}
+                    <!--end time label-->
                     <dt>
-                        {# Use this label for the value shown next in the details list. #}
+                        <!--label text-->
                         Ends
-                    {# Finish this detail label. #}
+                    <!--end dt-->
                     </dt>
-                    {# Display the stored or calculated value for the preceding label. #}
+                    <!--end time value-->
                     <dd>
-                        {# Format this stored timestamp for display in Guyana's local time. #}
+                        <!--formatted end datetime-->
                         {{ event.ends_at|date:'j M Y, g:i a' }}
-                    {# Finish this detail value. #}
+                    <!--end dd-->
                     </dd>
-                    {# Name the event/RSVP detail whose value follows. #}
+                    <!--registration window label-->
                     <dt>
-                        {# Use this label for the value shown next in the details list. #}
+                        <!--label text-->
                         Registration window
-                    {# Finish this detail label. #}
+                    <!--end dt-->
                     </dt>
-                    {# Display the stored or calculated value for the preceding label. #}
+                    <!--when signups open and close-->
                     <dd>
-                        {# Format this stored timestamp for display in Guyana's local time. #}
+                        <!--formatted open and close datetimes-->
                         {{ event.registration_opens_at|date:'j M, g:i a' }} – {{ event.registration_closes_at|date:'j M, g:i a' }}
-                    {# Finish this detail value. #}
+                    <!--end dd-->
                     </dd>
-                    {# Name the event/RSVP detail whose value follows. #}
+                    <!--remaining seats label-->
                     <dt>
-                        {# Use this label for the value shown next in the details list. #}
+                        <!--label text-->
                         Available seats
-                    {# Finish this detail label. #}
+                    <!--end dt-->
                     </dt>
-                    {# Display the stored or calculated value for the preceding label. #}
+                    <!--live seats left out of total capacity-->
                     <dd>
-                        {# Show the permitted event value supplied or calculated by the view. #}
+                        <!--remaining seats calculated by the view/model-->
                         {{ event.remaining_seats }} of {{ event.capacity }}
-                    {# Finish this detail value. #}
+                    <!--end dd-->
                     </dd>
-                    {# Name the event/RSVP detail whose value follows. #}
+                    <!--access rule label-->
                     <dt>
-                        {# Use this label for the value shown next in the details list. #}
+                        <!--label text-->
                         Who can RSVP
-                    {# Finish this detail label. #}
+                    <!--end dt-->
                     </dt>
-                    {# Display the stored or calculated value for the preceding label. #}
+                    <!--shows whether guests are welcome or login is required-->
                     <dd>
-                        {# Explain whether this event allows guest registration or requires login. #}
+                        <!--readable registration access text-->
                         {{ event.get_registration_access_display }}
-                    {# Finish this detail value. #}
+                    <!--end dd-->
                     </dd>
-                {# Finish this detail list. #}
+                <!--end detail list-->
                 </dl>
-                {# Show registration availability using the server's event status and time-window check. #}
+                <!--only show the Reserve button if registration is open AND at least 1 seat is left-->
                 {% if event.registration_is_open and event.remaining_seats %}
-                    {# Link to register rsvp page. #}
+                    <!--takes the user to the RSVP form for this event-->
                     <a class="button full-width" href="{% url 'register_rsvp' event.pk %}">
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--button label-->
                         Reserve my place
-                    {# Finish this link. #}
+                    <!--end reserve link-->
                     </a>
-                {# Display this alternative when the preceding display condition is false. #}
+                <!--otherwise explain why registration isn't available-->
                 {% else %}
-                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <!--notice box explaining full or closed status-->
                     <p class="notice">
-                        {# Show the full/open booking message appropriate to the remaining seat count. #}
+                        <!--if seats hit 0, say fully booked-->
                         {% if not event.remaining_seats %}
-                            {# Show this plain-language explanation or label within the surrounding page element. #}
+                            <!--full message-->
                             This event is fully booked.
-                        {# Display this alternative when the preceding display condition is false. #}
+                        <!--otherwise the registration window is closed or event is cancelled-->
                         {% else %}
-                            {# Show this plain-language explanation or label within the surrounding page element. #}
+                            <!--closed message-->
                             Registration is currently closed.
-                        {# Finish this conditional section of the template. #}
+                        <!--end full check-->
                         {% endif %}
-                    {# Finish this paragraph. #}
+                    <!--end notice-->
                     </p>
-                {# Finish this conditional section of the template. #}
+                <!--end registration check-->
                 {% endif %}
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--quick note telling attendees which fields and QR option this event uses before they click Reserve-->
                 <p class="help-text">
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--name is always required on every RSVP-->
                     Name required
-                    {# Show this preview/detail note only when new RSVPs collect an email. #}
+                    <!--mention email only if the organizer turned email collection on-->
                     {% if event.collect_email %}
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--email note-->
                         · Email required
-                    {# Finish this conditional section of the template. #}
+                    <!--end email check-->
                     {% endif %}
-                    {# Show the WhatsApp field preview/note only when that collection setting is enabled. #}
+                    <!--mention WhatsApp only if the organizer turned WhatsApp collection on-->
                     {% if event.collect_whatsapp_number %}
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--whatsapp note-->
                         · WhatsApp number required
-                    {# Finish this conditional section of the template. #}
+                    <!--end whatsapp check-->
                     {% endif %}
-                    {# Show this plain-language explanation or label within the surrounding page element. #}
+                    <!--period at end of required fields list-->
                     .
-                    {# Show QR controls only when this event has QR confirmation enabled. #}
+                    <!--mention QR ticket only if enabled for this event-->
                     {% if event.qr_confirmation_enabled %}
-                        {# Show this plain-language explanation or label within the surrounding page element. #}
+                        <!--qr note-->
                         Downloadable QR included.
-                    {# Finish this conditional section of the template. #}
+                    <!--end qr check-->
                     {% endif %}
-                {# Finish this paragraph. #}
+                <!--end help text-->
                 </p>
-            {# Finish this supporting panel. #}
+            <!--end booking panel-->
             </aside>
-        {# Finish this layout container. #}
+        <!--end detail grid-->
         </div>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

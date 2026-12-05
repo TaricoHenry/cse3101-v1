@@ -1,634 +1,151 @@
-/* Apply the box sizing rule to every element, as in the V1 pages. */
-* {
-    box-sizing: border-box; /* Include borders and padding in the element's width. */
-}
+/* basic styles for the portal . keeping the green and yellow look from v1 */
+/* reusing some old CSS styling from the v1 project nothing crazy new here --> Tarico */
 
-/* Set the plain page colours and font used by the original portal. */
+* { box-sizing: border-box; }
 body {
-    margin: 0; /* Remove the browser's default gap around the page. */
-    background: #eaffe9; /* Use the light green background from V1. */
-    color: #0d1f11; /* Keep ordinary text dark enough to read. */
-    font-family: Arial, sans-serif; /* Use a simple font available on most computers. */
-    font-size: 16px; /* Keep the main text at a readable size. */
-    line-height: 1.4; /* Leave a little space between lines of text. */
+    margin: 0; background: #eaffe9; color: #0d1f11;
+    font: 16px/1.4 Arial, sans-serif;
+    overflow-wrap: anywhere; /* long urls should wrap, not run outside the card */
 }
-
-/* Keep the site's content in the same centred column as V1. */
 .container {
-    width: 100%; /* Let the column shrink with a phone screen. */
-    max-width: 1100px; /* Stop the content getting too wide on a desktop. */
-    margin: 0 auto; /* Share the spare space equally on the left and right. */
-    padding: 0 16px; /* Keep content away from the screen edges. */
+    width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 16px;
 }
+.narrow { max-width: 760px; } /* smaller pages for login and rsvp forms */
+.page-space { padding-top: 24px; padding-bottom: 32px; min-height: 60vh; }
+img { max-width: 100%; height: auto; } /* images need to fit the phone too */
+[hidden] { display: none !important; } /* js uses this to hide preview fields */
 
-/* Use a smaller column for login, signup and RSVP forms. */
-.narrow {
-    max-width: 760px; /* Make a long form easier to read. */
-}
+/* links and headings . nothing fancy here */
+a { color: #1b5e20; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid #745b04; outline-offset: 3px; }
+h1, h2, h3 { margin-top: 0; }
+h1, h2 { color: #022717; }
+h1 { font-size: 32px; }
+h2 { font-size: 24px; }
+h3 { font-size: 20px; }
+small, .help-text { font-size: 14px; }
+small, .help-text, .muted { color: #414843; }
+.help-text { margin-top: 6px; }
+.lead { margin-bottom: 20px; }
+.eyebrow { color: #745b04; font-size: 14px; font-weight: bold; margin: 0 0 12px; }
 
-/* Give normal content pages some space above and below their content. */
-.page-space {
-    padding-top: 24px; /* Separate the heading from the navigation. */
-    padding-bottom: 32px; /* Separate the final item from the footer. */
-    min-height: 60vh; /* Keep short pages from pulling the footer to the top. */
-}
-
-/* Use ordinary green text links throughout the site. */
-a {
-    color: #1b5e20; /* Match links to the green buttons. */
-}
-
-/* Make a link's hover state easy to notice. */
-a:hover {
-    text-decoration: underline; /* Show that this text can be opened. */
-}
-
-/* Give keyboard users a visible outline on the focused control. */
-:focus-visible {
-    outline: 3px solid #745b04; /* Use a clear dark gold focus outline. */
-    outline-offset: 3px; /* Leave room between the control and its outline. */
-}
-
-/* Use simple heading sizes instead of decorative fonts or large display text. */
-h1 {
-    color: #022717; /* Use the same dark green as the V1 header. */
-    font-size: 32px; /* Keep each page's main title easy to identify. */
-    margin-top: 0; /* Avoid an unnecessary gap before the title. */
-}
-
-/* Give section headings a consistent size. */
-h2 {
-    color: #022717; /* Match the main page heading. */
-    font-size: 24px; /* Make sections smaller than the main title. */
-    margin-top: 0; /* Let the containing box control the top spacing. */
-}
-
-/* Use smaller headings inside event cards. */
-h3 {
-    font-size: 20px; /* Keep card titles readable without oversized text. */
-    margin-top: 0; /* Start the title near the top of its box. */
-}
-
-/* Make helper text slightly smaller while keeping it readable. */
-small, .help-text {
-    font-size: 14px; /* Use a readable size for notes and supporting details. */
-}
-
-/* Use a muted colour for secondary information. */
-.muted, .help-text, small {
-    color: #414843; /* Keep supporting text readable against white and light green. */
-}
-
-/* Keep introductory text the same straightforward size as the rest of the page. */
-.lead {
-    margin-bottom: 20px; /* Separate the introduction from the next form or table. */
-}
-
-/* Small page labels use plain bold text. */
-.eyebrow {
-    color: #745b04; /* Reuse V1's dark gold category colour. */
-    font-size: 14px; /* Keep labels smaller than headings. */
-    font-weight: bold; /* Distinguish the label from normal paragraph text. */
-    margin: 0 0 12px; /* Leave a small gap before the next heading. */
-}
-
-/* Match the original page's dark green navigation bar and gold border. */
-.site-header {
-    background: #022717; /* Use V1's dark green header colour. */
-    border-bottom: 4px solid #745b04; /* Add the same simple gold line underneath. */
-    color: white; /* Keep the header text visible on dark green. */
-}
-
-/* Keep the site name and navigation in the centred page column. */
+/* nav bar and the logout btn . links can move onto another row */
+.site-header { background: #022717; color: white; border-bottom: 4px solid #745b04; }
 .header-inner {
-    max-width: 1100px; /* Align the header with the page content. */
-    margin: 0 auto; /* Centre the header contents. */
-    padding: 16px; /* Leave space around the header links. */
-    display: flex; /* Put the name and navigation beside one another. */
-    flex-wrap: wrap; /* Allow the links to wrap on smaller screens. */
-    gap: 16px; /* Keep the site name away from the links. */
-    align-items: center; /* Align their text vertically. */
+    max-width: 1100px; margin: auto; padding: 16px;
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
 }
+.brand { margin-right: auto; font-size: 24px; font-weight: bold; }
+nav { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.site-header a, .nav-button { color: white; font-weight: bold; text-decoration: none; }
+.nav-button { background: none; border: 0; padding: 0; }
+.inline-form { margin: 0; }
+.skip-link { position: absolute; left: -9999px; } /* shows up when using the keyboard */
+.skip-link:focus { left: 12px; top: 12px; padding: 12px; background: white; z-index: 10; }
 
-/* Show a plain site name like the original navigation bar. */
-.brand {
-    margin-right: auto; /* Push the navigation to the right where space permits. */
-    font-size: 24px; /* Use the V1 site title size. */
-    font-weight: bold; /* Make the site name stand out. */
-    color: white; /* Show the name clearly on the green header. */
-    text-decoration: none; /* Avoid an underline on the site title. */
-}
-
-/* Keep navigation links together without a separate menu library. */
-nav {
-    display: flex; /* Arrange links in a row. */
-    flex-wrap: wrap; /* Move extra links onto another row when needed. */
-    gap: 14px; /* Add a small gap between links. */
-    align-items: center; /* Align links and the logout button. */
-}
-
-/* Give every header link the basic V1 appearance. */
-.site-header a, .nav-button {
-    color: white; /* Make header links visible on dark green. */
-    font-weight: bold; /* Match the original bold navigation text. */
-    text-decoration: none; /* Keep the navigation uncluttered. */
-}
-
-/* Make logout look like the other links while keeping its secure POST form. */
-.nav-button {
-    background: none; /* Remove the browser's normal button background. */
-    border: 0; /* Remove the browser's normal button border. */
-    padding: 0; /* Align the text with neighbouring links. */
-}
-
-/* Avoid adding extra spacing around the small logout form. */
-.inline-form {
-    margin: 0; /* Keep the logout form on the navigation baseline. */
-}
-
-/* Hide the keyboard shortcut until it receives focus. */
-.skip-link {
-    position: absolute; /* Keep this link out of the normal page layout. */
-    left: -9999px; /* Hide it visually while keeping it available to keyboards. */
-}
-
-/* Reveal the shortcut when a keyboard user tabs onto it. */
-.skip-link:focus {
-    left: 12px; /* Bring the focused shortcut onto the screen. */
-    top: 12px; /* Place it near the top of the page. */
-    padding: 12px; /* Give it a comfortable target size. */
-    background: white; /* Make the text readable above the header. */
-    z-index: 10; /* Keep the focused link in front of the header. */
-}
-
-/* Use V1's simple yellow welcome box. */
+/* the yellow welcome box and our logo */
 .hero {
-    max-width: 1068px; /* Align the banner with the content inside the page column. */
-    margin: 24px auto 18px; /* Centre the banner and separate it from other sections. */
-    padding: 24px; /* Leave space around the logo, heading and buttons. */
-    background: #ffe600; /* Use the yellow shown in the V1 screenshot. */
-    border: 1px solid #d2bb00; /* Give the yellow box a plain outline. */
-    text-align: center; /* Centre the original portal's welcome content. */
+    max-width: 1068px; margin: 24px auto 18px; padding: 24px;
+    background: #ffe600; border: 1px solid #d2bb00; text-align: center;
 }
+.hero-logo { width: 320px; }
 
-/* Reuse the logo asset from the original project at its original display size. */
-.hero-logo {
-    width: 320px; /* Match the logo width used by V1. */
-    max-width: 100%; /* Prevent the logo overflowing a narrow phone screen. */
-    height: auto; /* Keep the image's original proportions. */
-}
-
-/* Keep all buttons as basic square green rectangles. */
+/* normal green buttons . red is for delete and cancel stuff */
+button, input, select, textarea { font: inherit; border-radius: 0; }
+button { cursor: pointer; }
 .button {
-    display: inline-block; /* Allow padding around links used as buttons. */
-    background: #1b5e20; /* Use the same green as the V1 buttons. */
-    color: white; /* Keep button labels readable. */
-    border: 1px solid #1b5e20; /* Give links and real buttons the same outline. */
-    padding: 10px 14px; /* Leave a simple space around the button label. */
-    font-weight: bold; /* Match the original button text. */
-    text-decoration: none; /* Remove the underline from button links. */
-    text-align: center; /* Centre labels on buttons of different widths. */
+    display: inline-block; padding: 10px 14px; background: #1b5e20;
+    color: white; border: 1px solid #1b5e20; font-weight: bold;
+    text-decoration: none; text-align: center;
 }
+.button:hover { background: #134417; color: white; text-decoration: none; }
+.button.secondary, .button.danger-outline { background: white; color: #1b5e20; border-color: #c1c8c1; }
+.button.danger { background: #a12626; border-color: #a12626; }
+.danger-link, .button.danger-outline { color: #a12626; }
+.button-small { padding: 8px 12px; }
+.full-width { width: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 20px 0; }
 
-/* Keep button hover styling simple. */
-.button:hover {
-    background: #134417; /* Darken the green when the pointer is over the button. */
-    color: white; /* Keep the label white in the hover state. */
-    text-decoration: none; /* Keep links looking like buttons. */
-}
-
-/* Secondary actions use plain white boxes instead of decorative styling. */
-.button.secondary, .button.danger-outline {
-    background: white; /* Use a white background for less prominent actions. */
-    color: #1b5e20; /* Keep the action text green. */
-    border-color: #c1c8c1; /* Use the same grey border as other boxes. */
-}
-
-/* Destructive actions still need an obvious warning colour. */
-.button.danger {
-    background: #a12626; /* Show a confirmed deletion as a red action. */
-    border-color: #a12626; /* Match the red background with a red border. */
-}
-
-/* Give delete and cancel links the same readable warning colour. */
-.danger-link, .button.danger-outline {
-    color: #a12626; /* Help the visitor distinguish destructive actions. */
-}
-
-/* Use slightly less padding for small utility buttons. */
-.button-small {
-    padding: 8px 12px; /* Fit small actions beside other controls. */
-}
-
-/* Fill the booking panel with its main registration button. */
-.full-width {
-    width: 100%; /* Make the primary RSVP action span its box. */
-}
-
-/* Keep related actions together and allow them to wrap. */
-.actions {
-    display: flex; /* Put related buttons beside one another. */
-    flex-wrap: wrap; /* Move buttons onto a new row on small screens. */
-    gap: 12px; /* Keep each action visually separate. */
-    align-items: center; /* Align button labels and plain text links. */
-    margin: 20px 0; /* Separate the actions from the surrounding content. */
-}
-
-/* Let form controls use the page font instead of different browser defaults. */
-button, input, select, textarea {
-    font: inherit; /* Keep all controls in the same Arial font and size. */
-}
-
-/* Show a pointer on real buttons. */
-button {
-    cursor: pointer; /* Indicate that a button can be clicked. */
-}
-
-/* Put labels above their form controls. */
-label {
-    display: block; /* Start each label on its own line. */
-    font-weight: bold; /* Make the field's purpose easy to identify. */
-    margin-bottom: 6px; /* Separate the label from its input. */
-}
-
-/* Match the original simple inputs while retaining accessible control sizes. */
+/* form inputs and the notes under them */
+label { display: block; font-weight: bold; margin-bottom: 6px; }
 input, select, textarea {
-    display: block; /* Put each input on its own line. */
-    width: 100%; /* Fill the form column. */
-    border: 1px solid #c1c8c1; /* Use a thin grey outline like V1. */
-    padding: 10px; /* Leave room around typed text. */
-    min-height: 44px; /* Keep controls comfortable to use on a phone. */
-    color: #0d1f11; /* Keep entered text dark and readable. */
-    background: white; /* Keep the input background plain. */
+    display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px;
+    border: 1px solid #c1c8c1; background: white; color: #0d1f11;
 }
+input:disabled { background: #f1f4f0; }
+textarea { resize: vertical; }
+.form-field { margin-bottom: 20px; }
+.checkbox-field label { display: flex; gap: 10px; align-items: start; }
+input[type='checkbox'] { width: 20px; height: 20px; min-height: 20px; margin: 2px 0; flex-shrink: 0; accent-color: #1b5e20; }
+.required, .field-error, .errorlist { color: #a12626; }
+.errorlist { padding-left: 20px; }
 
-/* Make preview-only inputs look unavailable for typing. */
-input:disabled {
-    background: #f1f4f0; /* Separate example fields from editable ones. */
+/* white boxes . sharing these rules keeps it alot shorter */
+.panel, .event-card, .stat, .filters, .empty-state {
+    min-width: 0; padding: 14px; background: white; border: 1px solid #c1c8c1;
 }
-
-/* Let visitors adjust long-text fields vertically. */
-textarea {
-    resize: vertical; /* Avoid dragging a textarea wider than its form. */
-}
-
-/* Separate one form field from the next. */
-.form-field {
-    margin-bottom: 20px; /* Leave room for labels, help text and errors. */
-}
-
-/* Keep a checkbox and its label on the same row. */
-.checkbox-field label {
-    display: flex; /* Put the box beside its explanation. */
-    gap: 10px; /* Keep the label away from the checkbox. */
-    align-items: start; /* Align a long explanation with the top of the checkbox. */
-}
-
-/* Stop checkboxes from stretching like ordinary text inputs. */
-input[type='checkbox'] {
-    width: 20px; /* Give the checkbox a normal small width. */
-    height: 20px; /* Keep it square. */
-    min-height: 20px; /* Override the larger size used by text fields. */
-    margin: 2px 0; /* Align it with the first line of its label. */
-    flex-shrink: 0; /* Prevent a long label squeezing the checkbox. */
-    accent-color: #1b5e20; /* Match the checked state to the green buttons. */
-}
-
-/* Mark required fields and validation messages clearly. */
-.required, .field-error, .errorlist {
-    color: #a12626; /* Use readable red text for required markers and errors. */
-}
-
-/* Keep error lists aligned within the form. */
-.errorlist {
-    padding-left: 20px; /* Leave room for the list's bullet points. */
-}
-
-/* Leave a little room before field notes. */
-.help-text {
-    margin-top: 6px; /* Separate explanatory text from its input. */
-}
-
-/* Use a simple grid for V1's information boxes and event cards. */
 .info-grid, .event-grid {
-    display: grid; /* Arrange the white boxes in columns. */
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); /* Fit as many readable boxes as the row allows. */
-    gap: 14px; /* Match the small gaps between V1's cards. */
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
 }
+.info-grid { margin-bottom: 28px; }
+.event-card p { margin: 8px 0; }
+.event-card h3 a { color: #0d1f11; text-decoration: none; }
+.card-meta { color: #745b04; font-weight: bold; margin-bottom: 14px; }
+.badge { display: inline-block; font-size: 14px; font-weight: bold; margin-bottom: 8px; }
+.card-footer { border-top: 1px solid #c1c8c1; margin-top: 14px; padding-top: 10px; }
+.card-footer .button { margin-top: 10px; }
+.empty-state { grid-column: 1 / -1; padding: 20px; }
 
-/* Keep the short home-page explanations separate from the event list. */
-.info-grid {
-    margin-bottom: 28px; /* Leave a gap before the event heading and filters. */
-}
+/* filters at the top of event lists and reports */
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 20px 0; }
+.filters > div { flex: 1; min-width: 130px; }
+.filters .search-field { flex: 2; min-width: 200px; }
+.filter-reset { padding: 10px 0; }
 
-/* Use plain bordered white boxes throughout the site. */
-.panel, .event-card {
-    background: white; /* Match V1's white content boxes. */
-    border: 1px solid #c1c8c1; /* Use the original thin grey outline. */
-    padding: 14px; /* Keep a small gap around each box's content. */
-}
-
-/* Keep card paragraphs close together as in V1. */
-.event-card p {
-    margin: 8px 0; /* Avoid large gaps inside a small event card. */
-}
-
-/* Keep event headings plain and readable. */
-.event-card h3 a {
-    color: #0d1f11; /* Use the same dark text as the rest of the card. */
-    text-decoration: none; /* Keep long event titles uncluttered. */
-}
-
-/* Use the V1 category label colour for the top line of a card. */
-.card-meta {
-    color: #745b04; /* Show the category in dark gold. */
-    font-weight: bold; /* Separate the category from its description. */
-    margin-bottom: 14px; /* Leave room before the event title. */
-}
-
-/* Display status and access labels as simple text. */
-.badge {
-    display: inline-block; /* Keep each status label together. */
-    font-size: 14px; /* Keep the label secondary to the title. */
-    font-weight: bold; /* Make statuses easy to scan. */
-    margin-bottom: 8px; /* Separate a status from the following paragraph. */
-}
-
-/* Separate registration availability from the rest of an event card. */
-.card-footer {
-    border-top: 1px solid #c1c8c1; /* Use a plain line above the action area. */
-    margin-top: 14px; /* Leave space after the event details. */
-    padding-top: 10px; /* Leave space below the separating line. */
-}
-
-/* Keep the View Details button below its availability message. */
-.card-footer .button {
-    margin-top: 10px; /* Give the availability message its own line. */
-}
-
-/* Put search controls in a basic white filter box. */
-.filters {
-    display: flex; /* Arrange the filters in a row on wide screens. */
-    flex-wrap: wrap; /* Let them wrap when there is not enough room. */
-    gap: 12px; /* Separate neighbouring controls. */
-    align-items: end; /* Align the buttons with the bottom of the inputs. */
-    background: white; /* Match other plain content boxes. */
-    border: 1px solid #c1c8c1; /* Outline the filter area. */
-    padding: 14px; /* Leave room around the controls. */
-    margin: 20px 0; /* Separate filters from headings and results. */
-}
-
-/* Let normal filter fields share the available row width. */
-.filters > div {
-    flex: 1; /* Share the row width between the filters. */
-    min-width: 130px; /* Keep each input usable before the row wraps. */
-}
-
-/* Give a search phrase more room than a short date or category. */
-.filters .search-field {
-    flex: 2; /* Make search wider than the other filters. */
-    min-width: 200px; /* Leave room for a useful search phrase. */
-}
-
-/* Align the reset link with the filter controls. */
-.filter-reset {
-    padding: 10px 0; /* Bring the link in line with the buttons. */
-}
-
-/* Allow a heading and its main action to share a simple row. */
-.section-heading {
-    display: flex; /* Place the page heading beside its main action. */
-    flex-wrap: wrap; /* Let the action wrap below the heading on phones. */
-    justify-content: space-between; /* Use the spare room between the two items. */
-    align-items: center; /* Align their centres vertically. */
-    gap: 14px; /* Keep the heading away from the action. */
-}
-
-/* Keep details and booking/preview forms beside one another on desktops. */
+/* detail pages and admin sections . keep the boxes seperate */
+.section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
 .detail-grid {
-    display: grid; /* Use two simple columns. */
-    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); /* Give the main details more room. */
-    gap: 20px; /* Separate the details from the smaller box. */
-    align-items: start; /* Align both columns at the top. */
-    margin-top: 24px; /* Separate this area from the page heading. */
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 20px; align-items: start; margin-top: 24px;
 }
+.two-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.detail-banner { background: #d1e9d2; border: 1px solid #c1c8c1; padding: 14px; margin: 20px 0; }
+.detail-list dt { font-weight: bold; margin-top: 14px; }
+.detail-list dd { margin: 4px 0 0; }
+.spaced { margin-top: 24px; }
+.list-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid #c1c8c1; padding: 14px 0; }
 
-/* Show the event date and venue in a plain light green strip. */
-.detail-banner {
-    background: #d1e9d2; /* Use the simple green also used by V1's footer. */
-    border: 1px solid #c1c8c1; /* Outline the details without decoration. */
-    padding: 14px; /* Leave space around the date and venue. */
-    margin: 20px 0; /* Separate the strip from nearby paragraphs. */
-}
+/* tables scroll inside their box on a phone , not the whole page */
+.table-wrap { overflow-x: auto; padding: 0; }
+table { width: 100%; min-width: 600px; border-collapse: collapse; text-align: left; }
+th { background: #d1e9d2; }
+th, td { padding: 12px; border-bottom: 1px solid #c1c8c1; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+.stat strong { display: block; font-size: 28px; margin-top: 8px; }
+.capacity-bar { width: 100px; height: 8px; background: #d1e9d2; margin-bottom: 6px; }
+.capacity-bar span { display: block; height: 100%; background: #1b5e20; }
 
-/* Give labels in an event/RSVP detail list a clear weight. */
-.detail-list dt {
-    font-weight: bold; /* Distinguish a label from the value below it. */
-    margin-top: 14px; /* Separate one detail from the previous detail. */
-}
+/* msgs and the reservation page */
+.message, .notice, .error-summary { background: #f3f8ef; border: 1px solid #aebfae; padding: 14px; margin-bottom: 18px; }
+.message.error, .error-summary { color: #8b2626; background: #fff0ed; border-color: #d6aaaa; }
+.messages { padding-top: 18px; }
+.notice input { margin-bottom: 10px; }
+.confirmation-mark { color: #1b5e20; font-size: 28px; margin-bottom: 12px; }
+.qr-preview { display: block; image-rendering: pixelated; }
+.site-footer { background: #d1e9d2; border-top: 1px solid #c1c8c1; padding: 16px 0; text-align: center; font-size: 14px; }
+.footer-inner span { display: block; margin: 4px 0; }
 
-/* Align each detail value with its label. */
-.detail-list dd {
-    margin: 4px 0 0; /* Remove the browser's default left indentation. */
-}
-
-/* Keep long references and email addresses inside their boxes. */
-.break-word {
-    overflow-wrap: anywhere; /* Allow a long UUID to wrap on a narrow screen. */
-}
-
-/* Use two plain columns for administrator summary sections. */
-.two-columns {
-    display: grid; /* Place related sections beside one another. */
-    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Give both sections equal width. */
-    gap: 20px; /* Leave room between the white boxes. */
-}
-
-/* Add space before a later section when its template requests it. */
-.spaced {
-    margin-top: 24px; /* Keep separate sections from touching. */
-}
-
-/* Separate entries in administrator queues and summaries. */
-.list-row {
-    display: flex; /* Put the record description beside its action or count. */
-    justify-content: space-between; /* Keep the two parts apart. */
-    align-items: center; /* Align the record and action vertically. */
-    gap: 14px; /* Keep long descriptions away from links. */
-    border-bottom: 1px solid #c1c8c1; /* Draw a plain divider between entries. */
-    padding: 14px 0; /* Leave room around each entry. */
-}
-
-/* Keep wide data tables inside their own scrollable box. */
-.table-wrap {
-    overflow-x: auto; /* Allow sideways scrolling on small screens. */
-    padding: 0; /* Let table cells provide the inner spacing. */
-}
-
-/* Use ordinary tables for registrants, accounts and reports. */
-table {
-    width: 100%; /* Fill the table's containing box. */
-    border-collapse: collapse; /* Share borders between neighbouring cells. */
-    text-align: left; /* Align column headings and values consistently. */
-}
-
-/* Give table headings a simple green background. */
-th {
-    background: #d1e9d2; /* Separate column headings from the data rows. */
-}
-
-/* Use the same basic spacing and border for every table cell. */
-th, td {
-    padding: 12px; /* Leave space around each value. */
-    border-bottom: 1px solid #c1c8c1; /* Separate the rows with a thin line. */
-}
-
-/* Arrange report totals as plain white summary boxes. */
-.stat-grid {
-    display: grid; /* Put the totals beside one another. */
-    grid-template-columns: repeat(4, minmax(0, 1fr)); /* Use four equal columns on desktops. */
-    gap: 14px; /* Match the gaps between event cards. */
-    margin: 20px 0; /* Separate totals from filters and tables. */
-}
-
-/* Keep each report total visually simple. */
-.stat {
-    background: white; /* Match other content boxes. */
-    border: 1px solid #c1c8c1; /* Add a plain grey outline. */
-    padding: 14px; /* Leave room around the total and its label. */
-}
-
-/* Put the total below its label using the same Arial font. */
-.stat strong {
-    display: block; /* Start the total on a new line. */
-    font-size: 28px; /* Make the number easy to find. */
-    margin-top: 8px; /* Separate the number from its label. */
-}
-
-/* Keep the existing utilization bar as a simple rectangular indicator. */
-.capacity-bar {
-    width: 100px; /* Give all utilization bars the same length. */
-    height: 8px; /* Use a small bar that fits inside a table cell. */
-    background: #d1e9d2; /* Show unused capacity in light green. */
-    margin-bottom: 6px; /* Separate the bar from its percentage label. */
-}
-
-/* The template sets this span's width from the current RSVP percentage. */
-.capacity-bar span {
-    display: block; /* Allow the coloured part to have a width and height. */
-    height: 100%; /* Fill the bar vertically. */
-    background: #1b5e20; /* Show used capacity in dark green. */
-}
-
-/* Keep notices and form-result messages visible in simple boxes. */
-.message, .notice, .error-summary {
-    background: #f3f8ef; /* Use a pale background for an ordinary notice. */
-    border: 1px solid #aebfae; /* Outline the message without decoration. */
-    padding: 14px; /* Leave room around the explanation. */
-    margin-bottom: 18px; /* Separate the message from the next item. */
-}
-
-/* Make failures and validation summaries easy to identify. */
-.message.error, .error-summary {
-    color: #8b2626; /* Use dark red for an error message. */
-    background: #fff0ed; /* Give errors a light red background. */
-    border-color: #d6aaaa; /* Match the error border to the message colour. */
-}
-
-/* Leave room between the header and a saved Django message. */
-.messages {
-    padding-top: 18px; /* Stop the message touching the navigation bar. */
-}
-
-/* Give the private-link copy button room below its input. */
-.notice input {
-    margin-bottom: 10px; /* Separate the link field from the copy button. */
-}
-
-/* Display the existing success tick without a decorative circle. */
-.confirmation-mark {
-    color: #1b5e20; /* Use green to indicate a confirmed RSVP. */
-    font-size: 28px; /* Make the tick easy to see. */
-    margin-bottom: 12px; /* Separate it from the confirmation heading. */
-}
-
-/* Keep QR images clear and inside the confirmation box. */
-.qr-preview {
-    display: block; /* Put the QR on its own line. */
-    max-width: 100%; /* Prevent it overflowing on phones. */
-    height: auto; /* Keep the square image's proportions. */
-    image-rendering: pixelated; /* Keep enlarged QR squares sharp. */
-}
-
-/* Keep result-page navigation together under the event grid. */
-.pagination {
-    justify-content: center; /* Centre the previous/page/next controls. */
-    margin-top: 24px; /* Separate pagination from the event cards. */
-}
-
-/* Give empty lists a plain explanatory white box. */
-.empty-state {
-    grid-column: 1 / -1; /* Span every column in an otherwise empty grid. */
-    background: white; /* Match normal content boxes. */
-    border: 1px solid #c1c8c1; /* Use the same simple border. */
-    padding: 20px; /* Leave room around the explanation. */
-}
-
-/* Match the original page's simple light green footer. */
-.site-footer {
-    background: #d1e9d2; /* Reuse the V1 footer colour. */
-    border-top: 1px solid #c1c8c1; /* Separate the footer from the page. */
-    padding: 16px 0; /* Leave a modest gap above and below the footer text. */
-    text-align: center; /* Centre the short footer lines. */
-    font-size: 14px; /* Keep footer text secondary but readable. */
-}
-
-/* Give the two footer notes a little space. */
-.footer-inner span {
-    display: block; /* Put the project note below the site name. */
-    margin: 4px 0; /* Separate the two short footer lines. */
-}
-
-/* Use one column where a phone cannot fit the desktop layout. */
+/* phone layout . stack the cols so we dont have to scroll sideways */
 @media (max-width: 700px) {
-    /* Put navigation links below the site name on phones, like V1. */
-    .brand {
-        width: 100%; /* Give the site name its own header row. */
-    }
-
-    /* Leave room around the yellow banner on a narrow screen. */
-    .hero {
-        margin: 18px 16px; /* Keep the banner inside the screen edges. */
-        padding: 18px; /* Use a little less padding on phones. */
-    }
-
-    /* Stack detail panels, summary sections and event cards vertically. */
-    .detail-grid, .two-columns, .event-grid, .info-grid {
-        grid-template-columns: minmax(0, 1fr); /* Use one column that can shrink to the screen width. */
-    }
-
-    /* Keep report totals in two columns on phones. */
-    .stat-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)); /* Avoid squeezing four totals into one row. */
-    }
-
-    /* Give each filter its own row on phones. */
-    .filters > div, .filters .search-field {
-        flex-basis: 100%; /* Let each filter fill the available row. */
-        min-width: 0; /* Allow it to shrink inside the page padding. */
-    }
+    .brand { width: 100%; }
+    .hero { margin: 18px 16px; padding: 18px; }
+    .detail-grid, .two-columns, .event-grid, .info-grid { grid-template-columns: minmax(0, 1fr); }
+    .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filters > div, .filters .search-field { flex-basis: 100%; min-width: 0; }
 }
-
-/* Printing keeps the confirmation while omitting private links and controls. */
+/* dont print the nav , buttons or the private link box */
 @media print {
-    /* Hide navigation, actions and the notice containing the private link. */
-    .site-header, .site-footer, .messages, .no-print, .notice {
-        display: none !important; /* Keep these parts off the printed confirmation. */
-    }
-
-    /* Use plain black text on white paper. */
-    body {
-        background: white; /* Avoid printing the green page background. */
-        color: black; /* Keep printed details clear. */
-    }
+    .site-header, .site-footer, .messages, .no-print, .notice { display: none !important; }
+    body { background: white; color: black; }
 }

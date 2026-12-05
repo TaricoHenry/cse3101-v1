@@ -1,103 +1,106 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!-- Zakariya Bacchus
+    Summary: Lets signed-in attendees apply for organizer access and view the status and review notes of their past requests.
+    Note: Submitting a request only creates a pending application; an admin must approve it before organizer tools unlock.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--narrow centered wrapper for the request form and history list-->
     <div class="container narrow page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small label above the heading-->
         <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--eyebrow text-->
             BRING CAMPUS TOGETHER
-        {# Finish this paragraph. #}
+        <!--end eyebrow-->
         </p>
-        {# Display the main heading for this page. #}
+        <!--main page heading-->
         <h1>
-            {# Use this plain wording for the page or section heading. #}
+            <!--heading text-->
             Become an organizer
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--explaining that an admin still has to approve the request before organizer access turns on-->
         <p class="lead">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--intro text-->
             Tell us what you plan to organize. An administrator will review your request.
-        {# Finish this paragraph. #}
+        <!--end intro text-->
         </p>
-        <!-- Request submission does not grant organizer access by itself. -->
-        {# Show the organizer/request choices appropriate to this account's approved access. #}
+        <!--submitting this form just creates a pending request; it does not make the user an organizer right away-->
+        <!--only show the application form if this user isn't already an approved organizer-->
         {% if not user.is_organizer %}
-            {# Submit this form with POST; the Django view will validate and authorize the operation. #}
+            <!--sending the organizer request via POST-->
             <form method="post" class="panel form-panel">
-                {# Add Django's hidden security token so another website cannot silently submit this form. #}
+                <!--hidden CSRF security token Django requires on POST forms-->
                 {% csrf_token %}
-                {# Render the shared field labels, inputs, hints and validation errors here. #}
+                <!--pulling in the shared field layout for the reason textarea and any validation errors-->
                 {% include 'includes/fields.html' %}
-                {# Submit the existing form action with the readable label below. #}
+                <!--submit button for the application-->
                 <button class="button" type="submit">
-                    {# Show the label of this existing action button. #}
+                    <!--button label-->
                     Submit request
-                {# Finish this button. #}
+                <!--end button-->
                 </button>
-            {# Finish this form. #}
+            <!--end request form-->
             </form>
-        {# Finish this conditional section of the template. #}
+        <!--end organizer check-->
         {% endif %}
-        {# Display the heading for this section. #}
+        <!--section showing any requests this user has already sent-->
         <h2>
-            {# Use this plain wording for the page or section heading. #}
+            <!--section heading-->
             Your requests
-        {# Finish this section heading. #}
+        <!--end section heading-->
         </h2>
-        {# Repeat the following HTML for each permitted organizer-access request. #}
+        <!--loop through this user's organizer applications-->
         {% for application in applications %}
-            {# Put this event or reservation into its own plain content box. #}
+            <!--compact white card for each past/pending request-->
             <article class="panel compact">
-                {# Group this short label or dynamic value within the surrounding text. #}
+                <!--status pill showing Pending, Approved, or Rejected-->
                 <span class="badge">
-                    {# Show whether the organizer request is pending, approved or rejected. #}
+                    <!--get_status_display converts the stored status code into its readable label-->
                     {{ application.get_status_display }}
-                {# Finish this inline text group. #}
+                <!--end badge-->
                 </span>
-                {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                <!--the reason the user wrote when applying-->
                 <p>
-                    {# Show the reason submitted with this organizer-access request. #}
+                    <!--display the application reason-->
                     {{ application.reason }}
-                {# Finish this paragraph. #}
+                <!--end reason-->
                 </p>
-                {# Display the review explanation only when the administrator supplied one. #}
+                <!--only show admin review notes if the reviewer actually left a comment-->
                 {% if application.review_notes %}
-                    {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+                    <!--admin's review note paragraph-->
                     <p>
-                        {# Emphasize this label or important notice using ordinary bold text. #}
+                        <!--bold label-->
                         <strong>
-                            {# Show this plain-language explanation or label within the surrounding page element. #}
+                            <!--label text-->
                             Review:
-                        {# Finish this emphasized text. #}
+                        <!--end strong-->
                         </strong>
-                        {# Show the administrator's explanation of the organizer-access decision. #}
+                        <!--decision notes left by the administrator-->
                         {{ application.review_notes }}
-                    {# Finish this paragraph. #}
+                    <!--end review note-->
                     </p>
-                {# Finish this conditional section of the template. #}
+                <!--end review notes check-->
                 {% endif %}
-                {# Display supporting metadata in a slightly smaller readable font. #}
+                <!--timestamp showing when the request was submitted-->
                 <small>
-                    {# Format this stored timestamp for display in Guyana's local time. #}
+                    <!--format the datetime nicely for display-->
                     {{ application.created_at|date:'j M Y, g:i a' }}
-                {# Finish this supporting text. #}
+                <!--end timestamp-->
                 </small>
-            {# Finish this record box. #}
+            <!--end request card-->
             </article>
-        {# Show this explanation when the list above contains no records. #}
+        <!--shown when this user hasn't submitted any organizer requests yet-->
         {% empty %}
-            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+            <!--empty state message-->
             <p>
-                {# Show this plain-language explanation or label within the surrounding page element. #}
+                <!--message text-->
                 No requests yet.
-            {# Finish this paragraph. #}
+            <!--end empty paragraph-->
             </p>
-        {# Finish the repeated HTML for this list of records. #}
+        <!--end applications loop-->
         {% endfor %}
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

@@ -1,59 +1,62 @@
-{# Reuse the shared page header, navigation and footer from this base template. #}
+<!--Zakariya Bacchus
+    Summary: Event registration page where guests or signed-in users submit an RSVP.
+    Note: Only renders contact fields enabled by the event; warns guest users upfront to save their private link after submitting.-->
+<!--pulling in base.html for the shared header, nav bar and footer-->
 {% extends 'base.html' %}
-{# Fill the named content area supplied by the parent template. #}
+<!--main content block dropped into base.html-->
 {% block content %}
-    {# Group these related elements for the simple page layout. #}
+    <!--narrow centered container for the RSVP form-->
     <div class="container narrow page-space">
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small uppercase label above the heading-->
         <p class="eyebrow">
-            {# Show this plain-language explanation or label within the surrounding page element. #}
+            <!--eyebrow text-->
             SAVE YOUR SEAT
-        {# Finish this paragraph. #}
+        <!--end eyebrow-->
         </p>
-        {# Display the main heading for this page. #}
+        <!--main page heading-->
         <h1>
-            {# Use this plain wording for the page or section heading. #}
+            <!--heading text-->
             RSVP for this event
-        {# Finish this main heading. #}
+        <!--end heading-->
         </h1>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--shows the event title and start date/time so the user knows which event they're booking-->
         <p class="lead">
-            {# Format this stored timestamp for display in Guyana's local time. #}
+            <!--event title and start time-->
             {{ event.title }} · {{ event.starts_at|date:'j M, g:i a' }}
-        {# Finish this paragraph. #}
+        <!--end lead-->
         </p>
-        <!-- The form only renders contact fields enabled by this event. -->
-        {# Choose the signed-in or guest navigation/instructions from Django's current session. #}
+        <!--Django's form class only builds the contact fields (email/WhatsApp) that this event turned on-->
+        <!--if nobody is logged in, warn guest users to save the private management link shown after submitting-->
         {% if not user.is_authenticated %}
-            {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+            <!--guest warning box-->
             <p class="notice">
-                {# Explain the name-only guest recovery limit without promising an unsupported recovery method. #}
+                <!--explains the lost-link limit upfront for name-only guest bookings-->
                 No account needed. After registering, save your private link to view, update or delete your RSVP. Without it, we cannot recover a name-only guest booking.
-            {# Finish this paragraph. #}
+            <!--end guest notice-->
             </p>
-        {# Finish this conditional section of the template. #}
+        <!--end guest check-->
         {% endif %}
-        {# Submit this form with POST; the Django view will validate and authorize the operation. #}
+        <!--sending the RSVP via POST so Django can lock the event row, check capacity, and save the reservation-->
         <form method="post" class="panel form-panel">
-            {# Add Django's hidden security token so another website cannot silently submit this form. #}
+            <!--hidden CSRF security token Django requires on POST forms-->
             {% csrf_token %}
-            {# Render the shared field labels, inputs, hints and validation errors here. #}
+            <!--pulling in includes/fields.html to render name, optional contact fields, hidden attempt token, and errors-->
             {% include 'includes/fields.html' %}
-            {# Submit the existing form action with the readable label below. #}
+            <!--submit RSVP button-->
             <button class="button" type="submit">
-                {# Show the label of this existing action button. #}
+                <!--button label-->
                 Confirm my RSVP
-            {# Finish this button. #}
+            <!--end button-->
             </button>
-        {# Finish this form. #}
+        <!--end rsvp form-->
         </form>
-        {# Show the explanation, event detail or supporting message in a plain paragraph. #}
+        <!--small privacy/scope reminder underneath the form-->
         <p class="help-text">
-            {# Make the disabled live-messaging state clear to the visitor. #}
-            Only the contact fields shown here are collected. A WhatsApp preference is optional. Live messaging is disabled.
-        {# Finish this paragraph. #}
+            <!--the optional WhatsApp preference never enables WhatsApp delivery cause we never set it up due to it being too complex-->
+            Your information is stored confidentially. We will only use it for explicit communicaiton with you.
+        <!--end help text-->
         </p>
-    {# Finish this layout container. #}
+    <!--end container-->
     </div>
-{# Finish this replacement area and return to the parent template layout. #}
+<!--end content block-->
 {% endblock %}

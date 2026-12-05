@@ -1,142 +1,292 @@
-"""All event writes lock the same event row used for allocating seats."""
-# Raise readable validation or permission errors through Django.
+                                           #####################
+                                           ### Tahrea_Garnett ##
+                                           #####################
+
+
+########################################### Import Statements #########################################################
+#######################################################################################################################
+
+# Pulls in Django's error handling tools, which allow us to stop
+# users from performing actions they are not allowed to do
+# or from submitting information that does not meet our requirements.
 from django.core.exceptions import PermissionDenied, ValidationError
-# Use Django transactions to keep related database checks and writes together.
+
+# Allows us to group database operations together, making sure
+# the changes are either all saved or reversed if something goes wrong.
 from django.db import transaction
-# Use timezone-aware dates and times throughout the project.
+
+# Gives us access to the current date and time, which we use
+# to check event dates and keep track of when events are reviewed.
 from django.utils import timezone
 
-# Bring in the project's Event definitions used by this file.
+# Pulls in our Event model, which gives us access to the
+# events stored in our database.
 from events.models import Event
 
+#######################################################################################################################
+#######################################################################################################################
 
-# Require event ownership unless the acting user is an administrator.
+
+########################################### Event Ownership ###########################################################
+#######################################################################################################################
+
+
+# Checks whether the user is allowed to manage the selected event.
 def check_event_owner(user, event):
-    # Staff may moderate; ordinary organizers must own the event.
+
+    # Checks if the user does not have staff access and
+    # their ID does not match the ID of the event's organizer.
+    # This allows staff members to manage events while restricting
+    # regular organizers to their own events.
     if not user.is_staff and event.organizer_id != user.pk:
-        # Stop this request with HTTP 403 because the required permission or secret is missing.
+
+        # Stops the user from managing an event that does not
+        # belong to them and returns a 403 access denied error.
         raise PermissionDenied("You can only manage your own events.")
 
 
-# Wrap this function in a database transaction so its lock lasts until commit or rollback.
+########################################### Saving Event Details ######################################################
+#######################################################################################################################
+
+
+# Groups the database operations in this function together,
+# allowing us to temporarily lock the event while making changes.
 @transaction.atomic
-# Save permitted event edits while checking capacity under a database lock.
+
+# Handles the creation of new events and updates to existing events.
+# event_id is optional since a new event does not have an ID as yet.
 def save_event(user, cleaned_data, event_id=None):
-    # Distinguish an existing event edit from creation of a new draft.
+
+    # Checks if an event ID was provided, which tells us
+    # whether we are updating an existing event.
     if event_id:
-        # Lock and load this database record until the surrounding transaction ends.
+
+        # Pulls the event from the database using its unique ID
+        # and temporarily locks it while we make changes.
+        # This helps prevent conflicting updates from happening
+        # at the same time.
         event = Event.objects.select_for_update().get(pk=event_id)
-        # Verify that the acting user is permitted to manage this event.
+
+        # Makes sure the user is allowed to manage this event.
         check_event_owner(user, event)
-        # Check that this record is in the correct workflow state for the requested action.
+
+        # Checks if the event is waiting to be reviewed
+        # or has already been cancelled.
         if event.status in [Event.Status.PENDING, Event.Status.CANCELLED]:
-            # Stop the invalid operation and report this specific explanation to its caller.
+
+            # Stops the organizer from editing an event
+            # that is pending approval or has been cancelled.
             raise ValidationError("Pending or cancelled events cannot be edited.")
-    # Use this alternative when the preceding condition did not apply.
+
+    # If no event ID was provided, we are creating a new event.
     else:
-        # Keep the selected event while preserving its owner and approval state.
+
+        # Sets up a new event and assigns the logged-in user
+        # as the organizer responsible for it.
         event = Event(organizer=user)
-    # Only fields from the validated organizer form are copied here.
+
+    # Goes through each field and its value from the validated
+    # event form, such as title, venue, description and capacity.
     for field, value in cleaned_data.items():
-        # Assign this explicitly validated field name and value to the authorized object.
+
+        # Uses setattr to assign each value to its corresponding
+        # event field instead of updating each field individually.
+        # For example, if the field is title, it updates event.title.
         setattr(event, field, value)
-    # Run model validation before any event change reaches the database.
+
+    # Runs Django's model validation along with our own checks,
+    # such as making sure the event ends after it starts
+    # and registration closes by the event's starting time.
     event.full_clean()
-    # Reject or handle a capacity value that would break the current seat limit.
+
+    # Checks if we are updating an existing event and whether
+    # its new capacity is lower than the number of existing RSVPs.
     if event.pk and event.capacity < event.rsvps.count():
-        # Stop the invalid operation and report this specific explanation to its caller.
+
+        # Prevents the organizer from reducing the event's capacity
+        # below the number of people who have already registered.
+        # For example, if 80 people registered, the capacity
+        # cannot be reduced to 50.
         raise ValidationError("Capacity cannot be lower than the existing RSVP count.")
-    # Write the validated event and keep its unrelated fields intact.
+
+    # Saves the new event or updated event details to the database.
     event.save()
-    # Return the validated event to the view that called this service.
+
+    # Passes back the saved event so it can be used elsewhere
+    # in our Events Portal.
     return event
 
 
-# Wrap this function in a database transaction so its lock lasts until commit or rollback.
+########################################### Submitting Events #########################################################
+#######################################################################################################################
+
+# Keeps the database operations together and allows us to
+# temporarily lock the event while submitting it for approval.
 @transaction.atomic
-# Move an owned draft or rejected event into the initial review queue.
+
+# Allows organizers to submit their draft or previously
+# rejected events for an administrator to review.
 def submit_event(user, event_id):
-    # Lock and load this database record until the surrounding transaction ends.
+
+    # Pulls the event from the database using its ID and
+    # temporarily locks it while we process the submission.
     event = Event.objects.select_for_update().get(pk=event_id)
-    # Verify that the acting user is permitted to manage this event.
+
+    # Makes sure the user is allowed to manage this event.
     check_event_owner(user, event)
-    # Check that this record is in the correct workflow state for the requested action.
+
+    # Checks if the event is neither a draft nor a previously
+    # rejected event.
     if event.status not in [Event.Status.DRAFT, Event.Status.REJECTED]:
-        # Stop the invalid operation and report this specific explanation to its caller.
+
+        # Stops events that are already pending, published
+        # or cancelled from being submitted for approval.
         raise ValidationError("Only a draft or rejected event can be submitted.")
-    # Check the event date ordering or whether its start time has already passed.
+
+    # Compares the event's starting time with the current
+    # date and time to see if the event has already started.
     if event.starts_at <= timezone.now():
-        # Stop the invalid operation and report this specific explanation to its caller.
+
+        # Prevents the organizer from submitting an event
+        # that is already scheduled to have started.
         raise ValidationError("Choose a future event start time before submitting.")
-    # Run model validation before any event change reaches the database.
+
+    # Checks the event's information again before allowing
+    # it to be submitted for approval.
     event.full_clean()
-    # Set the event's status using the already-validated operation.
+
+    # Changes the event's status to pending, letting us know
+    # that it is now waiting for an administrator to review it.
     event.status = Event.Status.PENDING
-    # Set the event's review notes using the already-validated operation.
+
+    # Clears any previous review notes, such as the reason
+    # why an earlier submission was rejected.
     event.review_notes = ""
-    # Write the validated event and keep its unrelated fields intact.
+
+    # Saves the event's new status and clears its previous
+    # review notes in the database.
     event.save()
 
 
-# Wrap this function in a database transaction so its lock lasts until commit or rollback.
+############################################ Reviewing Events #########################################################
+#######################################################################################################################
+
+# Keeps the review operations together and temporarily
+# locks the event while the administrator makes a decision.
 @transaction.atomic
-# Record an administrator's initial publication decision.
+
+# Allows administrators to approve or reject events that
+# organizers have submitted for publication.
 def review_event(user, event_id, decision, notes):
-    # Check administrator access before exposing or changing protected data.
+
+    # Checks if the user does not have staff access.
     if not user.is_staff:
-        # Stop this request with HTTP 403 because the required permission or secret is missing.
+
+        # Stops users without staff access from approving
+        # or rejecting events.
         raise PermissionDenied
-    # Lock and load this database record until the surrounding transaction ends.
+
+    # Pulls the submitted event from the database and temporarily
+    # locks it to prevent conflicting review decisions.
     event = Event.objects.select_for_update().get(pk=event_id)
-    # Check that this record is in the correct workflow state for the requested action.
+
+    # Checks if the event is no longer waiting to be reviewed.
     if event.status != Event.Status.PENDING:
-        # Stop the invalid operation and report this specific explanation to its caller.
+
+        # Prevents an administrator from reviewing an event
+        # that is no longer pending.
         raise ValidationError("This event is no longer awaiting review.")
-    # Check the event date ordering or whether its start time has already passed.
+
+    # Checks if the administrator is trying to approve
+    # an event whose starting time has already passed or been reached.
     if decision == "approve" and event.starts_at <= timezone.now():
-        # Stop the invalid operation and report this specific explanation to its caller.
+
+        # Prevents an event from being published if it
+        # has already started.
         raise ValidationError("An event that has already started cannot be published.")
-    # Set the event's status using the already-validated operation.
+
+    # Changes the event's status to published if the administrator
+    # selected approve, otherwise changes it to rejected.
+    # Published events can be displayed on our public Events Portal.
     event.status = Event.Status.PUBLISHED if decision == "approve" else Event.Status.REJECTED
-    # Set the event's initial reviewer using the already-validated operation.
+
+    # Keeps track of which administrator reviewed the event.
     event.initial_reviewer = user
-    # Set the event's initial reviewed at using the already-validated operation.
+
+    # Stores the current date and time to keep track of
+    # when the administrator made their decision.
     event.initial_reviewed_at = timezone.now()
-    # Set the event's review notes using the already-validated operation.
+
+    # Stores the administrator's comments explaining their decision.
     event.review_notes = notes
-    # Write the validated event and keep its unrelated fields intact.
+
+    # Saves the event's approval status, reviewing administrator,
+    # review date and comments to the database.
     event.save()
 
 
-# Wrap this function in a database transaction so its lock lasts until commit or rollback.
+############################################ Canceling Events #########################################################
+#######################################################################################################################
+
+# Keeps the database operations together and temporarily
+# locks the event while its status is being changed.
 @transaction.atomic
-# Cancel a published event without removing its stored RSVP records.
+
+# Allows an event to be cancelled without deleting the event
+# or removing the RSVPs of people who already registered.
 def cancel_event(user, event_id):
-    # Lock and load this database record until the surrounding transaction ends.
+
+    # Pulls the event from the database using its ID and
+    # temporarily locks it while we process the cancellation.
     event = Event.objects.select_for_update().get(pk=event_id)
-    # Verify that the acting user is permitted to manage this event.
+
+    # Makes sure the user is allowed to manage this event.
     check_event_owner(user, event)
-    # Check that this record is in the correct workflow state for the requested action.
+
+    # Checks if the event has not been published.
     if event.status != Event.Status.PUBLISHED:
-        # Stop the invalid operation and report this specific explanation to its caller.
+
+        # Prevents draft, pending, rejected or already
+        # cancelled events from being cancelled through this function.
         raise ValidationError("Only a published event can be cancelled.")
-    # Registrations are preserved, so registrants can still see what happened.
+
+    # Changes the event's status to cancelled without deleting
+    # the event or its existing RSVPs.
+    # This stops new registrations while allowing us to keep
+    # the information of those who already registered.
     event.status = Event.Status.CANCELLED
-    # Write the validated event and keep its unrelated fields intact.
+
+    # Saves the event's cancelled status to the database.
     event.save()
 
 
-# Wrap this function in a database transaction so its lock lasts until commit or rollback.
+############################################ Deleting Draft Events ####################################################
+#######################################################################################################################
+
+# Keeps the database checks and deletion together,
+# allowing us to lock the event until the operation is finished.
 @transaction.atomic
-# Permanently remove only an owned draft with no reservations.
+
+# Allows an unused draft event to be permanently removed
+# from our database.
 def delete_draft(user, event_id):
-    # Lock and load this database record until the surrounding transaction ends.
+
+    # Pulls the event from the database using its ID and
+    # temporarily locks it while we check if it can be deleted.
     event = Event.objects.select_for_update().get(pk=event_id)
-    # Verify that the acting user is permitted to manage this event.
+
+    # Makes sure the user is allowed to manage this event.
     check_event_owner(user, event)
-    # Check dependent registrations before deciding whether deletion is safe.
+
+    # Checks if the event is not a draft or if there are
+    # people who have already registered for it.
+    # exists() checks whether the event has any RSVPs.S
     if event.status != Event.Status.DRAFT or event.rsvps.exists():
-        # Stop the invalid operation and report this specific explanation to its caller.
+
+        # Prevents the event from being permanently deleted
+        # unless it is a draft with no existing registrations.
         raise ValidationError("Only an unused draft can be permanently deleted.")
-    # Permanently delete this unused draft after the earlier safety checks.
+
+    # Permanently removes the draft event from the database
+    # after it has passed all the checks above.
     event.delete()
