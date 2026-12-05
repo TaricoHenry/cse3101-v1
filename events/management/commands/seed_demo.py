@@ -9,327 +9,327 @@
 ## scrip takes the event csv sheet and seeds some test data for the platform demo ###
 
 
-# Read the local demo password without copying it into the source or output.
+# get the local password from env , dont put it in the scrip or print it
 import os
-# Read the bundled event data with Python's standard CSV reader.
+# csv reader for the event sheet we made from the emails
 import csv
-# Generate separate, unpredictable secrets for synthetic guest bookings.
+# make seperate random secrets for the test guest bookings
 import secrets
-# Give every RSVP and form attempt its own UUID reference.
+# each test rsvp and form attempt needs its own uuid
 import uuid
-# Convert the sheet's day/month/year dates into Python date-time values.
+# turn the dates in our sheet into dates python can use
 from datetime import datetime
-# Locate the bundled sheet independently of the terminal's current folder.
+# find the csv even if we run the command from another folder
 from pathlib import Path
 
-# Use Django's existing group system for organizer permissions.
+# django groups handle the organizer access for us
 from django.contrib.auth.models import Group
-# Explain invalid event data as a management-command error.
+# catch event data that doesnt pass validation
 from django.core.exceptions import ValidationError
-# Expose the seed operation through manage.py and report setup problems clearly.
+# these let us run seed_demo from manage.py and show setup errors
 from django.core.management.base import BaseCommand, CommandError
-# Save seed changes together and lock events while changing their seat usage.
+# save the seed together . also lets us lock an event while adding seats
 from django.db import transaction
-# Interpret the sheet's dates in the project's America/Guyana timezone.
+# the dates from the sheet are in guyana time
 from django.utils import timezone
-# Keep each seed event's identity stable even when its title is edited later.
+# use the saved slug to find an event even after we edit its title
 from django.utils.text import slugify
 
-# Reuse the portal's existing account and organizer-request tables.
+# our account and organizer request models
 from accounts.models import OrganizerRequest, User
-# Reuse the existing event and category tables without adding a new schema.
+# event and category models that the app already uses
 from events.models import Event, EventCategory
-# Store synthetic registrations in the same table as ordinary RSVPs.
+# test bookings go in the normal rsvp table too
 from rsvps.models import RSVP
-# Hash guest secrets and record preferences without calling the notification hook.
+# hash the guest secret and set preferences . no emails from this seed
 from rsvps.services import get_pref_fields, hash_guest_tok
 
 
-# Identify only the original eight event titles for the optional replacement step.
+# old 8 demo events . only these get removed when we ask for cleanup
 LEGACY_TITLES = [
-    # These six events were the original published examples.
+    # these were the old published examples
     "Build your first Django website", "Campus connections afternoon",
     "Creative voices: Guyana in focus", "Your next chapter: careers conversation",
     "Student technology showcase", "Clubs and societies meet-up",
-    # The original pending and draft examples are also being replaced.
+    # old pending and draft examples are here too
     "Open mic on campus", "A new workshop idea",
 ]
 
-# Recognize old category descriptions so cleanup preserves independently edited categories.
+# keep the old descriptions so cleanup doesnt remove categories we edited
 LEGACY_CATEGORIES = {
-    # These were used only by the original eight sample events.
+    # categories from that first batch of demo events
     "Technology": "Practical ideas, computing and innovation.",
     "Campus life": "Connections, clubs and shared campus moments.",
     "Arts & culture": "Creative expression and Guyanese culture.",
     "Careers": "Skills and conversations for your next step.",
 }
 
-# Translate the original spreadsheet headers, including its spelling, into model fields.
+# match the csv colums to our model fields . keep the sheet spelling here
 CSV_FIELDS = {
-    # Keep title, category, description and venue editable in the original sheet format.
+    # main event info from the sheet
     "Title": "title", "Category": "category", "Description": "description", "Venue": "venue",
-    # Map the event and registration date columns without changing their meaning.
+    # event dates and the dates registration opens and closes
     "Starts at": "starts_at", "Ends at": "ends_at",
     "Registration Opens At": "registration_opens_at", "Registration Closes at": "registration_closes_at",
-    # Retain the supplied capacities and existing guest/login access settings.
+    # seats and whether they need to login
     "Capacity": "capacity", "Registration Acesss": "registration_access",
-    # Map the event's contact collection and downloadable QR switches.
+    # email , whatsapp and qr choices from the sheet
     "Collect and Require email": "collect_email",
     "Collect and require WhatsApp number": "collect_whatsapp_number",
     "Enable downloadable QR confirmation": "qr_confirmation_enabled",
 }
 
 
-# Make this file available as the seed_demo management command.
+# django looks for this Command class when we run seed_demo
 class Command(BaseCommand):
-    # Explain that ordinary reruns preserve existing records and RSVP deletions.
+    # short note shown by manage.py help
     help = "Seed the supplied events and synthetic RSVPs without overwriting existing records."
 
-    # Offer an explicit option for replacing the original demo dataset.
+    # add the option for clearing out the old demo events
     def add_arguments(self, parser):
-        # Keep deletion separate from the ordinary repeatable startup command.
+        # cleanup needs this flag . a normal seed run doesnt remove the old events
         parser.add_argument(
-            # Name the option used once when moving from the old eight events.
+            # flag for replacing that first batch of 8 events
             "--remove-legacy", action="store_true",
-            # Explain exactly which data this option removes.
+            # tell us what that flag will remove
             help="Delete the original eight demo-organizer events, their RSVPs and unused sample categories.",
         )
 
-    # Roll back the whole operation if an event or registration cannot be saved.
+    # if a bit fails , roll back the lot so we dont leave half the seed saved
     @transaction.atomic
-    # Create the supplied dataset while preserving existing edits and passwords.
+    # main bit . load the sheet and keep any edits we already made
     def handle(self, *args, **options):
-        # Require an explicitly configured password for these local demo accounts.
+        # password for new demo accounts comes from our env
         password = os.getenv("DEMO_PASSWORD", "")
-        # Stop before creating data when no password has been supplied.
+        # dont start adding people if the password is missing
         if not password:
-            # Describe the missing setting without revealing credentials.
+            # just say whats missing , never show the password
             raise CommandError("Set DEMO_PASSWORD in .env before seeding demo accounts.")
 
-        # Read the CSV before making changes to the database.
-        rows = self.read_events()
-        # Create the existing demo roles and twelve sample attendee accounts.
-        users, attendees = self.create_users(password)
-        # Remove the old dataset only when the replacement option is requested.
-        removed = self.remove_legacy_events(users["organizer"]) if options["remove_legacy"] else 0
-        # Count new events so the result is easy to verify.
+        # read all the csv stuff before we touch the db
+        csv_stuff = self.read_events()
+        # people_box keeps the roles . attendees is our 12 test people
+        people_box, attendees = self.create_users(password)
+        # only clear the old batch if remove_legacy was passed in
+        removed = self.remove_legacy_events(people_box["organizer"]) if options["remove_legacy"] else 0
+        # count the events we actually add this run
         created_events = 0
-        # Keep RSVP totals separate from event totals in the output.
+        # seperate count for bookings so the output makes sense
         created_rsvps = 0
 
-        # Process each event in the order supplied in the sheet.
-        for index, row in enumerate(rows):
-            # Reuse categories without overwriting their descriptions or active state.
+        # go thru each event in the same order as the csv
+        for index, row in enumerate(csv_stuff):
+            # use the category if its there already . dont overwrite its settings
             category, unused = EventCategory.objects.get_or_create(name=row["category"])
-            # Prepare model fields without the CSV-only category name.
-            details = {name: value for name, value in row.items() if name != "category"}
-            # Attach the category record to this event.
-            details["category"] = category
-            # Publish these local examples so they appear in the public catalog.
-            details["status"] = Event.Status.PUBLISHED
-            # Attribute initial sample approval to the synthetic administrator.
-            details["initial_reviewer"] = users["admin"]
-            # Record the time the sample publication was prepared.
-            details["initial_reviewed_at"] = timezone.now()
-            # Validate dates, lengths and capacity before inserting the event.
-            candidate = Event(organizer=users["organizer"], **details)
-            # Turn invalid CSV values into a readable error and roll back this run.
+            # event_bits is the row data . category gets its own model object below
+            event_bits = {name: value for name, value in row.items() if name != "category"}
+            # connect the category object to this event
+            event_bits["category"] = category
+            # publish the demo events so we can see them on home
+            event_bits["status"] = Event.Status.PUBLISHED
+            # the demo admin is the reviewer for these examples
+            event_bits["initial_reviewer"] = people_box["admin"]
+            # time this demo approval was made
+            event_bits["initial_reviewed_at"] = timezone.now()
+            # build an event first so we can check the data before saving it
+            candidate = Event(organizer=people_box["organizer"], **event_bits)
+            # if the csv has bad data show us the row and undo this run
             try:
-                # Apply the same model rules used when saving events in the app.
+                # check the normal event rules , same ones used by the app
                 candidate.full_clean()
-            # Avoid leaving half of the dataset saved after a validation failure.
+            # bad event data comes back here
             except ValidationError as error:
-                # Identify the CSV event rather than silently truncating its fields.
+                # say which row needs fixing . dont quietly chop the text
                 raise CommandError(f"Event row {index + 2}: {error}") from error
-            # The saved slug stays stable after title edits; defaults preserve those edits.
+            # find it by the saved slug so title edits dont make another copy
             event, created = Event.objects.get_or_create(
-                # Keep events belonging to other organizers outside this operation.
-                slug=slugify(row["title"]), organizer=users["organizer"], defaults=details,
+                # only match the demo organizers event
+                slug=slugify(row["title"]), organizer=people_box["organizer"], defaults=event_bits,
             )
-            # Seed RSVPs only for new events, preserving later edits and deletions.
+            # only new events get test bookings . dont refill ones we deleted
             if created:
-                # Record that this run inserted one of the supplied events.
+                # another event added this run
                 created_events += 1
-                # Add varied guest/account counts within the event's policy and capacity.
+                # add some guests and accounts depending on what this event allows
                 created_rsvps += self.create_rsvps(event, attendees, index)
 
-        # Keep the pending organizer-request example without duplicating it.
-        applicant = users["applicant"]
-        # Leave existing requests and organizer decisions intact.
+        # our applicant is there to demo the organizer request screen
+        applicant = people_box["applicant"]
+        # dont make another request if this person already has one or is an organizer
         if not applicant.organizer_requests.exists() and not applicant.is_organizer:
-            # Give the administrator a synthetic application to review.
+            # give the admin a test request to review
             OrganizerRequest.objects.create(
-                # Link this request to the existing demo applicant account.
+                # attach it to the demo applicant , not a new account
                 requester=applicant, reason="I would like to organize student learning sessions and club events.",
             )
-        # Report counts only; never print passwords, guest secrets or private links.
+        # show counts only . no passwords or private guest links in this output
         self.stdout.write(self.style.SUCCESS(
-            # Explain what changed and what ordinary reruns preserve.
+            # say what got added and what was left alone
             f"Demo data ready: {created_events} events and {created_rsvps} synthetic RSVPs created; "
             f"{removed} legacy events removed. Existing edits, passwords and RSVP deletions were preserved."
         ))
 
-    # Read the final sheet bundled with the app rather than a Downloads path.
+    # read the final event sheet thats saved with the project
     def read_events(self):
-        # Locate events/data relative to this management-command file.
+        # go up to events then into data to find our csv
         path = Path(__file__).resolve().parents[2] / "data" / "demo_events.csv"
-        # Convert the sheet labels to the app's existing access choices.
+        # the words in the sheet need to match the access choices in django
         access_choices = {"Guest Only": Event.Access.PUBLIC, "Login Required": Event.Access.LOGIN}
-        # Reject misspelled switches rather than silently treating them as false.
-        boolean_choices = {"Yes": True, "No": False}
-        # Collect parsed rows before touching existing records.
-        rows = []
-        # Allow quoted descriptions and venues to contain multiple lines.
+        # yes_no_box turns Yes and No into proper true or false values
+        yes_no_box = {"Yes": True, "No": False}
+        # put the cleaned rows in csv_stuff first
+        csv_stuff = []
+        # utf8 for the event names . newline lets csv handle multiline descriptions
         with path.open(encoding="utf-8-sig", newline="") as source:
-            # Read the original spreadsheet headings, including surrounding spaces.
+            # start at 2 because row 1 is the headings
             for number, row in enumerate(csv.DictReader(source), start=2):
-                # Report malformed seed values with their event row number.
+                # keep the row number handy if something in this row is wrong
                 try:
-                    # Remove accidental leading tabs and surrounding spaces.
+                    # trim the tabs and spaces that came from the sheet
                     row = {name.strip(): value.strip() for name, value in row.items()}
-                    # Translate only the expected spreadsheet columns into model fields.
+                    # use only the colums we mapped above
                     row = {field: row[column] for column, field in CSV_FIELDS.items()}
-                    # Convert each event and registration timestamp without shifting its date.
+                    # convert all 4 date fields , leave the actual dates as supplied
                     for name in ["starts_at", "ends_at", "registration_opens_at", "registration_closes_at"]:
-                        # Read the supplied day/month/year and 12-hour time.
+                        # our sheet uses day/month/year and am or pm
                         local_time = datetime.strptime(row[name], "%d/%m/%Y – %I:%M %p")
-                        # Attach Guyana's timezone rather than assuming UTC.
+                        # tell django this is guyana time
                         row[name] = timezone.make_aware(local_time, timezone.get_default_timezone())
-                    # Store capacity as an integer for validation and seat counts.
+                    # capacity needs to be a number for the seat checks
                     row["capacity"] = int(row["capacity"])
-                    # Guests welcome also permits account RSVPs under the existing policy.
+                    # Guest Only in the sheet means guests welcome . accounts can still register
                     row["registration_access"] = access_choices[row["registration_access"]]
-                    # Convert the email, WhatsApp and QR switches into booleans.
+                    # convert the 3 Yes or No settings from the sheet
                     for name in ["collect_email", "collect_whatsapp_number", "qr_confirmation_enabled"]:
-                        # Accept only the explicit Yes/No values in the sheet.
-                        row[name] = boolean_choices[row[name]]
-                # Stop if a required value is missing or has an invalid format.
+                        # a typo here should error , not silently turn a setting off
+                        row[name] = yes_no_box[row[name]]
+                # missing data or bad formatting comes here
                 except (ValueError, KeyError, AttributeError) as error:
-                    # Avoid importing only part of an invalid sheet.
+                    # stop and tell us the row so we can fix the csv
                     raise CommandError(f"Check the values in demo_events.csv row {number}.") from error
-                # Keep this parsed event ready for model validation and saving.
-                rows.append(row)
-        # Do not remove the old dataset if the replacement file is empty.
-        if not rows:
-            # Explain the missing source data before making changes.
+                # add the cleaned row to our csv stuff
+                csv_stuff.append(row)
+        # an empty sheet shouldnt wipe out the old demo batch
+        if not csv_stuff:
+            # no rows means there is nothing to seed
             raise CommandError("demo_events.csv must contain at least one event.")
-        # Return events in their original sheet order.
-        return rows
+        # send the cleaned rows back to handle
+        return csv_stuff
 
-    # Create role accounts and enough distinct attendees for useful report totals.
+    # make the demo roles and some extra people for the reports
     def create_users(self, password):
-        # Reuse Django groups instead of adding a separate role field.
+        # use the normal Organizers group , no extra role field
         group, unused = Group.objects.get_or_create(name="Organizers")
-        # Keep the five existing role addresses compatible with the README.
+        # same 5 role accounts from our readme
         names = [
-            # Retain the administrator and primary organizer.
+            # admin and our main organizer
             ("admin", "Demo", "Administrator"), ("organizer", "Alicia", "Demo"),
-            # Retain the primary attendee and organizer applicant.
+            # attendee and the person asking to be an organizer
             ("attendee", "Ravi", "Demo"), ("applicant", "Nadia", "Demo"),
-            # Retain the second organizer for permission demonstrations.
+            # other organizer lets us check they cant edit someone elses event
             ("other-organizer", "Daniel", "Demo"),
         ]
-        # Give extra attendees readable, clearly synthetic names.
-        extra_names = ["Amara", "Dev", "Imani", "Joel", "Kavita", "Leah", "Malik", "Nia", "Omar", "Priya", "Troy"]
-        # Number additional attendees from two because the original account is first.
-        for number, first_name in enumerate(extra_names, start=2):
-            # Store only reserved .example addresses for sample attendees.
+        # extra_people are made up people for the demo
+        extra_people = ["Amara", "Dev", "Imani", "Joel", "Kavita", "Leah", "Malik", "Nia", "Omar", "Priya", "Troy"]
+        # start at 2 . the original attendee is number 1
+        for number, first_name in enumerate(extra_people, start=2):
+            # demo email addresses use .example , these arent real inboxes
             names.append((f"attendee-{number:02d}", first_name, "Demo"))
-        # Keep role accounts available by their short demo names.
-        users = {}
-        # Create missing accounts without changing existing profiles or passwords.
+        # people_box lets us grab a person by their role name later
+        people_box = {}
+        # go thru the name list . only make accounts that are missing
         for number, (key, first, last) in enumerate(names, start=1):
-            # Keep the account lookup stable across repeated seed runs.
+            # same email every run so we dont make duplicate accounts
             user, created = User.objects.get_or_create(email=f"{key}@ug-demo.example", defaults={
-                # Mark names as demo data and use sample contact numbers.
+                # demo name and a made up contact number
                 "first_name": first, "last_name": last, "phone": f"+5926003{number:03d}",
-                # Grant administrator privileges only to the admin account.
+                # only our admin entry gets these admin flags
                 "is_staff": key == "admin", "is_superuser": key == "admin",
             })
-            # Never reset an existing account's password during startup.
+            # leave existing passwords alone . this is just for new accounts
             if created:
-                # Hash the configured password through Django's normal password handling.
+                # let django hash the password , dont save the raw one
                 user.set_password(password)
-                # Save only the newly created account's password change.
+                # save that password hash on the new account
                 user.save(update_fields=["password"])
-            # Give organizer tools only to the two explicit organizer accounts.
+            # these 2 demo people get organizer access
             if key in ["organizer", "other-organizer"]:
-                # Repeated additions do not duplicate group membership.
+                # adding again is fine , django wont duplicate the group membership
                 user.groups.add(group)
-            # Keep the account for sample bookings and review records.
-            users[key] = user
-        # Give the original attendee examples on its My RSVPs page.
-        attendees = [users["attendee"]]
-        # Include the eleven extra sample attendees in a predictable order.
-        attendees.extend(users[f"attendee-{number:02d}"] for number in range(2, 13))
-        # Return role lookups and the attendee list.
-        return users, attendees
+            # put this person in the people box for later
+            people_box[key] = user
+        # keep the main attendee first so My RSVPs has examples
+        attendees = [people_box["attendee"]]
+        # then add the other 11 attendees in order
+        attendees.extend(people_box[f"attendee-{number:02d}"] for number in range(2, 13))
+        # return the role box and attendee list
+        return people_box, attendees
 
-    # Remove only the demo owner's eight named examples when explicitly requested.
+    # cleanup for just the original 8 events owned by our demo organizer
     def remove_legacy_events(self, organizer):
-        # Lock events before deleting reservations, matching the normal lock order.
+        # lock the events first before we remove their old bookings
         events = list(Event.objects.select_for_update().filter(
-            # Match stable original slugs so renamed legacy examples are also replaced.
+            # use the original slugs so renaming an old event doesnt hide it from cleanup
             organizer=organizer, slug__in=[slugify(title) for title in LEGACY_TITLES],
         ))
-        # Keep only IDs selected by both the owner and title restrictions.
+        # ids of the old demo events we actually found
         event_ids = [event.pk for event in events]
-        # Remove obsolete bookings first because their foreign key uses PROTECT.
+        # remove their bookings first . PROTECT wont let us delete a booked event
         RSVP.objects.filter(event_id__in=event_ids).delete()
-        # Delete the selected events without touching other event records.
+        # delete just those selected old events
         Event.objects.filter(pk__in=event_ids).delete()
-        # Remove old sample categories only when unused and still carrying their original description.
+        # only clear old categories if they are unused and havent been edited
         for name, description in LEGACY_CATEGORIES.items():
-            # Preserve categories that have been edited or are still used by another event.
+            # keep categories that another event uses or that we changed
             EventCategory.objects.filter(name=name, description=description, events__isnull=True).delete()
-        # Return only an event count, without exposing attendee details.
+        # return how many events were removed , no attendee info needed
         return len(events)
 
-    # Populate newly created events; reruns never restore deleted RSVPs.
+    # add test bookings for a new event . reruns dont restore deleted rsvps
     def create_rsvps(self, event, attendees, index):
-        # Hold the event lock while counting and reserving seats.
+        # lock this event while we check and fill the demo seats
         event = Event.objects.select_for_update().get(pk=event.pk)
-        # Vary account counts between six and twelve for useful example reports.
+        # 6 to 12 account bookings gives the reports a bit of variety
         account_count = 6 + index % 7
-        # Never add guest registrations to login-required events.
+        # no guests for login required events
         guest_count = 6 + index * 3 if event.registration_access == Event.Access.PUBLIC else 0
-        # Respect capacity even if the bundled sheet is changed later.
+        # check the seats even if someone changes the csv later
         if event.rsvps.count() + account_count + guest_count > event.capacity:
-            # Roll back instead of changing the supplied capacity or overbooking.
+            # dont overbook or change the capacity just to fit our test people
             raise CommandError(f"Sample RSVP count exceeds capacity for {event.title}.")
-        # Prepare account bookings before guest examples.
-        bookings = []
-        # Give each selected account one RSVP per event.
+        # rsvp_pile holds the booking bits before we save them
+        rsvp_pile = []
+        # one booking for each selected account
         for number, user in enumerate(attendees[:account_count], start=1):
-            # Include contacts only when the event collects them.
-            bookings.append({
-                # Link synthetic account bookings to My RSVPs.
+            # only include the contacts this event asks for
+            rsvp_pile.append({
+                # link the account so its bookings show in My RSVPs
                 "attendee_user": user, "attendee_name": user.get_full_name(), "registration_source": "ACCOUNT",
-                # Capture the reserved account address only when email is enabled.
+                # use the demo email only if email collection is on
                 "email_snapshot": user.email if event.collect_email else None,
-                # Use distinct sample numbers for each account reservation.
+                # different test number for each account booking
                 "whatsapp_e164": f"+5926003{number:03d}" if event.collect_whatsapp_number else None,
             })
-        # Add public guest examples with no attached account.
+        # now add the guest bookings . no account attached to these
         for number in range(1, guest_count + 1):
-            # Keep names and contacts visibly synthetic in restricted reports.
-            bookings.append({
-                # Mark the booking as a guest reservation.
+            # make it clear these are demo guests when we view the reports
+            rsvp_pile.append({
+                # this one came from a guest
                 "attendee_name": f"Guest Demo {number:03d}", "registration_source": "GUEST",
-                # Name-only health events collect no email or WhatsApp data.
+                # name only events leave both contacts empty
                 "email_snapshot": f"guest{number:03d}@ug-demo.example" if event.collect_email else None,
-                # Keep guest sample numbers separate from the account examples.
+                # keep the guest numbers seperate from the account numbers
                 "whatsapp_e164": f"+5926004{number:03d}" if event.collect_whatsapp_number else None,
-                # Discard the raw secret so no guest management link is published.
+                # keep only a hash . we dont print or save a raw demo guest link
                 "management_token_hash": hash_guest_tok(secrets.token_urlsafe(32)),
             })
-        # Save directly without calling any outbound notification hook.
-        for number, booking in enumerate(bookings, start=1):
-            # Include checked and declined preferences when WhatsApp is collected.
-            booking["whatsapp_checkbox_submitted"] = bool(booking["whatsapp_e164"]) and number % 3 != 0
-            # Record preference metadata while keeping live authorization false.
-            booking.update(get_pref_fields(booking))
-            # Use an independent UUID reference and submission key for each RSVP.
-            RSVP.objects.create(event=event, submission_key=uuid.uuid4(), **booking)
-        # Return the actual number of saved registrations.
-        return len(bookings)
+        # save the pile direct . seeding must not send confirmation emails
+        for number, booking_bits in enumerate(rsvp_pile, start=1):
+            # some say yes and some say no to the optional whatsapp preference
+            booking_bits["whatsapp_checkbox_submitted"] = bool(booking_bits["whatsapp_e164"]) and number % 3 != 0
+            # save the preference info but whatsapp sending stays off
+            booking_bits.update(get_pref_fields(booking_bits))
+            # each rsvp gets its own uuid and form key
+            RSVP.objects.create(event=event, submission_key=uuid.uuid4(), **booking_bits)
+        # return how many bookings we put in
+        return len(rsvp_pile)
