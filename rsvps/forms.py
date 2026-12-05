@@ -15,10 +15,17 @@ class RSVPForm(forms.Form):
     # Kept as CharField so clean_phone_num can accept spaces/dashes and enforce +country code
     whatsapp_e164 = forms.CharField(label="WhatsApp number", max_length=30, help_text="Include your country code, such as +5926001234.")
     # Optional update preference checkbox; defaults to checked, and never counts as real messaging consent
+    
+    
+    
+    
+    
+    #this was built when we were still thinking of using whatsapp. Updated label to. use whatsapp. We now use email in the ui and notifcaiton end pts
+
     whatsapp_checkbox_submitted = forms.BooleanField(
-        label="I would like updates about this event via WhatsApp. I can opt out at any time.",
+        label="I would like updates about this event via email. I can opt out at any time.",
         required=False, initial=True,
-        help_text="Preference only. Live WhatsApp messaging is currently disabled.",
+        help_text="We will send your RSVP confirmation via email. So please ensure you enter the coorect email",
     )
     # Hidden signed attempt key so double-clicking Submit doesn't book two seats
     submission = forms.CharField(widget=forms.HiddenInput, required=False)
