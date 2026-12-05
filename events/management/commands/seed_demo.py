@@ -1,4 +1,14 @@
-"""Load the supplied event sheet and clearly synthetic local registrations."""
+####################################################################################
+##Tarico Henry.                   ##################################################
+####################################################################################
+
+
+# file that seeds the project with test and demo data.
+# Note that we took real events from our emails an built a csv file that we used to see the test data.
+
+## scrip takes the event csv sheet and seeds some test data for the platform demo ###
+
+
 # Read the local demo password without copying it into the source or output.
 import os
 # Read the bundled event data with Python's standard CSV reader.
