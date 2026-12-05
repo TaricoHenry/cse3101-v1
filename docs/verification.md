@@ -2,6 +2,24 @@
 
 Build date: 3 December 2026 (Guyana time).
 
+## Seed-script commenting style — 4 December 2026
+
+Reworded the seed command's comments into short informal explanations while preserving the existing author/header text. Renamed seven local variables, including `csv_stuff`, `people_box`, `event_bits` and `rsvp_pile`; command hooks, method names, model fields, CSV mappings, environment names and seeded values were kept unchanged.
+
+Checks completed: Django's configuration check and `manage.py help seed_demo` passed. Parsed the original and revised Python and reversed the seven intended local-name changes: the resulting syntax trees were identical, confirming no other program changes. Existing source/README and CSV fingerprints were unchanged outside this command and the verification record. Whitespace checks passed. The seed was not executed against the database, and no unit-test suite was added or run.
+
+## Shorter CSS and long-URL wrapping — 4 December 2026
+
+Reduced `static/css/style.css` from 634 to 150 lines, including short informal comments. Shared common box styles, kept the existing green/yellow appearance and removed the unused pagination styling. Long text now wraps within the page and grid boxes may shrink, fixing the overflowing Creole Day venue URL. Wide tables scroll inside their own wrapper. Added `static/css/README.md`; all pre-existing READMEs were preserved.
+
+Checks completed:
+
+- Viewed the Creole Day event card at 390px and 320px widths. Its content width matched its card width, with no page-level horizontal overflow. The same long venue also fit its event-detail panels at 320px.
+- Checked the desktop catalog at 1280px: all eleven event cards fit without overflow. The Arial font, pale green background, dark green navigation and yellow welcome colour were retained. Viewed the desktop event-detail layout as well.
+- Signed in as the demo organizer and checked reports, the organizer list and the create-event form. At 390px, report tables scrolled within their 341px wrapper and summary boxes used two columns. At 320px, the event form stayed within the page.
+- Toggled the unsaved event preview: disabled contact fields remained hidden and the enabled QR preview appeared. Checkboxes remained 20 × 20px. Keyboard Tab revealed the Skip to content link with its focus outline. Print rules were inspected in the browser stylesheet; no physical printout was checked.
+- Django's configuration check and whitespace checks passed. Compared existing README fingerprints: unchanged. No Python, template, JavaScript, migration or package files changed. No unit tests were added or run, and no event or RSVP was submitted during these browser checks.
+
 ## Manage reservation links in confirmation email — 4 December 2026
 
 As explicitly requested by the user, new browser registrations now include an absolute Manage reservation URL in their confirmation email. Guests receive the same private link shown after booking; account holders receive the existing owner-protected account route. This approved email use supersedes the reference specification's earlier prohibition on guest links in notification payloads. The browser's validated site address is passed through the creation service, and the private URL is kept only in memory for the after-commit email. The database still stores only the guest-secret hash; QR images still encode only the RSVP UUID. No package, environment setting, database field or migration was added.
